@@ -4,6 +4,9 @@
 local-auth/libjl_ota_auth*
 local-auth/shim/*.so
 
+# Node (semantic-release)
+node_modules/
+
 # Python
 __pycache__/
 *.py[cod]
