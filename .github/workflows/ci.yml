@@ -32,5 +32,6 @@ jobs:
             exit 1
           fi
           echo "OK no vendor .so"
+      # Tip UFW is built by tests/conftest.py (ci_build_release_ufw) when missing.
       - name: Pytest
         run: python3 -m pytest tests/ -q

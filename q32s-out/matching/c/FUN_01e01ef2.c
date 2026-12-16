@@ -1,0 +1,20 @@
+/* MATCHING — memcmp-ish halfword vs call; stock .byte call */
+__asm__(
+".globl FUN_01e01ef2\n"
+".type FUN_01e01ef2, @function\n"
+"FUN_01e01ef2:\n"
+"\t[--sp] = {rets, r4}\n"
+"\tr4 = r0\n"
+"\tif (r4 == 0) goto 2f\n"
+"\tr0 = r4 + 2\n"
+"\tr1 = 30\n"
+".byte 0xb2, 0x17\n"
+"\tr2 = h[r4 + 0] (u)\n"
+"\tr1 = r0\n"
+"\tr0 = -1\n"
+"\tif (r2 != r1) goto 1f\n"
+"\tr0 = 0\n"
+"1:\t{pc, r4} = [sp++]\n"
+"2:\tr0 = -2\n"
+"\t{pc, r4} = [sp++]\n"
+);

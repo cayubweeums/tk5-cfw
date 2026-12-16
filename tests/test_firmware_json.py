@@ -1,4 +1,4 @@
-"""firmware.json schema + dist UFW integrity (brick-prevention gate)."""
+"""firmware.json schema + tip UFW integrity (brick-prevention gate)."""
 from __future__ import annotations
 
 import hashlib
@@ -32,17 +32,15 @@ def test_firmware_json_schema_and_tip() -> None:
             assert isinstance(size, int) and size > 0
 
 
-def test_dist_ufw_matches_index_sha_and_size() -> None:
-    data = _load()
-    for rel in data["releases"]:
-        ver = rel["version"]
-        local = ROOT / "dist" / f"tk5-cfw-{ver}.ufw"
-        assert local.is_file(), f"missing dist asset for tip {ver}"
-        blob = local.read_bytes()
-        got = hashlib.sha256(blob).hexdigest()
-        assert got.lower() == rel["ufw_sha256"].lower()
-        if rel.get("size") is not None:
-            assert len(blob) == rel["size"]
+def test_built_ufw_matches_expected_sha_and_size(tip_ufw: Path) -> None:
+    """Rebuilt UFW from current tree must match pinned TIP_UFW_SHA256/size."""
+    from ci_build_release_ufw import TIP_UFW_SHA256, TIP_UFW_SIZE
+
+    assert tip_ufw.is_file()
+    blob = tip_ufw.read_bytes()
+    got = hashlib.sha256(blob).hexdigest()
+    assert got.lower() == TIP_UFW_SHA256.lower()
+    assert len(blob) == TIP_UFW_SIZE
 
 
 def test_validate_firmware_json_script_exits_zero() -> None:

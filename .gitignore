@@ -22,7 +22,14 @@ upgrade*.log
 .vscode/
 
 # Local scratch builds (keep published dist/ assets intentional)
-q32s-out/
+# Publish matching C + units.json; ignore probes/UFWs/objects under q32s-out/
+q32s-out/**
+!q32s-out/matching/
+q32s-out/matching/**
+!q32s-out/matching/c/
+!q32s-out/matching/c/**
+!q32s-out/matching/units.json
 frame/
 *.bin
-!dist/*.ufw
+# Tip UFWs are CI-built Release assets — do not commit
+dist/*.ufw

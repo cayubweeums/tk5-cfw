@@ -43,6 +43,10 @@ python3 local-auth/ae00_ota_client.py upgrade \
 
 Requires: Python 3.11+, `bleak`, live ADV ≥ ~−75 dBm, battery ≥ 30%, exact MAC + exact UFW.
 
+## Matching sources (rebuild)
+
+Published Gate A trees: [`asm/`](./asm/), [`q32s-out/matching/c/`](./q32s-out/matching/c/), and readable wrappers under [`src/`](./src/). Host reseal tooling: [`tools/dress_rehearsal_ufw.py`](./tools/dress_rehearsal_ufw.py), [`tools/build_from_tree_cdn_ufw.py`](./tools/build_from_tree_cdn_ufw.py), [`tools/ufw_cdn_shape.py`](./tools/ufw_cdn_shape.py). Brief rebuild notes: **[docs/BUILD.md](docs/BUILD.md)**. Stock CDN template / decrypted flash / vendor `.so` are BYO — not in this repo.
+
 ## Channel index
 
 [`firmware.json`](./firmware.json) is the source of truth for HA. GitHub Releases hold the `.ufw` assets; CI validates the index and cuts releases when `VERSION` bumps on `main`.

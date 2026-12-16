@@ -4,12 +4,14 @@
 Firmware channel versions stay two-part when patch is 0 (1.23.0 → 1.23)
 so HA/deviceInfo stay aligned with YCBT-style X.Y strings. Patch bumps
 keep the third component (1.23.1).
+
+Builds the tip UFW via scripts/ci_build_release_ufw.py (no committed .ufw).
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,6 +23,17 @@ def channel_version(semver: str) -> str:
     if len(parts) == 3 and parts[2] == "0":
         return f"{parts[0]}.{parts[1]}"
     return semver
+
+
+def build_tip_ufw(tip: str, out: Path) -> None:
+    script = ROOT / "scripts" / "ci_build_release_ufw.py"
+    if not script.is_file():
+        print(f"FAIL: missing {script}", file=sys.stderr)
+        raise SystemExit(1)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [sys.executable, str(script), "--version", tip, "--out", str(out)]
+    print("+", " ".join(cmd), flush=True)
+    subprocess.check_call(cmd, cwd=str(ROOT))
 
 
 def main() -> int:
@@ -38,15 +51,11 @@ def main() -> int:
     pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
 
     dist = ROOT / "dist"
-    # Prefer an already-built tip asset; else copy previous tip UFW under new name.
     new_ufw = dist / f"tk5-cfw-{tip}.ufw"
+    build_tip_ufw(tip, new_ufw)
     if not new_ufw.is_file():
-        prevs = sorted(dist.glob("tk5-cfw-*.ufw"))
-        if not prevs:
-            print("FAIL: no dist/*.ufw to publish", file=sys.stderr)
-            return 1
-        shutil.copy2(prevs[-1], new_ufw)
-        print(f"copied {prevs[-1].name} → {new_ufw.name}")
+        print(f"FAIL: ci_build did not produce {new_ufw}", file=sys.stderr)
+        return 1
 
     blob = new_ufw.read_bytes()
     sha = hashlib.sha256(blob).hexdigest()
