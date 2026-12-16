@@ -1,3 +1,9 @@
+## [1.22.1](https://github.com/cayubweeums/tk5-cfw/compare/v1.22.0...v1.22.1) (2026-12-16)
+
+### Bug Fixes
+
+* **ci:** use SEMANTIC_RELEASE_TOKEN so release can push past protection ([d16e623](https://github.com/cayubweeums/tk5-cfw/commit/d16e6238b7b11c22ddaac9814a8c8ae6d5f2bd74))
+
 # Changelog
 
 All notable changes to this project will be documented in this file.

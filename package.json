@@ -1,7 +1,7 @@
 {
   "name": "tk5-cfw",
   "private": true,
-  "version": "1.22.0",
+  "version": "1.22.1",
   "description": "TK5 custom firmware channel",
   "scripts": {
     "test": "python3 -m pytest tests/ -q",
