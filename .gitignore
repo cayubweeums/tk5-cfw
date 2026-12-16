@@ -22,7 +22,12 @@ upgrade*.log
 .vscode/
 
 # Local scratch builds (keep published dist/ assets intentional)
-q32s-out/
+# Publish only matching C sources; ignore probes/UFWs/objects under q32s-out/
+q32s-out/**
+!q32s-out/matching/
+q32s-out/matching/**
+!q32s-out/matching/c/
+!q32s-out/matching/c/**
 frame/
 *.bin
 !dist/*.ufw

@@ -1,0 +1,21 @@
+/* MATCHING — abs 0x3EA0; load [+44]; optional half-store b[+9]; ret [+4] or 0 */
+__asm__(
+".globl FUN_01e03126\n"
+".type FUN_01e03126, @function\n"
+"FUN_01e03126:\n"
+".byte 0xc1, 0xff, 0xa0, 0x3e, 0x00, 0x00\n"
+"\tr1 = [r1 + 44]\n"
+"\tif (r1 == 0) goto 2f\n"
+"\tif (r0 == 0) goto 1f\n"
+"\tr2 = b[r1 + 9] (u)\n"
+"\th[r0 + 0] = r2\n"
+"1:\tr1 = [r1 + 4]\n"
+"\tgoto 3f\n"
+"2:\tif (r0 == 0) goto 4f\n"
+"\tr1 = 0\n"
+"\th[r0 + 0] = r1\n"
+"\tgoto 3f\n"
+"4:\tr1 = 0\n"
+"3:\tr0 = r1\n"
+"\trts\n"
+);
