@@ -47,6 +47,17 @@ Requires: Python 3.11+, `bleak`, live ADV ≥ ~−75 dBm, battery ≥ 30%, exact
 
 [`firmware.json`](./firmware.json) is the source of truth for HA. GitHub Releases hold the `.ufw` assets; CI validates the index and cuts releases when `VERSION` bumps on `main`.
 
+## Tests (required)
+
+All tests live under [`tests/`](./tests/). They gate **every PR** and **every release** (CI job `Test` must be green; `main` requires that check).
+
+```bash
+pip install pytest crcmod
+python3 -m pytest tests/ -q
+```
+
+Coverage today: E1 auth vector (no vendor `.so`), `firmware.json` + tip UFW sha/size, CDN UFW parse, flasher CLI safety (no lab MAC defaults, `--i-confirm-flash` required), no-vendor-`.so` tree guard.
+
 ## License
 
 Apache-2.0 for original host tools and docs in this repository. Vendor auth libraries and OEM CDN images remain their owners’ property — supply your own.
