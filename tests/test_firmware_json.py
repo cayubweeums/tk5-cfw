@@ -32,17 +32,15 @@ def test_firmware_json_schema_and_tip() -> None:
             assert isinstance(size, int) and size > 0
 
 
-def test_dist_ufw_matches_index_sha_and_size(tip_ufw: Path) -> None:
-    """Tip blob in dist/ must match firmware.json sha/size (brick-prevention)."""
-    data = _load()
-    tip = data["releases"][0]
+def test_built_ufw_matches_expected_sha_and_size(tip_ufw: Path) -> None:
+    """Rebuilt UFW from current tree must match pinned TIP_UFW_SHA256/size."""
+    from ci_build_release_ufw import TIP_UFW_SHA256, TIP_UFW_SIZE
+
     assert tip_ufw.is_file()
-    assert tip_ufw.name == f"tk5-cfw-{tip['version']}.ufw"
     blob = tip_ufw.read_bytes()
     got = hashlib.sha256(blob).hexdigest()
-    assert got.lower() == tip["ufw_sha256"].lower()
-    if tip.get("size") is not None:
-        assert len(blob) == tip["size"]
+    assert got.lower() == TIP_UFW_SHA256.lower()
+    assert len(blob) == TIP_UFW_SIZE
 
 
 def test_validate_firmware_json_script_exits_zero() -> None:

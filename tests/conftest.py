@@ -26,20 +26,24 @@ def tip_ufw_path() -> Path:
     return ROOT / "dist" / f"tk5-cfw-{tip_version()}.ufw"
 
 
-def ensure_tip_ufw() -> Path:
-    """Return tip dist UFW, building via ci_build_release_ufw when missing."""
-    out = tip_ufw_path()
-    if out.is_file():
-        return out
+def build_current_ufw(out: Path) -> Path:
+    """Build current tree UFW into out via ci_build_release_ufw (--require-tip-match)."""
     script = SCRIPTS / "ci_build_release_ufw.py"
     if not script.is_file():
         pytest.skip(
-            f"missing tip UFW {out.name} and {script.name} "
-            "(sibling CI build script required)"
+            f"missing {script.name} (sibling CI build script required)"
         )
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.check_call(
-        [sys.executable, str(script), "--version", tip_version(), "--out", str(out)],
+        [
+            sys.executable,
+            str(script),
+            "--version",
+            tip_version(),
+            "--out",
+            str(out),
+            "--require-tip-match",
+        ],
         cwd=str(ROOT),
     )
     if not out.is_file():
@@ -48,5 +52,6 @@ def ensure_tip_ufw() -> Path:
 
 
 @pytest.fixture(scope="session")
-def tip_ufw() -> Path:
-    return ensure_tip_ufw()
+def tip_ufw(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("ufw") / f"tk5-cfw-{tip_version()}.ufw"
+    return build_current_ufw(out)

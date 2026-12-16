@@ -3,11 +3,15 @@
 
 Patches stock/stitched app.bin:
   1) Leaf at cave VA 0x1E386C2 (82B zero pad after sleep algo desc @0x1E38640):
-     wrap gs_sleep_check's USERLOG call — on stage change emit \"S:%u\" then
-     forward original args to FUN_01e041a0.
-  2) Format lit at far cave 0x1E45428 (\"S:%u\\0\").
-  3) Retarget FUN_01e0499c call @0x1E049A4 from USERLOG → wrap (81 f3 long call).
-  4) Optional deviceInfo minor bump 0x14→0x16 (1.22) so GATT proves the image.
+     wrap FUN_01e1179c's USERLOG call — read live stage byte *( *(0x3B9C) + 0xEB )
+     with zero RAM writes; when in 2..6 emit "S:%u", then forward original args
+     to FUN_01e041a0.
+  2) Format lit at far cave 0x1E45428 ("S:%u\\0").
+  3) Retarget FUN_01e1179c+0x1C call @0x1E117B8 ("query sleep record = %d, %d!",
+     runs on every 0x0504 SLEEP query right before 0x0208 GetDeviceLog) from
+     USERLOG → wrap (81 f3 long call). Strictly outside poison cluster
+     0x1E22A78..0x1E23B2E.
+  4) Optional deviceInfo minor bump 0x14→0x17 (1.23) so GATT proves the image.
 
 DESK ONLY — does not flash. Prefer scripts/ci_build_release_ufw.py for UFW reseal.
 """
@@ -23,34 +27,35 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 0x1E00120
 APP_SIZE = 291632
 
-# Hook: bf f3 short call USERLOG inside FUN_01e0499c
-HOOK_CALL_VA = 0x1E049A4
-HOOK_STOCK = bytes.fromhex("bff3fcfb")  # → 0x1E041A0
+# Hook: bf f3 short call USERLOG inside FUN_01e1179c ("query sleep record = %d, %d!")
+HOOK_CALL_VA = 0x1E117B8
+HOOK_STOCK = bytes.fromhex("bff3f294")  # → 0x1E041A0
 
 WRAP_VA = 0x1E386C2
 FMT_VA = 0x1E45428
 USERLOG_VA = 0x1E041A0
 
-# clang -Oz wrap_abs.o .text (LAST via r8+2020 → RAM 0x4380; USERLOG via abs+call rN)
+# clang -target q32s -Oz wrap_sync_only.o .text (68B):
+# Read-only peek of *(uint8_t *)(*(uint32_t *)0x3B9C + 0xEB); zero RAM writes.
 WRAP_TEXT = bytes.fromhex(
-    "790108fb9c3b04f60080390825081608"
-    "0708142801f9eb4010fcfeff000440e0"
-    "0d8000f9e48701f2090011f9e487c0ff"
-    "00000000c2ffa041e0018200c4ffa041"
-    "e001700861085208930884005901"
+    "780104fb9c3b04483808250816080708"
+    "102801f9eb4010fcfeff000440e00980"
+    "c0ff00000000c4ffa041e00102700370"
+    "8400c4ffa041e0017008610852088308"
+    "84005801"
 )
-WRAP_FMT_RELOC_OFF = 0x2E  # c0 ff imm32 placeholder
+WRAP_FMT_RELOC_OFF = 0x20  # c0 ff imm32 placeholder
 FMT_BYTES = b"S:%u\x00"
 
 # deviceInfo minor imm @ FUN_01e10cea (same site as upgrade30)
 VA_MINOR = 0x1E10D2A
-STOCK_MINOR = bytes([0x41, 0x71])  # mov r1, #0x14
-BUMP_MINOR = bytes([0x61, 0x71])  # mov r1, #0x16 → 1.22
+STOCK_MINOR = bytes([0x41, 0x71])  # mov r1, #0x14 (1.20)
+BUMP_MINOR = bytes([0x71, 0x71])   # mov r1, #0x17 → 1.23
 
 CAVE_LEN = 82
 
 INTENT_APP_SHA256 = (
-    "938ae3a66487e36c92105c3888f8f2c41ebfd35690461f51d8abbac6461d7539"
+    "39f8c5276cdbf89b8bb993a433c9f026c4edd53f96f7b7ab70f544eb19bae6d9"
 )
 STOCK_APP_SHA256 = (
     "428bf51fa54bcf15f3beabe10f2111f17740ff6c47a4c82a318368d7565f7a56"
@@ -99,7 +104,7 @@ def patch_app(app: bytearray, *, bump_version: bool) -> dict:
     if any(app[fmt_off : fmt_off + len(FMT_BYTES)]):
         raise SystemExit(f"fmt cave @{FMT_VA:#x} not zero")
 
-    if len(WRAP_TEXT) != 78:
+    if len(WRAP_TEXT) != 68 or len(WRAP_TEXT) > CAVE_LEN:
         raise SystemExit(f"unexpected wrap size {len(WRAP_TEXT)}")
     blob = bytearray(WRAP_TEXT)
     if blob[WRAP_FMT_RELOC_OFF : WRAP_FMT_RELOC_OFF + 6] != bytes.fromhex("c0ff00000000"):
@@ -112,7 +117,7 @@ def patch_app(app: bytearray, *, bump_version: bool) -> dict:
     report["wrap_bytes"] = len(blob)
     report["fmt_va"] = hex(FMT_VA)
 
-    # --- retarget gs_sleep_check USERLOG call → wrap ---
+    # --- retarget FUN_01e1179c ("query sleep record") USERLOG call → wrap ---
     hook_off = HOOK_CALL_VA - BASE
     got = bytes(app[hook_off : hook_off + 4])
     if got != HOOK_STOCK:
@@ -137,7 +142,7 @@ def patch_app(app: bytearray, *, bump_version: bool) -> dict:
         if old not in (STOCK_MINOR, BUMP_MINOR):
             raise SystemExit(f"minor imm unexpected {old.hex()}")
         app[m_off : m_off + 2] = BUMP_MINOR
-        report["version_minor"] = f"{old.hex()} → {BUMP_MINOR.hex()} (1.22)"
+        report["version_minor"] = f"{old.hex()} → {BUMP_MINOR.hex()} (1.23)"
     else:
         report["version_minor"] = "unchanged"
 
@@ -151,7 +156,7 @@ def main() -> int:
     ap.add_argument(
         "--no-version-bump",
         action="store_true",
-        help="keep deviceInfo 1.20 (default bumps minor→1.22)",
+        help="keep deviceInfo 1.20 (default bumps minor→1.23)",
     )
     ap.add_argument(
         "--clear-caves-first",

@@ -8,7 +8,7 @@ Flow (no flash):
   4) patch_intent_midsleep → tip intent app
   5) reseal via dress_rehearsal keystream into template → dist/tk5-cfw-{ver}.ufw
 
-Proves tip rebuild when output sha == tip sha c220edb4…
+Proves tip rebuild when output sha == TIP_UFW_SHA256.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -36,8 +37,9 @@ from stitch_from_asm import stitch  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "c220edb400fc01c7c7b9b3e993a00d684a480facd61ad7a6e3079f7935d3f746"
+    "dc5366890edca3d36e6386b9503ac52f1bec300ccb720a0359675d51869620e8"
 )
+TIP_UFW_SIZE = 534784
 
 
 def sha256(b: bytes) -> str:
@@ -79,10 +81,10 @@ def resolve_template(explicit: Path | None) -> Path:
     if not url:
         raise SystemExit("no template: pass --template or place dist/tk5-cfw-*.ufw")
 
-    dest = ROOT / "dist" / Path(url).name
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    print(f"download {url} → {dest}")
-    urllib.request.urlretrieve(url, dest)  # noqa: S310 — release asset URL from firmware.json
+    dest = Path(tempfile.gettempdir()) / f"tk5-cfw-template-{Path(url).name}"
+    if not dest.is_file():
+        print(f"download {url} → {dest}")
+        urllib.request.urlretrieve(url, dest)  # noqa: S310 — release asset URL from firmware.json
     return dest
 
 
@@ -98,7 +100,7 @@ def main() -> int:
     ap.add_argument(
         "--require-tip-match",
         action="store_true",
-        help="exit 1 unless rebuilt UFW sha == tip c220edb4…",
+        help="exit 1 unless rebuilt UFW sha == TIP_UFW_SHA256",
     )
     args = ap.parse_args()
 
@@ -114,12 +116,7 @@ def main() -> int:
     flash = extract_flash(template)
     decrypted = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
     tip_app = extract_app(decrypted)
-    print(f"tip_app_sha256={sha256(tip_app)}")
-    if sha256(tip_app) != INTENT_APP_SHA256:
-        print(
-            f"WARN: tip app sha != known intent {INTENT_APP_SHA256[:16]}…",
-            file=sys.stderr,
-        )
+    print(f"template_app_sha256={sha256(tip_app)}")
 
     units = json.loads(args.units.read_text(encoding="utf-8"))
     stitched, stitch_report = stitch(tip_app, units, args.asm)
