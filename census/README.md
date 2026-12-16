@@ -27,7 +27,7 @@ Proven directly from `_start` (`0x1E00120`) and full `q32s` disassembly (`0` unk
 |---|---|---|---:|---|
 | `.text.startup` | `0x1E00120..0x1E0025C` | `0x01E00120` | `316` | `_start` (`crt0` copy/zero/bring-up) + `_ota_reboot_trampoline` (`0x1E001D0`, `rti` → `0x00106060`) |
 | `.text1` | `0x1E0025C..0x1E35DAA` | `0x01E0025C` | `219,982` | `1,552` canonical functions, `82` inline `tbb`/`tbh` jump tables, `3` embedded `.rodata` islands |
-| `pad_text1` | `0x1E35DAA..0x1E35DAC` | `0x01E035DAA` | `2` | Zero alignment pad (`0x00 0x00`) |
+| `pad_text1` | `0x1E35DAA..0x1E35DAC` | `0x01E35DAA` | `2` | Zero alignment pad (`0x00 0x00`) |
 | `.rodata` | `0x1E35DAC..0x1E3A5F8` | `0x01E35DAC` | `18,508` | `sdfile` VFS ops, initcall tables, device/event/low-power tables, string pool, DSP/GATT/BTCTRLER tables |
 | `.text2` | `0x1E3A5F8..0x1E44B1A` | `0x01E3A5F8` | `42,274` | `301` canonical functions (BT controller, crypto, OTA, clock/power), `17` jump tables, `6` embedded `.rodata` islands |
 | `pad_text2` | `0x1E44B1A..0x1E44B1C` | `0x01E44B1A` | `2` | Zero alignment pad (`0x00 0x00`) |
