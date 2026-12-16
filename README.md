@@ -13,7 +13,7 @@ This repo publishes CDN-shaped `.ufw` images and a host dual-pass flasher that H
 ## What this is not
 
 - Not a redistribution of SmartHealth CDN blobs or `libjl_ota_auth.so`.
-- Not “every leaf renamed readable C.” Hybrid rebuild + INCLUDE_ASM residual is intentional.
+- Not yet 100% compiled readable C — today's builds use the binary-overlay + cave-patch pipeline; see **[docs/ROADMAP.md](docs/ROADMAP.md)** for the path to a full native C codebase.
 - Not an in-HA flash yet — HA downloads + SHA-verifies; AE00 flash stays on the host flasher until portable auth lands in HA.
 
 ## Point Home Assistant at this repo
@@ -45,7 +45,7 @@ Requires: Python 3.11+, `bleak`, live ADV ≥ ~−75 dBm, battery ≥ 30%, exact
 
 ## Matching sources (rebuild)
 
-Published Gate A trees: [`asm/`](./asm/), [`q32s-out/matching/c/`](./q32s-out/matching/c/), and readable wrappers under [`src/`](./src/). Host reseal tooling: [`tools/dress_rehearsal_ufw.py`](./tools/dress_rehearsal_ufw.py), [`tools/build_from_tree_cdn_ufw.py`](./tools/build_from_tree_cdn_ufw.py), [`tools/ufw_cdn_shape.py`](./tools/ufw_cdn_shape.py). Brief rebuild notes: **[docs/BUILD.md](docs/BUILD.md)**. Stock CDN template / decrypted flash / vendor `.so` are BYO — not in this repo.
+Published Gate A trees: [`asm/`](./asm/), [`q32s-out/matching/c/`](./q32s-out/matching/c/), and readable wrappers under [`src/`](./src/). Host reseal tooling: [`tools/dress_rehearsal_ufw.py`](./tools/dress_rehearsal_ufw.py), [`tools/build_from_tree_cdn_ufw.py`](./tools/build_from_tree_cdn_ufw.py), [`tools/ufw_cdn_shape.py`](./tools/ufw_cdn_shape.py). Brief rebuild notes: **[docs/BUILD.md](docs/BUILD.md)**. Full native C decompilation roadmap: **[docs/ROADMAP.md](docs/ROADMAP.md)**. Stock CDN template / decrypted flash / vendor `.so` are BYO — not in this repo.
 
 ## Channel index
 

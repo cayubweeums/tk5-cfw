@@ -8,6 +8,9 @@ committed — CI and semantic-release build them and attach to the GitHub Releas
 Home Assistant reads `firmware.json` (raw.githubusercontent.com) and downloads
 `ufw_url` from `releases/download/…`.
 
+For the plan to replace this binary-overlay + cave-patch pipeline with a full
+relocatable native C build, see **[ROADMAP.md](./ROADMAP.md)**.
+
 ## Layout
 
 | Path | Role |

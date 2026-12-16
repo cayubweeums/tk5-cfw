@@ -1,0 +1,217 @@
+# Roadmap: Full Native C Decompilation & CFW Platform
+
+This document defines the path from the current **binary byte-overlay + cave-patch** pipeline (v1.23.0) to a **100% native, readable, relocatable C** firmware codebase for the TK5 (YCBT / JieLi AC632N) smart ring with stock 1.20 functional parity.
+
+## North Star (Definition of Done)
+
+- **100% native, readable C for `app.bin`:** Every function, data table, string, and state object in `app.bin` is written in clean, typed, domain-named C — no `.byte` hex wrappers, no `INCLUDE_ASM` residuals, no `FUN_01eXXXXX` symbols, and no hardcoded RAM/MMIO magic casts.
+- **Real cross-compilation & relocatable linking:** `clang -target q32s` + `ld -m elf32q32s` compiles and links `app.bin` from `src/` using a real AC632N linker script and mask-ROM symbol table, so changing function sizes or adding CFW features works like any normal embedded C project.
+- **Functional parity with stock 1.20:** Compiled firmware does **not** need to be byte-identical to stock 1.20 once relocatable, but must pass host unit tests and on-ring hardware parity checks (BLE ADV/GATT, YCBT commands, history, PPG live/periodic, IMU/wear, sleep FSM, battery/power, FatFS, and OTA recovery).
+- **Zero binary cave patches:** Custom features (starting with the v1.23 mid-sleep `USERLOG` mirror currently in `tools/patch_intent_midsleep.py`) live as normal, feature-flagged C code in `src/`.
+
+### Explicit Scope Boundaries
+
+- **Mask ROM (`0x020xxxxx`–`0x021xxxxx`):** Lives in AC632N silicon and is never compiled into `app.bin`. We treat it as an external ABI bound through a complete linker script (`rom_symbols.ld`) and typed headers (`include/ac632n/rom_api.h`).
+- **Bootloader & OTA loader (`uboot` in `flash.bin` `0x0000`–`0x2000`, `ota.bin` 225 KB, `blimit.bin`, `script.ver`, `tail.bin`):** Kept as untouched vendor bootloader/container blobs so the pass-2 BLE OTA recovery path remains intact while iterating on `app.bin`. Decompiling `ota.bin` or `uboot` is out of scope unless explicitly opened as a separate track later.
+- **No redistributed OEM secrets/blobs:** Stock CDN templates and `libjl_ota_auth.so` remain BYO and out of git.
+
+---
+
+## Baseline Snapshot (Measured at v1.23.0)
+
+| Metric | Current State | Target |
+| --- | --- | --- |
+| `app.bin` byte census (`291,632 B` total) | `146,666 B` (`50.3%`) in `units.json`; `144,966 B` (`49.7%`) uncovered template bytes | `291,632 / 291,632 B` (`100%`) classified |
+| Tracked units (`1,349` in `units.json`) | `44` pure C (`442 B`, `≤24 B` leaves), `33` inline-asm mnemonics (`600 B`), `1,262` `.byte` hex wrappers (`145,680 B`), `10` `asm/`-only sleep-FSM (`3,950 B`) | `0` `.byte` / `INCLUDE_ASM` units; `100%` native C |
+| Readable drafts in `src/ycbt/` | `53` `.c` files (`~5,922` code lines, `~395` `tk5_*` `NON_MATCHING` drafts, `2,024` hex addresses, `513` `uintptr_t` casts) — **not compiled or linked** | Compiled, typed, linked into `app.bin` |
+| Build & link pipeline | Pure-Python template decrypt → `asm/*.s` fixed-VA byte overlay → 68 B pre-assembled cave patch → CRC refresh → SFC reseal | `clang -target q32s` + `ld -m elf32q32s` → `app.bin` → UFW packer in CI |
+| Relocatable `app.bin` booted on hardware | No (fixed stock VAs required) | Yes |
+| Verification model | Exact SHA-256 match against stock/tip `app.bin` & `.ufw` | Host unit/sanitizer tests + ELF/CRC invariants + scripted hardware smoke suite |
+
+### Honest Progress Rules
+
+Earlier trackers counted `.byte` wrappers as `kind=c` (`99%`) and uncompiled `src/ycbt/` drafts as readable coverage. Going forward, only five metrics count toward completion:
+
+1. **Census Coverage (`%` of `291,632 B`):** bytes classified as code, `.rodata`, `.data`, or padding with zero overlaps or unowned gaps.
+2. **Relocatable Link (`Yes`/`No`):** `app.bin` linked from symbolic sources with shifted VAs boots and passes hardware parity.
+3. **Compiled Native C (`%` of code bytes):** bytes of `app.bin` compiled from real C (excluding `.byte` wrappers and inline-asm function bodies) and actively linked into the flashed `.ufw`.
+4. **Named & Typed Coverage (`%` of compiled symbols):** compiled functions and globals with domain names, typed structs, and zero `FUN_*` / raw hex RAM casts.
+5. **Template-Free `app.bin` (`Yes`/`No`):** `app.bin` builds cleanly without extracting stock code/rodata bytes from a prior `.ufw`.
+
+---
+
+## Strategy: Relocatable-First, Incremental Swap
+
+Rewriting 1,300+ functions into C before ever linking or booting would create an undebuggable big-bang failure. Instead, this roadmap follows the proven console/embedded decomp order:
+
+1. **Account for 100% of `app.bin`** (code, data, ROM calls, RAM layout) before rewriting logic.
+2. **Make the entire `app.bin` relocatable from symbolic assembly + lifted data first**, then prove a **shifted-VA** build boots and passes full hardware checks.
+3. **Swap one subsystem at a time** from assembly to compiled C, testing every slice on host CI and real hardware with instant rollback to the prior known-good `.ufw`.
+
+Safety invariants across all phases:
+- Never modify `uboot` or `ota.bin` during `app.bin` phases; keep BLE OTA recovery intact.
+- Keep automated pre-flash guards for section bounds, ROM-pinned RAM collisions, app-FS directory CRCs (`0x2020` / `0x2000`), and UFW header/list CRCs.
+
+---
+
+## Phase Overview
+
+| Phase | Milestone | Status | Primary Exit Gate |
+| --- | --- | --- | --- |
+| **Phase 0** | Complete binary census & ABI discovery | Not started | `100%` of `291,632 B` classified; complete ROM + RAM + MMIO maps |
+| **Phase 1** | Reproducible `q32s` build & relocatable asm baseline | Not started | Shifted-VA relinked `app.bin` boots and passes ring parity suite |
+| **Phase 2** | Core types, peripheral headers & non-SHA test harness | Not started | Shared headers + host sanitizer tests + CI cross-build green |
+| **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | Not started | All product subsystems compiled from C; cave patcher retired |
+| **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Not started | `0` `.byte`/`.s` units (except minimal `crt0.s`); `0` `FUN_*` symbols |
+| **Phase 5** | Template-free packaging & extensible CFW platform | Not started | Feature-flagged C builds + direct UFW packer + contributor docs |
+
+---
+
+## Phase 0 — Complete Binary Census & ABI Discovery
+
+**Goal:** Eliminate the `49.7%` (`144,966 B`) blind spot in `app.bin` and capture the exact external ABI required by a real linker.
+
+### Deliverables
+
+1. **100% `app.bin` region map (`0x1E00120`–`0x1E47450`):**
+   - Classify the leading `316 B` entry/header (`0x1E00120`–`0x1E0025C`) and trailing `11,050 B` (`0x1E44926`–`0x1E47450`).
+   - Disassemble and recover all unlisted/truncated code in the multi-KB inter-unit gaps (notably `0x1E1BEEC`–`0x1E1D1F0`, `0x1E280D8`–`0x1E29154`, `0x1E32D56`–`0x1E33B00`, `0x1E29B40`–`0x1E2A750`, `0x1E1E530`–`0x1E1F0B6`, `0x1E31062`–`0x1E31B46`, `0x1E1AFAA`–`0x1E1BA04`, `0x1E2DB42`–`0x1E2E50C`, `0x1E21004`–`0x1E21940`).
+   - Classify `.rodata` string tables, algorithm descriptors, GATT/ATT tables, jump tables (`tbb`), and initialized `.data` (including `0x1E35C70`–`0x1E39BF0` and `0x1E39BF8`–`0x1E3A5F8`).
+   - Resolve the `54` overlapping unit entries in `q32s-out/matching/units.json`.
+2. **Exhaustive mask-ROM symbol census:**
+   - Extract every call/jump target outside `0x1E00120`–`0x1E47450` (all `0x020xxxxx` / `0x021xxxxx` targets).
+   - Generate `linker/rom_symbols.ld` (`PROVIDE(...)` address bindings) and seed `include/ac632n/rom_api.h` with verified signatures/arities.
+3. **Exhaustive RAM & MMIO map:**
+   - Catalog every low-RAM reference (`0x0000`–`0xFFFF`) and separate **ROM/uboot-owned fixed slots** (e.g. `0x4AF8`, `0x4B44`, `0x4B4C`/`0x4B50`, `0x3B04`–`0x3EDE`, `0x4504`, `0xA78`) from **app-owned `.bss`/`.data`** that the linker may freely relocate.
+   - Catalog every MMIO register access (`0x1Axxxx`, `0x1Cxxxx`, `0x1Exxxx`).
+4. **SDK vs OEM boundary inventory:**
+   - Tag every function as TK5 OEM product code vs JieLi SDK / RTOS / BLE / FatFS / libgcc runtime.
+   - Decide per SDK component whether to match against public `fw-AC63_BT_SDK` sources/headers or lift directly from `app.bin`.
+
+### Exit Gate
+
+- Automated verification script reports `291,632 / 291,632 B` (`100%`) accounted for, `0` overlapping unit spans, `0` unmapped ROM targets, and a reviewed `RAM` ownership table (pinned vs relocatable).
+
+---
+
+## Phase 1 — Reproducible `q32s` Build & Relocatable Assembly Baseline
+
+**Goal:** Replace `tools/stitch_from_asm.py` fixed-VA byte overlaying with a real `clang -target q32s` + `ld -m elf32q32s` link of the entire `app.bin`, and prove on hardware that moving function addresses does not break boot or ring behavior.
+
+### Deliverables
+
+1. **Reproducible toolchain:**
+   - Pin the `q32s` LLVM/clang + binutils toolchain version and wire it into both local dev builds and GitHub Actions (replacing the lab-only `$JIELI_Q32S` path in `src/link/README.md`).
+2. **AC632N linker script (`linker/ac632n_app.ld`):**
+   - Places the `app.bin` entry/header at `0x1E00120`, `.text`/`.rodata` in XIP flash within the flash partition ceiling, `.data`/`.bss` in app RAM, and `NOLOAD` fixed sections for ROM-owned RAM slots.
+   - Includes `ASSERT(...)` guards so overflow into `cfg_tool.bin` or ROM-reserved RAM fails the build immediately.
+3. **Symbolic disassembly (`asm/` → relocatable `.s` + `.rodata`):**
+   - Convert every `.byte` unit and Phase-0 discovered code/data region into symbolic `q32s` assembly where intra-`app.bin` calls (`bf f3` / `80/81 f3`), branches, jump tables, literal loads, and data pointers resolve via linker symbols rather than hardcoded addresses.
+4. **Dynamic-size `app.bin` packaging:**
+   - Update `tools/dress_rehearsal_ufw.py` and `scripts/ci_build_release_ufw.py` so `app.bin` length is no longer hardcoded to `291,632 B` — dynamically update the `app.bin` directory entry (`0x2020`), `app_area_head` (`0x2000`), and both header/data CRCs while asserting the image stays within the flash area before `cfg_tool.bin`.
+
+### Exit Gate
+
+1. **Identity check:** Linking symbolic `.s` + `.rodata` in stock order reproduces stock `app.bin` (`428bf51fa54bcf15f3beabe10f2111f17740ff6c47a4c82a318368d7565f7a56`) byte-for-byte.
+2. **Relocation proof on hardware:** Reordering modules / inserting a 16-byte padding shift so downstream VAs move produces a valid `.ufw`, flashes via dual-pass OTA, boots on a TK5 ring, and passes the full hardware parity checklist (including a subsequent OTA flash back to stock/tip).
+
+---
+
+## Phase 2 — Core Types, Memory Model, Peripheral Headers & Test Harness
+
+**Goal:** Put clean C interfaces and non-SHA verification in place *before* mass C decompilation so every lifted module is readable, maintainable, and safely testable.
+
+### Deliverables
+
+1. **Shared headers under `include/`:**
+   - `include/ac632n/mmio.h` — typed peripheral register definitions.
+   - `include/ac632n/rom_api.h` — typed declarations matching `linker/rom_symbols.ld`.
+   - `include/tk5/ram_layout.h` & domain struct headers — typed structs for core contexts (`tk5_sleep_ctx_t`, `tk5_measure_ctx_t`, `tk5_wear_ctx_t`, `tk5_ota_ctx_t`, `tk5_fatfs_ctx_t`, `tk5_ycbt_frame_t`, etc.) replacing raw `*(uint8_t *)(base + 0xEB)` pointer arithmetic.
+2. **Target `src/` module layout** (compiled translation units replacing unlinked `src/ycbt/*_fw.c` drafts):
+   - `src/boot/` — entry/bring-up, `misc_task`, `bphr_task`, `gs_task`, event & soft-timer loops
+   - `src/ycbt/` — CRC16, framing, RX dispatch, `deviceInfo`, `setTime`, `GetDeviceLog`, history, stream pump
+   - `src/ble/` — GATT/ATT tables, `ADVT` / `CUS_ADVT`, `btctrler` glue
+   - `src/ota/` — RCSP `E1` auth, RCSP OTA data plane, E5/E6 handling
+   - `src/sensors/` — PPG/measure (`0x032F`), HR/SpO2 monitors, live TX (`0x06xx`), IMU/wear, I2C, ADC
+   - `src/sleep/` — sleep event jump table, form tags (`F1`–`F4`), nap (`F5`), algo registry, sleep-stage FSM
+   - `src/power/` — battery fuel gauge (LUT + EMA), charge state, LED PWM, soft-off, delay
+   - `src/storage/` — FatFS wrapper, `USERLOG` ring buffer, flash directory
+   - `src/sdk/` — JieLi runtime / SDK glue
+3. **Three-layer verification harness:**
+   - **Host unit & sanitizer suite (every PR):** compile pure-logic C modules natively (`gcc`/`clang -fsanitize=address,undefined`) and test parity vectors (CRC16, YCBT framing, `deviceInfo`, battery LUT/EMA, sleep form packing, `USERLOG` rotation, RCSP `E1` auth).
+   - **Cross-build & binary-invariant suite (every PR):** `clang -target q32s -Wall -Wextra` build, `0` undefined symbols, ROM-pinned RAM address assertions, flash budget assertion, app-FS + UFW CRC verification.
+   - **Scripted hardware smoke suite (per milestone flash):** repeatable BLE test run checking `0x0200` `deviceInfo`, `0x0100` `setTime`, `0x0208` `GetDeviceLog`, history sync (`0x05xx`), worn live PPG (`0x032F` HR/BP/SpO2), wear detection, and OTA round-trip.
+
+### Exit Gate
+
+- Host unit tests, cross-compile CI checks, and hardware smoke script are green on the Phase 1 baseline before Slice 3.1 starts.
+
+---
+
+## Phase 3 — Incremental C Lift: TK5 Product & CFW Subsystems
+
+**Goal:** Replace all TK5 product assembly with compiled, readable C one domain slice at a time, promoting and completing the existing `src/ycbt/` research drafts into real compiled code and deleting the corresponding `.s` units as each slice passes hardware verification.
+
+### Slice Order (High CFW Value & Lowest Recovery Risk First)
+
+1. **Slice 3.1 — YCBT Core & Logging (`src/ycbt/`, `src/storage/userlog.c`)**
+   - Lift `crc16`, `frame`, `rx_dispatch`, `deviceinfo`, `settime`, `getdevicelog`, and `userlog`.
+   - **Immediate milestone:** Replace `tools/patch_intent_midsleep.py` (68-byte hex blob + cave patch + `VA_MINOR` byte edit) with normal C guarded by `#ifdef CONFIG_TK5_MIDSLEEP_USERLOG` and a C version macro, then retire the cave patcher.
+2. **Slice 3.2 — Power, Battery & Low-Level Peripherals (`src/power/`, `src/sensors/adc.c`, `src/sensors/i2c.c`)**
+   - Lift ADC sampling/VBAT ratio, fuel gauge LUT/EMA/hysteresis, charge detection, LED PWM wrapper, delay/soft-timers, and power/soft-off events.
+3. **Slice 3.3 — Sensors, PPG & Live Streaming (`src/sensors/`)**
+   - Lift `measure` (`0x032F`) arm/run/stop state machine, HR & SpO2 periodic monitors, live TX (`0x06xx` HR/BP/SpO2/HRV/stress), and IMU wear gating.
+4. **Slice 3.4 — Storage, FatFS & History (`src/storage/`, `src/ycbt/history.c`)**
+   - Lift history slot demux (`SLEEP`, `SPORT`, `BP`, `BODY`), stream pump, flash directory helpers, and FatFS product layer.
+5. **Slice 3.5 — Sleep Subsystem & Algorithms (`src/sleep/`)**
+   - Lift sleep event jump table, form record writers (`F1`–`F4`), nap writer (`F5`), algo registry/descriptors, and **hand-lift the 10-function sleep-FSM cluster (`0x1E22A78`–`0x1E23B2E`)** from verified instruction disassembly into a clean C state machine (retiring the legacy Ghidra "poison" skip permanently — Ghidra failed on overlapping/irregular control flow, not the CPU).
+6. **Slice 3.6 — BLE, Boot & RCSP OTA (`src/ble/`, `src/boot/`, `src/ota/`)**
+   - Lift task bring-up (`misc_task`, `bphr_task`, `gs_task`), GATT/ATT definitions, `ADVT`/`CUS_ADVT`, `btctrler` glue, RCSP `E1` auth, and RCSP OTA data plane.
+   - Scheduled last in Phase 3 because regressions here affect BLE connectivity and OTA recovery; prefer testing on a spare ring first.
+
+### Per-Slice Definition of Done
+
+- Corresponding `.s` / `.byte` files removed from the build.
+- Host unit tests added for slice logic; cross-build warning-clean.
+- Flashed and verified on hardware with the Phase 2 smoke suite (plus overnight sleep verification for Slice 3.5).
+
+---
+
+## Phase 4 — Remaining SDK, FatFS Internals, DSP & Glue Lift (100% Native C)
+
+**Goal:** Eliminate every remaining assembly unit in `app.bin` (unlisted Phase-0 functions, math/DSP helpers, JieLi SDK/RTOS glue, FatFS internals, compiler/runtime helpers).
+
+### Deliverables
+
+- Lift or cleanly integrate upstream-matched C sources for all remaining non-product units inside `app.bin`.
+- Remove legacy Gate A scaffolding (`asm/`, `q32s-out/matching/`, `tools/stitch_from_asm.py`, `src/stubs/rom_weak.c`, `src/link/smoke_*.c`).
+- Run a repo-wide readability & hygiene audit:
+  - `0` `.byte` wrappers or inline-asm function bodies (only standard `crt0.s` / CPU-required low-level intrinsics if needed).
+  - `0` `FUN_01eXXXXX` symbols in `src/` or `include/`.
+  - `0` undocumented raw hex RAM casts (`uintptr_t` only inside `include/ac632n/mmio.h` and `rom_api.h` / linker-pinned ROM slots).
+
+### Exit Gate
+
+- `app.bin` builds 100% from readable C (+ minimal `crt0.s` if required); both the stock-1.20 parity config and the CFW config pass host CI and full on-ring hardware verification.
+
+---
+
+## Phase 5 — Template-Free Packaging & Extensible CFW Platform
+
+**Goal:** Make `tk5-cfw` a self-contained, pleasant C firmware repo where new CFW features are normal PRs and CI builds release `.ufw` images without decrypting a prior `app.bin`.
+
+### Deliverables
+
+1. **Direct UFW packer (`tools/pack_ufw.py`):**
+   - Builds `flash.bin` from `uboot` (BYO/immutable vendor blob) + generated app-FS directory + freshly compiled `app.bin` + generated `cfg_tool.bin`, SFC-encrypts, and seals the CDN-shaped `.ufw` with `ota.bin` + container metadata.
+   - Removes the dependency on pulling a prior release `.ufw` just to recover stock `app.bin` bytes.
+2. **Feature-flag CFW configuration:**
+   - Clean config file / build options (e.g., `CONFIG_TK5_MIDSLEEP_USERLOG`, `CONFIG_TK5_FW_MAJOR` / `MINOR`, future features) supporting both a pure stock-1.20 parity target and custom CFW releases from the same C tree.
+3. **Optional deterministic emulation harness:**
+   - Evaluate a lightweight `q32s` instruction harness (or host-compiled simulation driver) for deterministic CI testing of complex stateful modules like the sleep FSM and PPG state machine.
+4. **Updated contributor docs:**
+   - Add `docs/ARCHITECTURE.md` (memory map, task model, YCBT/RCSP protocols, module guide) and update `docs/BUILD.md` and `README.md` for normal C development workflows.
+
+### Exit Gate
+
+- A contributor can add a new YCBT command or tweak sensor/sleep logic in C, run `pytest` + the C build, and cut a verified `.ufw` release through CI with zero binary patching.
