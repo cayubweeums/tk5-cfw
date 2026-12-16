@@ -1,3 +1,9 @@
+## [1.23.0](https://github.com/cayubweeums/tk5-cfw/compare/v1.22.1...v1.23.0) (2026-12-16)
+
+### Features
+
+* publish matching sources, CI UFW rebuild, and fixed 1.23 mid-sleep CFW ([#2](https://github.com/cayubweeums/tk5-cfw/issues/2)) ([2acea16](https://github.com/cayubweeums/tk5-cfw/commit/2acea16ca1b7dd5b296a785ece10adcedc230df5))
+
 ## [1.22.1](https://github.com/cayubweeums/tk5-cfw/compare/v1.22.0...v1.22.1) (2026-12-16)
 
 ### Bug Fixes
