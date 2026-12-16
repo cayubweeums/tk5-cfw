@@ -1,0 +1,3890 @@
+{
+  "schema_version": 1,
+  "sram_total_bytes": 65536,
+  "segments": [
+    {
+      "start": "0x0000",
+      "end": "0x0800",
+      "size": 2048,
+      "name": "rom_low_vectors_scratch",
+      "ownership": "rom_pinned",
+      "relocatable": false,
+      "evidence": "Hardware vectors & mask-ROM cold-boot scratch"
+    },
+    {
+      "start": "0x0800",
+      "end": "0x0840",
+      "size": 64,
+      "name": "uboot_boot_info",
+      "ownership": "rom_pinned",
+      "relocatable": false,
+      "evidence": "Written by _start -> sub_01e35c70 from uboot r0 handoff struct"
+    },
+    {
+      "start": "0x0840",
+      "end": "0x17A0",
+      "size": 3936,
+      "name": "app_data",
+      "ownership": "app_relocatable",
+      "relocatable": true,
+      "evidence": "_start copies 3,936 B from LMA 0x1E44B1C; zero runtime ROM refs"
+    },
+    {
+      "start": "0x17A0",
+      "end": "0x1FC0",
+      "size": 2080,
+      "name": "app_boot_stack",
+      "ownership": "app_relocatable",
+      "relocatable": true,
+      "evidence": "_start sets sp = ssp = 0x1FB0 (top of 2,064 B boot stack)"
+    },
+    {
+      "start": "0x1FC0",
+      "end": "0x5640",
+      "size": 13952,
+      "name": "app_bss1",
+      "ownership": "app_relocatable",
+      "relocatable": true,
+      "evidence": "_start zeroes 0x1FC0..0x5630 (13,936 B) + 16 B align pad; zero runtime ROM refs"
+    },
+    {
+      "start": "0x5640",
+      "end": "0x7020",
+      "size": 6624,
+      "name": "app_data_code",
+      "ownership": "app_relocatable",
+      "relocatable": true,
+      "evidence": "_start copies 6,612 B from LMA 0x1E45A7C (exec alias 0x02005640..0x02007014) + 12 B align pad"
+    },
+    {
+      "start": "0x7020",
+      "end": "0xBB00",
+      "size": 19168,
+      "name": "app_bss2",
+      "ownership": "app_relocatable",
+      "relocatable": true,
+      "evidence": "_start zeroes 0x7020..0xBB00 (19,168 B); zero runtime ROM refs"
+    },
+    {
+      "start": "0xBB00",
+      "end": "0xFC00",
+      "size": 16640,
+      "name": "app_heap_vmm_bt_pool",
+      "ownership": "app_relocatable",
+      "relocatable": true,
+      "evidence": "Dynamic pmalloc/vmm/FreeRTOS heap & BT pool between _bss2_end and ROM work area"
+    },
+    {
+      "start": "0xFC00",
+      "end": "0x10000",
+      "size": 1024,
+      "name": "rom_runtime_sram",
+      "ownership": "rom_pinned",
+      "relocatable": false,
+      "evidence": "Mask-ROM FreeRTOS/vmm/pmalloc/IRQ runtime globals proven from BD19 rom.lst (the_debug_isr_stack..v_mems) + clock @ 0xFC04"
+    }
+  ],
+  "rom_runtime_symbols": [
+    {
+      "addr": "0xfc8c",
+      "name": "the_debug_isr_stack"
+    },
+    {
+      "addr": "0xfc90",
+      "name": "uxCurrentNumberOfTasks"
+    },
+    {
+      "addr": "0xfc94",
+      "name": "CurrentTCB"
+    },
+    {
+      "addr": "0xfc98",
+      "name": "xSchedulerRunning"
+    },
+    {
+      "addr": "0xfc9c",
+      "name": "uxTaskNumber"
+    },
+    {
+      "addr": "0xfca0",
+      "name": "uxTopReadyPriority"
+    },
+    {
+      "addr": "0xfca4",
+      "name": "uxDeletedTasksWaitingCleanUp"
+    },
+    {
+      "addr": "0xfca8",
+      "name": "uxSchedulerSuspended"
+    },
+    {
+      "addr": "0xfcac",
+      "name": "xNextTaskUnblockTime"
+    },
+    {
+      "addr": "0xfcb0",
+      "name": "xTickCount"
+    },
+    {
+      "addr": "0xfcb4",
+      "name": "xYieldPending"
+    },
+    {
+      "addr": "0xfcb8",
+      "name": "uxPendedTicks"
+    },
+    {
+      "addr": "0xfcbc",
+      "name": "xNumOfOverflows"
+    },
+    {
+      "addr": "0xfcc0",
+      "name": "highCurrentTCB"
+    },
+    {
+      "addr": "0xfcc4",
+      "name": "xIdleTaskHandle"
+    },
+    {
+      "addr": "0xfcc8",
+      "name": "uxCriticalNesting"
+    },
+    {
+      "addr": "0xfccc",
+      "name": "mask_free"
+    },
+    {
+      "addr": "0xfcd0",
+      "name": "mask_malloc"
+    },
+    {
+      "addr": "0xfcd4",
+      "name": "mask_stack_malloc"
+    },
+    {
+      "addr": "0xfcd8",
+      "name": "mask_stack_free"
+    },
+    {
+      "addr": "0xfcdc",
+      "name": "vPortStartFirstTask"
+    },
+    {
+      "addr": "0xfce0",
+      "name": "mask_portSUPPRESS_TICKS_AND_SLEEP"
+    },
+    {
+      "addr": "0xfce4",
+      "name": "mask_putchar"
+    },
+    {
+      "addr": "0xfce8",
+      "name": "mask_log_e"
+    },
+    {
+      "addr": "0xfcec",
+      "name": "exception_irq_hook"
+    },
+    {
+      "addr": "0xfcf0",
+      "name": "idle_hook"
+    },
+    {
+      "addr": "0xfcf4",
+      "name": "pxReadyTasksLists"
+    },
+    {
+      "addr": "0xfd94",
+      "name": "xDelayedTaskList1"
+    },
+    {
+      "addr": "0xfda8",
+      "name": "xDelayedTaskList2"
+    },
+    {
+      "addr": "0xfdbc",
+      "name": "xPendingReadyList"
+    },
+    {
+      "addr": "0xfdd0",
+      "name": "xTasksWaitingTermination"
+    },
+    {
+      "addr": "0xfde4",
+      "name": "xSuspendedTaskList"
+    },
+    {
+      "addr": "0xfdf8",
+      "name": "pxDelayedTaskList"
+    },
+    {
+      "addr": "0xfdfc",
+      "name": "pxOverflowDelayedTaskList"
+    },
+    {
+      "addr": "0xfe00",
+      "name": "head"
+    },
+    {
+      "addr": "0xfe08",
+      "name": "physics_mem"
+    },
+    {
+      "addr": "0xfe60",
+      "name": "v_mems"
+    }
+  ],
+  "app_dereferenced_slots_count": 329,
+  "app_dereferenced_slots": [
+    {
+      "addr": "0x0800",
+      "segment": "uboot_boot_info",
+      "refs": 21,
+      "sample_callers": [
+        "0x1e002dc",
+        "0x1e009cc",
+        "0x1e04866",
+        "0x1e04874",
+        "0x1e04892"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0820",
+      "segment": "uboot_boot_info",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e001d2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0829",
+      "segment": "uboot_boot_info",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3d378",
+        "0x1e3d388"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0840",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e0016c",
+        "0x1e004c8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0841",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e037b4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0842",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e078fa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0844",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e10534"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x08b0",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e09e86",
+        "0x1e0ed1a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x08b4",
+      "segment": "app_data",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e02e3e",
+        "0x1e03f5e",
+        "0x1e05e06",
+        "0x1e068e0",
+        "0x1e143aa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a40",
+      "segment": "app_data",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e359b2",
+        "0x1e359e2",
+        "0x1e35c04",
+        "0x1e35d4a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a48",
+      "segment": "app_data",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e33ca8",
+        "0x1e33ccc",
+        "0x1e33d76",
+        "0x1e33d88",
+        "0x1e33e0a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a6c",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e34292",
+        "0x1e346d4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a74",
+      "segment": "app_data",
+      "refs": 7,
+      "sample_callers": [
+        "0x1e003cc",
+        "0x1e02c16",
+        "0x1e0b0ea",
+        "0x1e32676",
+        "0x1e338c2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a78",
+      "segment": "app_data",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e322e2",
+        "0x1e324ec",
+        "0x1e3254c",
+        "0x1e3262e",
+        "0x1e32928"
+      ],
+      "rom_symbol": null,
+      "note": "`TK5_RAM_SOFT_TMR_HD` \u2014 soft-timer list head"
+    },
+    {
+      "addr": "0x0a80",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e15a70"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a84",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e15c5e",
+        "0x1e16132"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0a88",
+      "segment": "app_data",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e081b4",
+        "0x1e08288",
+        "0x1e105d4",
+        "0x1e16cda",
+        "0x1e197fc"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0ac8",
+      "segment": "app_data",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e163b4",
+        "0x1e16430",
+        "0x1e16476",
+        "0x1e1653e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0acc",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e16afa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0ad4",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e207ce",
+        "0x1e2081c",
+        "0x1e208c4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0ad5",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e21f12"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0adc",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e23d10",
+        "0x1e2434e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0af8",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e1c702"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0b10",
+      "segment": "app_data",
+      "refs": 27,
+      "sample_callers": [
+        "0x1e06870",
+        "0x1e070a8",
+        "0x1e075ea",
+        "0x1e07690",
+        "0x1e0779a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0b38",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0c5ec"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0b4e",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e015de"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0b6c",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e42c7e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0b90",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0100c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0bb8",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e12cfa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0bf8",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e26210"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0bfc",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e2645e",
+        "0x1e264c2",
+        "0x1e26528"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0c05",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3e014"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0c1c",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0384c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0c3c",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e01a48"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0c50",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e133c8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0c90",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2a98a",
+        "0x1e2a9a0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0dac",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0c4c6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x0e10",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0b9b4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1000",
+      "segment": "app_data",
+      "refs": 9,
+      "sample_callers": [
+        "0x1e0426e",
+        "0x1e0b230",
+        "0x1e0e63a",
+        "0x1e0e66a",
+        "0x1e0e6c2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1002",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3b734"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1005",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3dadc",
+        "0x1e3dd64"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10c0",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e2c770",
+        "0x1e2cab4",
+        "0x1e2e01a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10c4",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2c77a",
+        "0x1e2c840"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10c8",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2c300",
+        "0x1e2ce54"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10cc",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2c8f0",
+        "0x1e2f40e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10d0",
+      "segment": "app_data",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e2c8fe",
+        "0x1e2dc82",
+        "0x1e2dcb0",
+        "0x1e2e580",
+        "0x1e2e68a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10f4",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2e602",
+        "0x1e2f51e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x10f6",
+      "segment": "app_data",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e2caf8",
+        "0x1e2eb70",
+        "0x1e2ed46",
+        "0x1e2ef46",
+        "0x1e2f44a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1104",
+      "segment": "app_data",
+      "refs": 28,
+      "sample_callers": [
+        "0x1e2f90a",
+        "0x1e2f948",
+        "0x1e2f984",
+        "0x1e2f992",
+        "0x1e2f9b8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1108",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e35a90",
+        "0x1e35d64"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1148",
+      "segment": "app_data",
+      "refs": 17,
+      "sample_callers": [
+        "0x1e35d5e",
+        "0x1e3a5f8",
+        "0x1e3a614",
+        "0x1e3a8ca",
+        "0x1e3a954"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1234",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e05b40"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1301",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3d330"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1302",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3d34e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1388",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e116de",
+        "0x1e11d38",
+        "0x1e11d52"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x13c0",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e001ec"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x13ec",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e12cb8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1405",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3dc04",
+        "0x1e3dd20"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1548",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3ca18"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x154c",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3cb96",
+        "0x1e3fd28"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1564",
+      "segment": "app_data",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e2cd5e",
+        "0x1e3cb7a",
+        "0x1e3fd38",
+        "0x1e3fe6c",
+        "0x1e3fff2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1608",
+      "segment": "app_data",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e3fb5e",
+        "0x1e410ba",
+        "0x1e415d8",
+        "0x1e419ec",
+        "0x1e41a24"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x160c",
+      "segment": "app_data",
+      "refs": 11,
+      "sample_callers": [
+        "0x1e3fa02",
+        "0x1e4077a",
+        "0x1e40796",
+        "0x1e407bc",
+        "0x1e40800"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1610",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3fcea",
+        "0x1e41738"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1614",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3fcf4",
+        "0x1e41722"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1618",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3fcfe",
+        "0x1e41748"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x161c",
+      "segment": "app_data",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e40300",
+        "0x1e4180c",
+        "0x1e41a9a",
+        "0x1e41ab2",
+        "0x1e41abe"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1624",
+      "segment": "app_data",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e408ac",
+        "0x1e41a7e",
+        "0x1e41a8a",
+        "0x1e41ada"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x162a",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e41ffa",
+        "0x1e420d4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1665",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e4100e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16c8",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e41acc",
+        "0x1e41b4e",
+        "0x1e41dbc"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16cc",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3dc62"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16d0",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3e9d2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16d4",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e3d23a",
+        "0x1e3d2b6",
+        "0x1e3f7f4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16d8",
+      "segment": "app_data",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e4263c",
+        "0x1e42720",
+        "0x1e42736"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16dc",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e426f8",
+        "0x1e42706"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16e0",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e42710"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16e4",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e4272a",
+        "0x1e42740"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x16fa",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e4474e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x170c",
+      "segment": "app_data",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e444ee",
+        "0x1e44644"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1710",
+      "segment": "app_data",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e444b8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x17a0",
+      "segment": "app_boot_stack",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e134b4",
+        "0x1e32e24"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1805",
+      "segment": "app_boot_stack",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3e088",
+        "0x1e3e376"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1c05",
+      "segment": "app_boot_stack",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e3cfd2",
+        "0x1e3eafe",
+        "0x1e3ebe8",
+        "0x1e3ec60"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1c21",
+      "segment": "app_boot_stack",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e22e32"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1f40",
+      "segment": "app_boot_stack",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e15a64"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1f94",
+      "segment": "app_boot_stack",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0be48"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1fb0",
+      "segment": "app_boot_stack",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e134c2",
+        "0x1e32e36"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1fc0",
+      "segment": "app_bss1",
+      "refs": 18,
+      "sample_callers": [
+        "0x1e00132",
+        "0x1e2c014",
+        "0x1e2c9a8",
+        "0x1e2c9f2",
+        "0x1e2ce78"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1fc4",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e2cada",
+        "0x1e2cd16",
+        "0x1e2f0e6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1fc8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2d234"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x1fd0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2ea3c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2005",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3dfe4",
+        "0x1e3e53c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2006",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41b9e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2008",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41bf6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2009",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41d40"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x200a",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41b36"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x200c",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41d60"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x200d",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e41e3e",
+        "0x1e41e66"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x200e",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41e7a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2013",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41b16"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2017",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e41fd8",
+        "0x1e4222c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2018",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41ff0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2019",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e42042"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x201a",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e420c2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x201b",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e42010"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2050",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e0dcf0",
+        "0x1e0de1a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x21de",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2dea0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x21ec",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2cd08"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x21f4",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e2cdba",
+        "0x1e2ceac",
+        "0x1e2cf5a",
+        "0x1e2f3cc"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x21f8",
+      "segment": "app_bss1",
+      "refs": 7,
+      "sample_callers": [
+        "0x1e2cdf4",
+        "0x1e2d266",
+        "0x1e2d314",
+        "0x1e2d3fc",
+        "0x1e2d42c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x21fc",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2cd1e",
+        "0x1e2ce16"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2200",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2ce1e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2208",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2ccfc"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x220c",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2ca12"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2220",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e2e4e0",
+        "0x1e2e4f6",
+        "0x1e2e514",
+        "0x1e2e8aa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2334",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2e564"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2340",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0333c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2350",
+      "segment": "app_bss1",
+      "refs": 14,
+      "sample_callers": [
+        "0x1e2c03e",
+        "0x1e2c072",
+        "0x1e2c102",
+        "0x1e2c208",
+        "0x1e2c22c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2354",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e2c084",
+        "0x1e2c116",
+        "0x1e2f34a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2390",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2cd9c",
+        "0x1e2f3c4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x23a4",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2cdaa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x23b4",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e2c30a",
+        "0x1e2c342",
+        "0x1e2cae2",
+        "0x1e2f0f4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2405",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3f0e2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x246c",
+      "segment": "app_bss1",
+      "refs": 8,
+      "sample_callers": [
+        "0x1e2f6be",
+        "0x1e2f6cc",
+        "0x1e2f6ee",
+        "0x1e2f748",
+        "0x1e2f7c4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x248c",
+      "segment": "app_bss1",
+      "refs": 11,
+      "sample_callers": [
+        "0x1e14900",
+        "0x1e31b46",
+        "0x1e31b6a",
+        "0x1e31b92",
+        "0x1e31ba0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x24ac",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e1483a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x24d0",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e00ac4",
+        "0x1e00ad0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x24d4",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e00b7e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x24d6",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0316c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2500",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3e2fa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2530",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e015be"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2534",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0383a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2538",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e06758"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x253a",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e06724"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x253c",
+      "segment": "app_bss1",
+      "refs": 21,
+      "sample_callers": [
+        "0x1e0433e",
+        "0x1e043d0",
+        "0x1e04c84",
+        "0x1e04dc4",
+        "0x1e05ae4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2710",
+      "segment": "app_bss1",
+      "refs": 10,
+      "sample_callers": [
+        "0x1e0b1be",
+        "0x1e0b1ea",
+        "0x1e0b1fc",
+        "0x1e0c7f0",
+        "0x1e0ccee"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x27c4",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0f1a8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2800",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e05ea0",
+        "0x1e14b80",
+        "0x1e15264"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2801",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e14b8a",
+        "0x1e15270"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x29a0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04c78"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x29a8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0572a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x29ac",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0c3ac"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x29b0",
+      "segment": "app_bss1",
+      "refs": 7,
+      "sample_callers": [
+        "0x1e0b41e",
+        "0x1e0b4a6",
+        "0x1e0ba18",
+        "0x1e0ba2e",
+        "0x1e0bad4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x29d8",
+      "segment": "app_bss1",
+      "refs": 33,
+      "sample_callers": [
+        "0x1e03f9e",
+        "0x1e04202",
+        "0x1e046dc",
+        "0x1e04900",
+        "0x1e04a40"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x29e0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0e2ac"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2b24",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04192"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2ee8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04780"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2efc",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04794"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2f10",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04814"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x2f38",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04724"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3054",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04828"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3068",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e0c7de",
+        "0x1e0c7fe"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x306c",
+      "segment": "app_bss1",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e0df46",
+        "0x1e0e2f8",
+        "0x1e0e3e4",
+        "0x1e10544",
+        "0x1e11aee"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3290",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0e498"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32bc",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0e094"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32c0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0e9ca"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32c5",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0ec0e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32cc",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e0ed52",
+        "0x1e0ed6e",
+        "0x1e10582"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32d0",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e0e72a",
+        "0x1e0ef3a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32d4",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e0f6d6",
+        "0x1e0f972",
+        "0x1e104c0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32e8",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e0b20e",
+        "0x1e0e60e",
+        "0x1e11dc8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32ec",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e0b220",
+        "0x1e0b244",
+        "0x1e0e618"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32f0",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e0b228",
+        "0x1e0b23a",
+        "0x1e0e620"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x32f4",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e13402"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3344",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e00518",
+        "0x1e005b6",
+        "0x1e0ee86"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3348",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e12c54",
+        "0x1e13678",
+        "0x1e32ea0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x334a",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e12c6a",
+        "0x1e136fa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x334c",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e35d54"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x33a0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x2005660"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x33a4",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e32e4a",
+        "0x200576e",
+        "0x20057c6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x33a8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e33af6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x33c4",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e32356",
+        "0x1e32452"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3504",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e354d8",
+        "0x1e355dc"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x351c",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3575e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3650",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e20f12"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3654",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e09636",
+        "0x1e0cc34"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3805",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3ce7c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3894",
+      "segment": "app_bss1",
+      "refs": 10,
+      "sample_callers": [
+        "0x1e0b72e",
+        "0x1e0b7ae",
+        "0x1e0b892",
+        "0x1e0bcaa",
+        "0x1e0bcb8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3898",
+      "segment": "app_bss1",
+      "refs": 16,
+      "sample_callers": [
+        "0x1e0400e",
+        "0x1e0b6e0",
+        "0x1e0b740",
+        "0x1e0b7ba",
+        "0x1e0b844"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x389c",
+      "segment": "app_bss1",
+      "refs": 11,
+      "sample_callers": [
+        "0x1e04018",
+        "0x1e0b714",
+        "0x1e0b748",
+        "0x1e0b878",
+        "0x1e0b8a4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x38a0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e13e20"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x38b0",
+      "segment": "app_bss1",
+      "refs": 161,
+      "sample_callers": [
+        "0x1e00290",
+        "0x1e00338",
+        "0x1e00410",
+        "0x1e004ac",
+        "0x1e00682"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x38d9",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e20e2a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x38ea",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e01020"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3984",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e07a86"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x39c8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e094b0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3a10",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04354"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3a84",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e123de",
+        "0x20062fe"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3ab0",
+      "segment": "app_bss1",
+      "refs": 208,
+      "sample_callers": [
+        "0x1e0076c",
+        "0x1e00862",
+        "0x1e00ef6",
+        "0x1e00fbe",
+        "0x1e00ffe"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3b04",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e00f1c"
+      ],
+      "rom_symbol": null,
+      "note": "OTA arena \u2014 `FUN_01e00f0c` / RX `FUN_01e01756`"
+    },
+    {
+      "addr": "0x3c05",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3cf6e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3c78",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e037c2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3c88",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0fa5e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3cb0",
+      "segment": "app_bss1",
+      "refs": 64,
+      "sample_callers": [
+        "0x1e0066c",
+        "0x1e00814",
+        "0x1e0097e",
+        "0x1e02738",
+        "0x1e02ddc"
+      ],
+      "rom_symbol": null,
+      "note": "bphr cb slot \u2014 `FUN_01e0deba` install"
+    },
+    {
+      "addr": "0x3cc8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e03700"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3d54",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e32796"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3d64",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e00f00"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3d74",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e004fe"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3df0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e03fe2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3e30",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0037a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3ea0",
+      "segment": "app_bss1",
+      "refs": 55,
+      "sample_callers": [
+        "0x1e00bac",
+        "0x1e00ce4",
+        "0x1e00d30",
+        "0x1e00d42",
+        "0x1e00df4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3ec3",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e06e66"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3fa8",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e163d2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x3fff",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2cd64"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4000",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e00a3e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4005",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3ec30"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4007",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e40286"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4024",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e025b4",
+        "0x1e124d8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4028",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x2006be4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4080",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e137e4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4100",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e01422",
+        "0x1e01700",
+        "0x1e01da2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4150",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e07024",
+        "0x1e09e34"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x41a0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e1307c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x41f4",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e12a18"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4240",
+      "segment": "app_bss1",
+      "refs": 46,
+      "sample_callers": [
+        "0x1e00e36",
+        "0x1e00e9c",
+        "0x1e0139e",
+        "0x1e038a0",
+        "0x1e041f6"
+      ],
+      "rom_symbol": null,
+      "note": "`TK5_RAM_ADVT_FLAG` \u2014 ADVT soft-timer flag"
+    },
+    {
+      "addr": "0x42ea",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e03862"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4380",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e09928",
+        "0x1e09ec4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4400",
+      "segment": "app_bss1",
+      "refs": 37,
+      "sample_callers": [
+        "0x1e02e74",
+        "0x1e04da0",
+        "0x1e05684",
+        "0x1e057f2",
+        "0x1e05908"
+      ],
+      "rom_symbol": null,
+      "note": "measure obj base \u2014 lit `@0x1e08964`; HR `@0x4518` (=+0x118)"
+    },
+    {
+      "addr": "0x4480",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e13e6e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4518",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e06798",
+        "0x1e080c4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4548",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e042c0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x454a",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0900a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x455c",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e0d52c",
+        "0x1e0f056"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x45a0",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e00320",
+        "0x1e12bea"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4640",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e13e8a",
+        "0x1e14026"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4644",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e00476"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x464c",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0b0c6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x46f0",
+      "segment": "app_bss1",
+      "refs": 10,
+      "sample_callers": [
+        "0x1e0829a",
+        "0x1e1b40a",
+        "0x1e1baaa",
+        "0x1e1bd5e",
+        "0x1e1bef4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4890",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e09d24"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4a70",
+      "segment": "app_bss1",
+      "refs": 9,
+      "sample_callers": [
+        "0x1e02e64",
+        "0x1e03e6e",
+        "0x1e04d88",
+        "0x1e056d2",
+        "0x1e08106"
+      ],
+      "rom_symbol": null,
+      "note": "algo/TBH cluster base \u2014 memcpy 0x100; `4a7c/4aa4/4acc=FUN_01e08934`"
+    },
+    {
+      "addr": "0x4b70",
+      "segment": "app_bss1",
+      "refs": 12,
+      "sample_callers": [
+        "0x1e02046",
+        "0x1e0209e",
+        "0x1e021ee",
+        "0x1e02316",
+        "0x1e0263e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4ce0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e42c96"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e3c",
+      "segment": "app_bss1",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e3abbe",
+        "0x1e3ae7a",
+        "0x1e3b92e",
+        "0x1e3be88",
+        "0x1e3c156"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e54",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3c7f0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e55",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3af1c",
+        "0x1e3c20e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e64",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3a8de",
+        "0x1e3a9d0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e68",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3a93c",
+        "0x1e3aa46"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e6c",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3caf6",
+        "0x1e3cb68"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e70",
+      "segment": "app_bss1",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e3ca28",
+        "0x1e3cb8e",
+        "0x1e3cbec",
+        "0x1e3cc46",
+        "0x1e40e46"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e74",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3cae6",
+        "0x1e3cd22"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4e78",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3cd56"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4ea8",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e41dd0",
+        "0x1e4201a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4f28",
+      "segment": "app_bss1",
+      "refs": 7,
+      "sample_callers": [
+        "0x1e3fba8",
+        "0x1e3fca8",
+        "0x1e3fd56",
+        "0x1e3fea6",
+        "0x1e40e1a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4f30",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e400ba",
+        "0x1e40cce",
+        "0x1e40d10",
+        "0x1e418ac"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x4f98",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3fb28"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5010",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3ef36"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5020",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3f12a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x51b0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41868"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x51b4",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e407aa",
+        "0x1e40854",
+        "0x1e408e8",
+        "0x1e41860"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x51c3",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e409f0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x51e3",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e40a02"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5204",
+      "segment": "app_bss1",
+      "refs": 21,
+      "sample_callers": [
+        "0x1e3ce62",
+        "0x1e3cf20",
+        "0x1e3cfb6",
+        "0x1e3d092",
+        "0x1e3d1b4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5208",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3e8ae"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x520c",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e42c84"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x53d0",
+      "segment": "app_bss1",
+      "refs": 14,
+      "sample_callers": [
+        "0x1e42f6e",
+        "0x1e42ffe",
+        "0x1e430ec",
+        "0x1e43204",
+        "0x1e43820"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x53d4",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e43722",
+        "0x1e43738",
+        "0x1e43a64",
+        "0x1e43b5a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x53f4",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e4322a",
+        "0x1e4326c",
+        "0x1e4349a",
+        "0x1e43c74"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5441",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0254e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55d4",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e12d56",
+        "0x1e33016"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55d8",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e12d4e",
+        "0x1e44978"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55dc",
+      "segment": "app_bss1",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e12bc2",
+        "0x1e33056",
+        "0x1e444a8",
+        "0x1e44566",
+        "0x1e44a60"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55e0",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e44990"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55e4",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e44880"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55e8",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e4468a",
+        "0x1e4480e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55ec",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e44672",
+        "0x1e44806"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55f0",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e446b4",
+        "0x1e44822"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55f4",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e446d2",
+        "0x1e44832"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55f8",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e4454c",
+        "0x1e448dc",
+        "0x1e44a80"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x55fc",
+      "segment": "app_bss1",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e44570",
+        "0x1e448ec",
+        "0x1e44a90"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5600",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e446ec",
+        "0x1e44926"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5604",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e444d6",
+        "0x1e444e2",
+        "0x1e4463a",
+        "0x1e44702"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5608",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e4467c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x560c",
+      "segment": "app_bss1",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e06c58",
+        "0x1e32d92",
+        "0x1e33868",
+        "0x1e338a2",
+        "0x1e33ad2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5610",
+      "segment": "app_bss1",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e00abc",
+        "0x1e00ad8",
+        "0x1e095ea",
+        "0x1e446e0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5614",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e44496",
+        "0x1e44530"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5618",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e443d0",
+        "0x1e44544"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x561c",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e443d6",
+        "0x1e44552"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x561e",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e443dc",
+        "0x1e4455c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5620",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e445fe",
+        "0x1e44aac"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5624",
+      "segment": "app_bss1",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e44858"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5628",
+      "segment": "app_bss1",
+      "refs": 2,
+      "sample_callers": [
+        "0x20060ea",
+        "0x20062ec"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x562c",
+      "segment": "app_bss1",
+      "refs": 5,
+      "sample_callers": [
+        "0x1e32e44",
+        "0x2005776",
+        "0x20057ae",
+        "0x20057fe",
+        "0x2005810"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5640",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e00192"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x578c",
+      "segment": "app_data_code",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e32d6c",
+        "0x1e32e54"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x582a",
+      "segment": "app_data_code",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e32d60",
+        "0x1e33aba"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5a02",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0378c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5a05",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0361c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5a06",
+      "segment": "app_data_code",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e02882",
+        "0x1e028c2",
+        "0x1e033d2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5a07",
+      "segment": "app_data_code",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e028d2",
+        "0x1e028e2",
+        "0x1e033d8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5a09",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e034b8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5a0c",
+      "segment": "app_data_code",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e028da",
+        "0x1e028e8",
+        "0x1e033de"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5aa5",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0a60a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x5dc0",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3e850"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x6fa0",
+      "segment": "app_data_code",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e13502"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x7020",
+      "segment": "app_bss2",
+      "refs": 17,
+      "sample_callers": [
+        "0x1e00150",
+        "0x1e005aa",
+        "0x1e0ed80",
+        "0x1e0ee8c",
+        "0x1e12d94"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x7350",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e137ae"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x7368",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e13428"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x7530",
+      "segment": "app_bss2",
+      "refs": 4,
+      "sample_callers": [
+        "0x1e0762e",
+        "0x1e0a432",
+        "0x1e163e0",
+        "0x1e16470"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x7810",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e03f1e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x7ffd",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e40d9e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x8003",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e40dc2"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x8295",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3e282"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x84db",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e16932"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x8850",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3a638"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0x9c40",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e40514"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xaa55",
+      "segment": "app_bss2",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e1429e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xc080",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3b1da"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xc350",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e071b4",
+        "0x1e2113c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xc351",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e2a86a",
+        "0x1e2a93e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xc4e0",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e04cea"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xea60",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 6,
+      "sample_callers": [
+        "0x1e06f72",
+        "0x1e06f8e",
+        "0x1e06fac",
+        "0x1e06fca",
+        "0x1e071ce"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xf06e",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e002a6"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xf7ff",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e3d82a",
+        "0x1e3f054"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xf883",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41e90"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xf884",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e41eb0"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfb60",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 2,
+      "sample_callers": [
+        "0x1e1342e",
+        "0x1e430aa"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfb68",
+      "segment": "app_heap_vmm_bt_pool",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e027ae"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfc03",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3ee82"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfc04",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e0020a"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfe26",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e16a9c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfebf",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2e54e"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xff00",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e32d10"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xff80",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3f5c8"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xffbf",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3f0b4"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xffd8",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e3c0ae"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfff0",
+      "segment": "rom_runtime_sram",
+      "refs": 1,
+      "sample_callers": [
+        "0x1e2c432"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xfffe",
+      "segment": "rom_runtime_sram",
+      "refs": 3,
+      "sample_callers": [
+        "0x1e03800",
+        "0x1e07500",
+        "0x1e07582"
+      ],
+      "rom_symbol": null,
+      "note": null
+    },
+    {
+      "addr": "0xffff",
+      "segment": "rom_runtime_sram",
+      "refs": 16,
+      "sample_callers": [
+        "0x1e00fa8",
+        "0x1e01ec8",
+        "0x1e092f6",
+        "0x1e0a58a",
+        "0x1e0a67c"
+      ],
+      "rom_symbol": null,
+      "note": null
+    }
+  ]
+}
