@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/validate_firmware_json.py
+      - name: Guard against vendor .so
+        run: |
+          if find . -name '*.so' -o -name 'libjl_ota_auth*' | grep -q .; then
+            echo "REFUSED: vendor .so must not ship"
+            exit 1
+          fi
+
+  release:
+    needs: [validate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read VERSION
+        id: ver
+        run: |
+          V=$(tr -d '[:space:]' < VERSION)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+      - name: Skip if tag exists
+        id: skip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag ${{ steps.ver.outputs.tag }} already exists — skip"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Require dist UFW
+        if: steps.skip.outputs.exists == 'false'
+        run: |
+          UFW="dist/tk5-cfw-${{ steps.ver.outputs.version }}.ufw"
+          test -f "$UFW"
+          echo "asset=$UFW" >> "$GITHUB_ENV"
+      - name: Create release
+        if: steps.skip.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          TAG="${{ steps.ver.outputs.tag }}"
+          UFW="dist/tk5-cfw-$V.ufw"
+          SHA="$UFW.sha256"
+          if [[ ! -f "$SHA" ]]; then
+            sha256sum "$UFW" | awk '{print $1}' > "$SHA"
+          fi
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes "TK5 CFW $V — see firmware.json and docs/FLASH.md." \
+            "$UFW" "$SHA"

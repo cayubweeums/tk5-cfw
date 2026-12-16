@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "model": "TK5",
+  "releases": [
+    {
+      "version": "1.22",
+      "channel": "stable",
+      "ufw_url": "https://github.com/cayubweeums/tk5-cfw/releases/download/v1.22/tk5-cfw-1.22.ufw",
+      "ufw_sha256": "c220edb400fc01c7c7b9b3e993a00d684a480facd61ad7a6e3079f7935d3f746",
+      "size": 534784,
+      "notes": "Intentional mid-sleep USERLOG S:2..S:6 (optional CFW). Packer-valid CDN-shaped UFW. Host flasher required until HA AE00 auth ships.",
+      "features": ["mid_sleep_stage_userlog"],
+      "min_battery_pct": 30
+    }
+  ]
+}

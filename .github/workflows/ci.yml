@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate firmware.json
+        run: python3 scripts/validate_firmware_json.py
+      - name: Syntax-check flasher
+        run: |
+          python3 -m py_compile local-auth/ae00_ota_client.py \
+            local-auth/ae00_auth_smoke.py \
+            local-auth/host_rcsp_auth_oracle.py \
+            local-auth/jl_auth.py
+      - name: Guard against vendor .so
+        run: |
+          if find . -name '*.so' -o -name 'libjl_ota_auth*' | grep -q .; then
+            echo "REFUSED: vendor .so must not ship"
+            find . -name '*.so' -o -name 'libjl_ota_auth*'
+            exit 1
+          fi
+          echo "OK no vendor .so"

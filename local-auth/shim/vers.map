@@ -1,0 +1,15 @@
+LIBC {
+  global:
+    malloc;
+    free;
+    memcpy;
+    memset;
+    memcmp;
+    rand;
+    __stack_chk_fail;
+    __strlen_chk;
+    __cxa_atexit;
+    __cxa_finalize;
+  local:
+    *;
+};

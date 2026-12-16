@@ -1,0 +1,25 @@
+# Vendor auth — never commit
+*.so
+*.so.*
+local-auth/libjl_ota_auth*
+local-auth/shim/*.so
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Lab / personal
+*.log
+upgrade*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Local scratch builds (keep published dist/ assets intentional)
+q32s-out/
+frame/
+*.bin
+!dist/*.ufw
