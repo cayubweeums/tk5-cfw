@@ -29,13 +29,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 # TK5 1.20 CDN: plaintext app.bin lives at this offset in decrypted flash.
 APP_OFF = 8480
 APP_SIZE = 291632
 FLASH_SIZE = 307200
-CHIPKEY = 0x2F1B
+CHIPKEY = SFC_KEY
 STOCK_APP_SHA256 = (
     "428bf51fa54bcf15f3beabe10f2111f17740ff6c47a4c82a318368d7565f7a56"
 )
@@ -88,8 +89,8 @@ def main() -> int:
     ap.add_argument(
         "--decrypted",
         type=Path,
-        default=ROOT / "frame" / "decrypted.bin",
-        help="fwunpack decrypted.bin matching the template flash (BYO; not shipped)",
+        default=None,
+        help="plaintext flash matching template (default: SFC-decrypt --template flash)",
     )
     ap.add_argument(
         "--app",
@@ -119,7 +120,14 @@ def main() -> int:
     args = ap.parse_args()
 
     flash = extract_flash(args.template)
-    decrypted = args.decrypted.read_bytes()
+    if args.decrypted is not None and args.decrypted.is_file():
+        decrypted = args.decrypted.read_bytes()
+        print(f"decrypted={args.decrypted}")
+    else:
+        decrypted = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
+        print(
+            f"decrypted=SFC(template flash base=0x{SFC_BASE:X} key=0x{SFC_KEY:04X})"
+        )
     if len(decrypted) != FLASH_SIZE:
         raise SystemExit(f"decrypted size {len(decrypted)} != {FLASH_SIZE}")
 

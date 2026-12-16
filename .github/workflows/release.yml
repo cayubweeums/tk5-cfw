@@ -28,6 +28,7 @@ jobs:
             echo "REFUSED: vendor .so must not ship"
             exit 1
           fi
+      # Tip UFW is built by tests/conftest.py (ci_build_release_ufw) when missing.
       - name: Pytest
         run: python3 -m pytest tests/ -q
 
@@ -53,6 +54,8 @@ jobs:
           python-version: "3.12"
       - name: Install semantic-release
         run: npm ci || npm install
+      - name: Install release Python deps
+        run: pip install crcmod
       - name: Cut release from conventional commits
         run: npx semantic-release
         env:
