@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
 import sys
 from pathlib import Path
 
@@ -103,3 +104,50 @@ def test_rebuilt_ufw_decrypts_to_exact_intent_patch(tip_ufw: Path) -> None:
     for i in diffs:
         va = BASE + i
         assert not (POISON_LO <= va <= POISON_HI), f"poison VA touched: {va:#x}"
+
+
+def test_rebuilt_ufw_appfs_dir_crcs_and_e5_sample_window(tip_ufw: Path) -> None:
+    """Anti-brick / anti-status-9: 0x2020 + 0x2000 app-FS CRCs must match app.bin."""
+    pytest.importorskip("crcmod")
+    from dress_rehearsal_ufw import (
+        APPFS_DIR_OFF,
+        APP_DIR_OFF,
+        APP_OFF,
+        APP_SIZE,
+        extract_flash,
+        refresh_appfs_crcs,
+    )
+    from jltech.crc import jl_crc16
+    from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash
+    from ufw_cdn_shape import parse_ufw
+
+    parsed = parse_ufw(tip_ufw)
+    type0 = next(e for e in parsed["entries"] if e["type"] == 0)
+    assert type0["offset"] + APPFS_DIR_OFF == 9216
+
+    flash = extract_flash(tip_ufw)
+    dec = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
+    app = dec[APP_OFF : APP_OFF + APP_SIZE]
+
+    # app.bin directory entry at 0x2020 must match current app.bin CRC (not stale 1.20/1.22).
+    app_hcrc, app_dcrc, app_addr, app_len = struct.unpack_from("<HHII", dec, APP_DIR_OFF)
+    assert APPFS_DIR_OFF + app_addr == APP_OFF
+    assert app_len == APP_SIZE
+    assert app_dcrc == jl_crc16(app)
+    assert app_hcrc == jl_crc16(dec[APP_DIR_OFF + 2 : APP_DIR_OFF + 32])
+    assert app_dcrc not in (0x619E, 0x47EC)
+
+    # app_area_head at 0x2000 (UFW@9216) must match current app-FS CRC.
+    head_hcrc, head_dcrc, _, head_len = struct.unpack_from("<HHII", dec, APPFS_DIR_OFF)
+    assert head_dcrc == jl_crc16(dec[APP_DIR_OFF : APPFS_DIR_OFF + head_len])
+    assert head_hcrc == jl_crc16(dec[APPFS_DIR_OFF + 2 : APPFS_DIR_OFF + 32])
+    assert head_dcrc not in (0xD6AE, 0xB7D3)
+
+    # Encrypted UFW@9216 header bytes must differ from both stock 1.20 and CFW 1.22.
+    raw = tip_ufw.read_bytes()
+    assert raw[9216:9220] not in (bytes.fromhex("c15ec22f"), bytes.fromhex("6f2fbf4e"))
+
+    # refresh_appfs_crcs must be idempotent on an already-valid flash image.
+    again = bytearray(dec)
+    refresh_appfs_crcs(again)
+    assert bytes(again) == dec

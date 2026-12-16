@@ -23,16 +23,22 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import struct
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+for _p in (ROOT / "tools", ROOT / "tools" / "jl-misctools" / "firmware"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
+from jltech.crc import jl_crc16  # noqa: E402
 from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 # TK5 1.20 CDN: plaintext app.bin lives at this offset in decrypted flash.
+APPFS_DIR_OFF = 0x2000  # app_area_head (32B; UFW@9216 = 0x400 + 0x2000)
+APP_DIR_OFF = 0x2020  # app.bin directory entry (32B)
 APP_OFF = 8480
 APP_SIZE = 291632
 FLASH_SIZE = 307200
@@ -56,6 +62,30 @@ def extract_flash(ufw: Path) -> bytes:
     return hit["data"]
 
 
+def refresh_appfs_crcs(
+    dec: bytearray, app_off: int = APP_OFF, app_size: int = APP_SIZE
+) -> None:
+    """Recompute JieLi app-FS directory CRCs at 0x2020 (app.bin) and 0x2000 (app_area_head)."""
+    app_addr, app_len = struct.unpack_from("<II", dec, APP_DIR_OFF + 4)
+    if APPFS_DIR_OFF + app_addr != app_off or app_len != app_size:
+        raise SystemExit(
+            f"unexpected app.bin dir entry addr={app_addr:#x} len={app_len} "
+            f"(want off={app_off:#x} len={app_size})"
+        )
+    app_dcrc = jl_crc16(bytes(dec[app_off : app_off + app_size]))
+    struct.pack_into("<H", dec, APP_DIR_OFF + 2, app_dcrc)
+    app_hcrc = jl_crc16(bytes(dec[APP_DIR_OFF + 2 : APP_DIR_OFF + 32]))
+    struct.pack_into("<H", dec, APP_DIR_OFF, app_hcrc)
+
+    _, head_len = struct.unpack_from("<II", dec, APPFS_DIR_OFF + 4)
+    if head_len <= 32 or APPFS_DIR_OFF + head_len > len(dec):
+        raise SystemExit(f"unexpected app_area_head len={head_len}")
+    head_dcrc = jl_crc16(bytes(dec[APP_DIR_OFF : APPFS_DIR_OFF + head_len]))
+    struct.pack_into("<H", dec, APPFS_DIR_OFF + 2, head_dcrc)
+    head_hcrc = jl_crc16(bytes(dec[APPFS_DIR_OFF + 2 : APPFS_DIR_OFF + 32]))
+    struct.pack_into("<H", dec, APPFS_DIR_OFF, head_hcrc)
+
+
 def patch_flash(
     flash: bytes, decrypted: bytes, app: bytes, app_off: int = APP_OFF
 ) -> bytes:
@@ -74,6 +104,7 @@ def patch_flash(
     keystream = bytes(a ^ b for a, b in zip(flash, decrypted))
     dec_new = bytearray(decrypted)
     dec_new[app_off : app_off + len(app)] = app
+    refresh_appfs_crcs(dec_new, app_off=app_off, app_size=len(app))
     flash_new = bytes(d ^ k for d, k in zip(dec_new, keystream))
     return flash_new
 
