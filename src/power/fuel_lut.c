@@ -6525,4 +6525,31 @@ uint32_t fn_01e12fe8(uint32_t arg)
     q = fn_01e2babe(lo, hi, 1000000u, 0u, rem);
     return q.lo + (((rem[0] | rem[1]) != 0u) ? 1u : 0u);
 }
+
+/* Stock fn_01e2fc0a: type-14 pkt build then leave 2fbce (gate tu12.S:38). */
+void fn_01e2fc0a(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6)
+{
+    uint8_t pkt[16];
+
+    pkt[0] = (uint8_t)b0;
+    pkt[1] = 14u;
+    fn_01e2c5c6(pkt, 2u, u16);
+    pkt[4] = (uint8_t)b4;
+    fn_01e2e9bc(obj6, pkt + 5);
+    fn_01e2fbce(pkt, 16u);
+}
+
+/* Stock fn_01e2ffd0: 2fc0a + LE u32 at +11 then leave 2fbce (gate tu12.S:516). */
+void fn_01e2ffd0(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6, uint32_t word11)
+{
+    uint8_t pkt[16];
+
+    pkt[0] = (uint8_t)b0;
+    pkt[1] = 14u;
+    fn_01e2c5c6(pkt, 2u, u16);
+    pkt[4] = (uint8_t)b4;
+    fn_01e2e9bc(obj6, pkt + 5);
+    fn_01e2c590(pkt, 11u, word11);
+    fn_01e2fbce(pkt, 16u);
+}
 #endif /* !TK5_HOST_TEST */
