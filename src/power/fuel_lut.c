@@ -3895,4 +3895,50 @@ uint32_t fn_01e03c56(const uint8_t *dt)
 }
 uint32_t tk5_settime_day_jump(const uint8_t *dt)
     __attribute__((alias("fn_01e03c56")));
+
+/* Stock fn_01e2bd22: IEEE float → unsigned int trunc (neg/underflow → 0). */
+uint32_t fn_01e2bd22(uint32_t f)
+{
+    uint32_t exp;
+    uint32_t mant;
+    int32_t sh;
+
+    if ((int32_t)f < 0)
+        return 0u;
+    exp = (f >> 23) & 0xffu;
+    if (exp < 127u)
+        return 0u;
+    sh = (int32_t)exp - 127;
+    if (sh > 31)
+        return 0xffffffffu;
+    mant = (f & 0x7fffffu) | 0x800000u;
+    if (sh <= 22)
+        return mant >> (150 - (int32_t)exp);
+    return mant << ((int32_t)exp - 150);
+}
+
+/* Stock fn_01e2b57c: IEEE float → signed int trunc. */
+int32_t fn_01e2b57c(uint32_t f)
+{
+    uint32_t exp = (f >> 23) & 0xffu;
+    int32_t sign;
+    uint32_t mant;
+    int32_t sh;
+
+    if (exp < 127u)
+        return 0;
+    sh = (int32_t)exp - 127;
+    sign = ((int32_t)f >> 31) | 1; /* ASR → 0/−1, then |1 → +1/−1 */
+    if (sh >= 32) {
+        if (sign == 1)
+            return 0x7fffffff;
+        return (int32_t)0x80000000;
+    }
+    mant = (f & 0x7fffffu) | 0x800000u;
+    if (sh <= 22)
+        mant >>= (150 - (int32_t)exp);
+    else
+        mant <<= ((int32_t)exp - 150);
+    return (int32_t)(mant * (uint32_t)sign);
+}
 #endif /* !TK5_HOST_TEST */
