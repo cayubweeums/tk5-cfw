@@ -187,4 +187,16 @@ int tk5_charge_flag(void)
 {
     return fn_01e09590();
 }
+
+/* Stock fn_01e00abc: [g_ram_24d0]=[g_ram_5610]. Asm .set drops under REPLACE. */
+void fn_01e00abc(void)
+{
+    *(volatile uint32_t *)(void *)g_ram_24d0 =
+        *(const volatile uint32_t *)(void *)g_ram_5610;
+}
+
+void tk5_pwr_word_mirror_00abc(void)
+{
+    fn_01e00abc();
+}
 #endif /* !TK5_HOST_TEST */

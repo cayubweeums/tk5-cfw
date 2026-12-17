@@ -94,6 +94,8 @@ uint8_t fn_01e0779a(void);          /* scaled bar from g_ram_0b10[1] */
 uint8_t tk5_fuel_b10_scaled_div(void); /* alias of fn_01e0779a */
 int     fn_01e09590(void);          /* REPLACE: charge bit @0x1A1819 */
 int     tk5_charge_flag(void);      /* alias of fn_01e09590 */
+void    fn_01e00abc(void);          /* REPLACE: [g_ram_24d0]=[g_ram_5610] */
+void    tk5_pwr_word_mirror_00abc(void); /* alias of fn_01e00abc */
 #endif
 
 #ifdef __cplusplus
