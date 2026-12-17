@@ -615,6 +615,7 @@ typedef struct {
 tk5_u32x2 fn_01e2babe(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi,
                       uint32_t *rem); /* REPLACE: udivmoddi4 dual-out */
 tk5_u32x2 fn_01e2bcb6(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi); /* REPLACE: rem via 2babe */
+uint32_t fn_01e12fe8(uint32_t arg); /* REPLACE: ceil(cross_mul(slot,arg)/1e6) */
 #endif
 
 #ifdef __cplusplus

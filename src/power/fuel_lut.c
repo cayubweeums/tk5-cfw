@@ -6510,4 +6510,19 @@ tk5_u32x2 fn_01e2bcb6(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi
     (void)fn_01e2babe(n_lo, n_hi, d_lo, d_hi, rem);
     return tip_u32x2(rem[0], rem[1]);
 }
+
+/* Stock fn_01e12fe8: ceil(cross_mul([g_ram_7020+800],0,arg,0) / 1e6).
+ * Gate tu00.S:34416. One tip 2babe = stock 2bcb6 rem + 2baae quot. */
+uint32_t fn_01e12fe8(uint32_t arg)
+{
+    uint32_t lo;
+    uint32_t hi;
+    uint32_t rem[2];
+    tk5_u32x2 q;
+    uint32_t slot = *(volatile uint32_t *)(void *)(g_ram_7020 + 800);
+
+    tk5_cross_mul_dual(slot, 0u, arg, 0u, &lo, &hi);
+    q = fn_01e2babe(lo, hi, 1000000u, 0u, rem);
+    return q.lo + (((rem[0] | rem[1]) != 0u) ? 1u : 0u);
+}
 #endif /* !TK5_HOST_TEST */
