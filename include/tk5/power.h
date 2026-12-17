@@ -656,6 +656,16 @@ void fn_01e2acc0(void); /* REPLACE: inert mid-entry of 2a9fe */
 tk5_u32x2 fn_01e2b094(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 div */
 void fn_01e2b356(void); /* REPLACE: inert mid-entry of 2b094 */
 void fn_01e2b390(void); /* REPLACE: inert mid-entry of 2b094 */
+tk5_u32x2 fn_01e2a898(uint32_t x_lo, uint32_t x_hi, int32_t n); /* REPLACE: IEEE64 scalbn */
+void fn_01e2a926(void); /* REPLACE: inert mid-entry of 2a898 */
+void fn_01e2a93a(void); /* REPLACE: inert mid-entry of 2a898 */
+void fn_01e2a956(void); /* REPLACE: inert mid-entry of 2a898 */
+tk5_u32x2 fn_01e28e5e(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 sqrt */
+tk5_u32x2 fn_01e27418(uint32_t x_lo, uint32_t x_hi); /* REPLACE: alias -> fn_01e28e5e */
+void fn_01e28f94(void); /* REPLACE: inert mid-entry of 28e5e */
+tk5_u32x2 fn_01e28faa(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: IEEE64 __kernel_cos */
+void fn_01e28fce(void); /* REPLACE: inert mid-entry of 28faa */
+tk5_u32x2 fn_01e2a23c(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi, uint32_t iy); /* REPLACE: IEEE64 __kernel_sin */
 #endif
 
 #ifdef __cplusplus
