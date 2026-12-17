@@ -819,6 +819,15 @@ static void test_history_stream_host(void)
     EXPECT_EQ_U32(tk5_orbit_day_total(100u, 200u), 200u);
     EXPECT_EQ_U32(tk5_orbit_day_total(300u, 200u), 300u);
     EXPECT_EQ_U32(tk5_orbit_day_total(150u, 150u), 150u);
+
+    EXPECT_EQ_INT(tk5_body_record_count(0u), 0);
+    EXPECT_EQ_INT(tk5_body_record_count(1904u), 68); /* Suite A */
+    EXPECT_EQ_INT(tk5_body_record_count(27u), -1);
+
+    EXPECT_EQ_U32(tk5_hist_enable_norm(0u), 0u);
+    EXPECT_EQ_U32(tk5_hist_enable_norm(5u), 1u);
+    EXPECT_EQ_U32(tk5_hist_clear_bit13(0x2000u), 0u);
+    EXPECT_EQ_U32(tk5_hist_clear_bit13(0x2001u), 1u);
 }
 
 /* =========================================================================

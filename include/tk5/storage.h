@@ -60,6 +60,9 @@ const char *tk5_stream_name(uint8_t stream_id);
 const char *tk5_history_name(uint16_t ftype);
 int         tk5_history_stream_id(uint16_t ftype); /* -1 if unknown */
 uint32_t    tk5_orbit_day_total(uint32_t sport_bucket_sum, uint32_t all_steps_day);
+int         tk5_body_record_count(unsigned bytes); /* bytes/28; -1 if not multiple */
+uint8_t     tk5_hist_enable_norm(uint8_t raw);     /* hi5 cfg: nonzero → 1 */
+uint32_t    tk5_hist_clear_bit13(uint32_t word);
 
 /* Record byte offset in USERLOG file: index << 6 (64B records). */
 uint32_t tk5_userlog_seek_off(uint32_t index);

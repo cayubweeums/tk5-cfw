@@ -71,3 +71,20 @@ uint32_t tk5_orbit_day_total(uint32_t sport_bucket_sum, uint32_t all_steps_day)
     /* Orbit: max(SPORT bucket sum, ALL STEPS_DAY_TOTAL). */
     return (sport_bucket_sum > all_steps_day) ? sport_bucket_sum : all_steps_day;
 }
+
+int tk5_body_record_count(unsigned bytes)
+{
+    if ((bytes % TK5_HIST_BODY_REC) != 0u)
+        return -1;
+    return (int)(bytes / TK5_HIST_BODY_REC);
+}
+
+uint8_t tk5_hist_enable_norm(uint8_t raw)
+{
+    return (raw != 0u) ? 1u : 0u;
+}
+
+uint32_t tk5_hist_clear_bit13(uint32_t word)
+{
+    return word & ~((uint32_t)1u << 13);
+}
