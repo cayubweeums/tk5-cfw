@@ -128,9 +128,5 @@ void fn_01e0f07c(const uint8_t *type2, const uint8_t *payload, uint32_t payload_
     fn_01e09324(buf, (int)total16);
     fn_01e093d4(buf, total16);
 }
-
-void tk5_frame_alloc(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len)
-{
-    fn_01e0f07c(type2, payload, payload_len);
-}
+void tk5_frame_alloc(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len) __attribute__((alias("fn_01e0f07c")));
 #endif /* !TK5_HOST_TEST */

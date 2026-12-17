@@ -125,10 +125,6 @@ uint32_t fn_01e34f22(uint8_t **cursor_slot, uint32_t lim, uint32_t byte)
 {
     return tk5_userlog_buf_put(cursor_slot, lim, (uint8_t)byte);
 }
-
 uint32_t tk5_userlog_buf_put_34f22(uint8_t **cursor_slot, uint32_t lim,
-                                  uint32_t byte)
-{
-    return fn_01e34f22(cursor_slot, lim, byte);
-}
+                                  uint32_t byte) __attribute__((alias("fn_01e34f22")));
 #endif /* !TK5_HOST_TEST */

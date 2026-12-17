@@ -168,22 +168,14 @@ uint8_t fn_01e075ea(void)
 {
     return g_ram_0b10[1];
 }
-
-uint8_t tk5_fuel_pct_ram(void)
-{
-    return fn_01e075ea();
-}
+uint8_t tk5_fuel_pct_ram(void) __attribute__((alias("fn_01e075ea")));
 
 /* Stock ABI: scaled bar from g_ram_0b10+1 (alias tk5_fuel_b10_scaled_div). */
 uint8_t fn_01e0779a(void)
 {
     return tk5_power_scaled_level(g_ram_0b10[1]);
 }
-
-uint8_t tk5_fuel_b10_scaled_div(void)
-{
-    return fn_01e0779a();
-}
+uint8_t tk5_fuel_b10_scaled_div(void) __attribute__((alias("fn_01e0779a")));
 
 /* Stock fn_01e09590: (b[0x1A1819] >> 3) & 1. Asm .set tk5_charge_flag drops under REPLACE. */
 int fn_01e09590(void)
@@ -193,11 +185,7 @@ int fn_01e09590(void)
 
     return tk5_power_charge_from_status(status);
 }
-
-int tk5_charge_flag(void)
-{
-    return fn_01e09590();
-}
+int tk5_charge_flag(void) __attribute__((alias("fn_01e09590")));
 
 /* Stock fn_01e00abc: [g_ram_24d0]=[g_ram_5610]. Asm .set drops under REPLACE. */
 void fn_01e00abc(void)
@@ -205,11 +193,7 @@ void fn_01e00abc(void)
     *(volatile uint32_t *)(void *)g_ram_24d0 =
         *(const volatile uint32_t *)(void *)g_ram_5610;
 }
-
-void tk5_pwr_word_mirror_00abc(void)
-{
-    fn_01e00abc();
-}
+void tk5_pwr_word_mirror_00abc(void) __attribute__((alias("fn_01e00abc")));
 
 /* Stock fn_01e0f01c: [g_ram_38b0+312] |= mask. */
 void fn_01e0f01c(uint32_t mask)
@@ -234,12 +218,8 @@ uint8_t fn_01e44612(uint32_t dividend, uint32_t thresh, uint32_t lim)
 {
     return tk5_power_u8_quot_loop(dividend, thresh, lim);
 }
-
 uint8_t tk5_fuel_u8_quot_loop_4612(uint32_t dividend, uint32_t thresh,
-                                   uint32_t lim)
-{
-    return fn_01e44612(dividend, thresh, lim);
-}
+                                   uint32_t lim) __attribute__((alias("fn_01e44612")));
 
 /* Stock fn_01e41a9a: [g_ram_161c+4]=0x3DBFF807; [g_ram_161c]=0xFFFBFFFF. */
 void fn_01e41a9a(void)
@@ -267,11 +247,7 @@ void fn_01e2cd1e(void)
     *(volatile uint32_t *)(void *)g_ram_21fc =
         (uint32_t)(uintptr_t)fn_01e0109c;
 }
-
-void tk5_delay_slot_store_cd1e(void)
-{
-    fn_01e2cd1e();
-}
+void tk5_delay_slot_store_cd1e(void) __attribute__((alias("fn_01e2cd1e")));
 
 void fn_01e31ba0(void)
 {
@@ -300,11 +276,7 @@ void fn_01e2d414(uint32_t *obj, uint32_t *src)
     obj[1] = (uint32_t)(uintptr_t)src;
     obj[2] = src[0];
 }
-
-void tk5_obj_half_probe_arm(uint32_t *obj, uint32_t *src)
-{
-    fn_01e2d414(obj, src);
-}
+void tk5_obj_half_probe_arm(uint32_t *obj, uint32_t *src) __attribute__((alias("fn_01e2d414")));
 
 /* Stock fn_01e069b4: if g_ram_3ab0[469]!=0 then g_ram_3ab0[468]=v. */
 void fn_01e069b4(uint32_t v)
@@ -324,11 +296,7 @@ void fn_01e0f898(uint32_t v, uint8_t *dst)
     dst[2] = (uint8_t)(v >> 16);
     dst[3] = (uint8_t)(v >> 24);
 }
-
-void tk5_live_store_u32(uint32_t v, uint8_t *dst)
-{
-    fn_01e0f898(v, dst);
-}
+void tk5_live_store_u32(uint32_t v, uint8_t *dst) __attribute__((alias("fn_01e0f898")));
 
 /* Stock fn_01e0f8a8: LE u16 store (r0=v, r1=dst). */
 void fn_01e0f8a8(uint32_t v, uint8_t *dst)
@@ -336,22 +304,14 @@ void fn_01e0f8a8(uint32_t v, uint8_t *dst)
     dst[0] = (uint8_t)v;
     dst[1] = (uint8_t)(v >> 8);
 }
-
-void tk5_live_store_u16(uint32_t v, uint8_t *dst)
-{
-    fn_01e0f8a8(v, dst);
-}
+void tk5_live_store_u16(uint32_t v, uint8_t *dst) __attribute__((alias("fn_01e0f8a8")));
 
 /* Stock fn_01e05d82: return g_ram_4400[335]. */
 uint32_t fn_01e05d82(void)
 {
     return (uint32_t)g_ram_4400[335];
 }
-
-uint32_t tk5_led_ready_05d82(void)
-{
-    return fn_01e05d82();
-}
+uint32_t tk5_led_ready_05d82(void) __attribute__((alias("fn_01e05d82")));
 
 /* Stock fn_01e09c84: bump cur+1 if cur<20 else 0. */
 uint32_t fn_01e09c84(uint32_t cur)
@@ -360,11 +320,7 @@ uint32_t fn_01e09c84(uint32_t cur)
         return cur + 1u;
     return 0u;
 }
-
-uint32_t tk5_settime_slot_bump(uint32_t cur)
-{
-    return fn_01e09c84(cur);
-}
+uint32_t tk5_settime_slot_bump(uint32_t cur) __attribute__((alias("fn_01e09c84")));
 
 /* Stock fn_01e04d88: clear g_ram_4a70[33] and [113]. */
 void fn_01e04d88(void)
@@ -372,11 +328,7 @@ void fn_01e04d88(void)
     g_ram_4a70[33] = 0u;
     g_ram_4a70[113] = 0u;
 }
-
-void tk5_led_clear_bytes_04d88(void)
-{
-    fn_01e04d88();
-}
+void tk5_led_clear_bytes_04d88(void) __attribute__((alias("fn_01e04d88")));
 
 /* Stock fn_01e0cbfa: set g_ram_4a70[33] and [113] to 1. */
 void fn_01e0cbfa(void)
@@ -393,22 +345,14 @@ uint32_t fn_01e03782(void)
 
     return (*half == 0x5A02u) ? 1u : 0u;
 }
-
-uint32_t tk5_delay_mode_probe_5a02(void)
-{
-    return fn_01e03782();
-}
+uint32_t tk5_delay_mode_probe_5a02(void) __attribute__((alias("fn_01e03782")));
 
 /* Stock fn_01e0387a: return g_ram_3ab0[477]. */
 uint32_t fn_01e0387a(void)
 {
     return (uint32_t)g_ram_3ab0[477];
 }
-
-uint32_t tk5_adv_call_0387a(void)
-{
-    return fn_01e0387a();
-}
+uint32_t tk5_adv_call_0387a(void) __attribute__((alias("fn_01e0387a")));
 
 /* Stock fn_01e158ce: if g_ram_7020[50]!=0 then [48]=1. */
 void fn_01e158ce(void)
@@ -417,11 +361,7 @@ void fn_01e158ce(void)
         return;
     g_ram_7020[48] = 1u;
 }
-
-void tk5_led_slot7020_arm_158ce(void)
-{
-    fn_01e158ce();
-}
+void tk5_led_slot7020_arm_158ce(void) __attribute__((alias("fn_01e158ce")));
 
 /* Stock fn_01e0684c: LE 3-byte store (r0=v, r1=dst). */
 void fn_01e0684c(uint32_t v, uint8_t *dst)
@@ -430,11 +370,7 @@ void fn_01e0684c(uint32_t v, uint8_t *dst)
     dst[1] = (uint8_t)(v >> 8);
     dst[2] = (uint8_t)(v >> 16);
 }
-
-void tk5_meas_call_0684c(uint32_t v, uint8_t *dst)
-{
-    fn_01e0684c(v, dst);
-}
+void tk5_meas_call_0684c(uint32_t v, uint8_t *dst) __attribute__((alias("fn_01e0684c")));
 
 /* Stock fn_01e04396: pack 3 low bytes → u24 (r0|r1<<8|r2<<16).
  * Reloc .set tk5_load_u32 is misnamed — keep stock alias. */
@@ -442,11 +378,7 @@ uint32_t fn_01e04396(uint32_t b0, uint32_t b1, uint32_t b2)
 {
     return (b0 & 0xffu) | ((b1 & 0xffu) << 8) | ((b2 & 0xffu) << 16);
 }
-
-uint32_t tk5_load_u32(uint32_t b0, uint32_t b1, uint32_t b2)
-{
-    return fn_01e04396(b0, b1, b2);
-}
+uint32_t tk5_load_u32(uint32_t b0, uint32_t b1, uint32_t b2) __attribute__((alias("fn_01e04396")));
 
 /* Stock fn_01e11dc8: return 1 iff h[g_ram_32e8]!=0. */
 uint32_t fn_01e11dc8(void)
@@ -456,22 +388,14 @@ uint32_t fn_01e11dc8(void)
 
     return (*half != 0u) ? 1u : 0u;
 }
-
-uint32_t tk5_meas_half_probe_11dc8(void)
-{
-    return fn_01e11dc8();
-}
+uint32_t tk5_meas_half_probe_11dc8(void) __attribute__((alias("fn_01e11dc8")));
 
 /* Stock fn_01e16690: ((a&0xff)<<16)|((b&0xff)<<8)|(c&0xff). */
 uint32_t fn_01e16690(uint32_t a, uint32_t b, uint32_t c)
 {
     return ((a & 0xffu) << 16) | ((b & 0xffu) << 8) | (c & 0xffu);
 }
-
-uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c)
-{
-    return fn_01e16690(a, b, c);
-}
+uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c) __attribute__((alias("fn_01e16690")));
 
 /* Stock fn_01e182dc: null-guard then clear obj fields. */
 void fn_01e182dc(void *obj)
@@ -486,11 +410,7 @@ void fn_01e182dc(void *obj)
     *(uint32_t *)(void *)(o + 28) = 0u;
     *(uint32_t *)(void *)(o + 24) = 0u;
 }
-
-void tk5_algo_obj_clear_fields_182dc(void *obj)
-{
-    fn_01e182dc(obj);
-}
+void tk5_algo_obj_clear_fields_182dc(void *obj) __attribute__((alias("fn_01e182dc")));
 
 /* Stock fn_01e24bf8: clear [obj+4]/[obj+8]; if (v<=1) v=0; [obj+0]=v. */
 void fn_01e24bf8(void *obj, uint32_t v)
@@ -503,11 +423,7 @@ void fn_01e24bf8(void *obj, uint32_t v)
         v = 0u;
     o[0] = v;
 }
-
-void tk5_wear_obj_fields_init_24bf8(void *obj, uint32_t v)
-{
-    fn_01e24bf8(obj, v);
-}
+void tk5_wear_obj_fields_init_24bf8(void *obj, uint32_t v) __attribute__((alias("fn_01e24bf8")));
 
 /* Stock fn_01e3ca18: [g_ram_1548] = &fn_01e033e6 (held asm). */
 extern void fn_01e033e6(void);
@@ -517,11 +433,7 @@ void fn_01e3ca18(void)
     *(volatile uint32_t *)(void *)g_ram_1548 =
         (uint32_t)(uintptr_t)&fn_01e033e6;
 }
-
-void tk5_algo_slot_cb_3ca18(void)
-{
-    fn_01e3ca18();
-}
+void tk5_algo_slot_cb_3ca18(void) __attribute__((alias("fn_01e3ca18")));
 
 /* Stock fn_01e3caf6: if *g_ram_4e6c != 255 then bump. */
 void fn_01e3caf6(void)
@@ -532,11 +444,7 @@ void fn_01e3caf6(void)
         return;
     g_ram_4e6c[0] = (uint8_t)(v + 1u);
 }
-
-void tk5_algo_byte_bump_caf6(void)
-{
-    fn_01e3caf6();
-}
+void tk5_algo_byte_bump_caf6(void) __attribute__((alias("fn_01e3caf6")));
 
 /* Stock fn_01e3c904: if g_ram_1148[12]==0 then h[+10]+=v.
  * Reloc .set tk5_algo_table1148_half_pack_emit — keep stock alias. */
@@ -551,11 +459,7 @@ void fn_01e3c904(uint32_t v)
         *half = (uint16_t)(v + (uint32_t)*half);
     }
 }
-
-void tk5_algo_table1148_half_pack_emit(uint32_t v)
-{
-    fn_01e3c904(v);
-}
+void tk5_algo_table1148_half_pack_emit(uint32_t v) __attribute__((alias("fn_01e3c904")));
 
 /* Stock fn_01e2c2ec: singly-linked list unlink (r0=start, r1=needle). */
 void fn_01e2c2ec(void *start, void *node)
@@ -575,11 +479,7 @@ void fn_01e2c2ec(void *start, void *node)
         }
     }
 }
-
-void tk5_bt_list_unlink_c2ec(void *start, void *node)
-{
-    fn_01e2c2ec(start, node);
-}
+void tk5_bt_list_unlink_c2ec(void *start, void *node) __attribute__((alias("fn_01e2c2ec")));
 
 /* Stock fn_01e33b9c: span=word[obj+28]-word[obj+24]; 0 if !obj or span<lim. */
 uint32_t fn_01e33b9c(void *obj, uint32_t lim)
@@ -597,11 +497,7 @@ uint32_t fn_01e33b9c(void *obj, uint32_t lim)
         return 0u;
     return span;
 }
-
-uint32_t tk5_algo_obj_span_ge_33b9c(void *obj, uint32_t lim)
-{
-    return fn_01e33b9c(obj, lim);
-}
+uint32_t tk5_algo_obj_span_ge_33b9c(void *obj, uint32_t lim) __attribute__((alias("fn_01e33b9c")));
 
 /* Stock fn_01e40b34: if bit set in [obj+116] then clear it. */
 void fn_01e40b34(void *obj, uint32_t bit)
@@ -614,11 +510,7 @@ void fn_01e40b34(void *obj, uint32_t bit)
         return;
     *slot = v & ~mask;
 }
-
-void tk5_algo_obj_method_mid(void *obj, uint32_t bit)
-{
-    fn_01e40b34(obj, bit);
-}
+void tk5_algo_obj_method_mid(void *obj, uint32_t bit) __attribute__((alias("fn_01e40b34")));
 
 /* Stock fn_01e153a0: reverse byte copy dst[n-1]=src[0] … dst[0]=src[n-1]. */
 void fn_01e153a0(uint8_t *src, uint8_t *dst, uint32_t n)
@@ -631,11 +523,7 @@ void fn_01e153a0(uint8_t *src, uint8_t *dst, uint32_t n)
         n += (uint32_t)-1;
     } while (n != (uint32_t)-1);
 }
-
-void tk5_history_rev_copy_153a0(uint8_t *src, uint8_t *dst, uint32_t n)
-{
-    fn_01e153a0(src, dst, n);
-}
+void tk5_history_rev_copy_153a0(uint8_t *src, uint8_t *dst, uint32_t n) __attribute__((alias("fn_01e153a0")));
 
 /* Stock fn_01e21bbc: if [g_ram_3ab0+300]==0 → 0 else word[obj+184]. */
 uint32_t fn_01e21bbc(void)
@@ -647,11 +535,7 @@ uint32_t fn_01e21bbc(void)
         return 0u;
     return *(volatile uint32_t *)(uintptr_t)(obj + 184u);
 }
-
-uint32_t tk5_wear_obj_word184_load(void)
-{
-    return fn_01e21bbc();
-}
+uint32_t tk5_wear_obj_word184_load(void) __attribute__((alias("fn_01e21bbc")));
 
 /* Stock fn_01e05e86: null-guard then fill ±INT_MAX pairs + 10. */
 void fn_01e05e86(uint32_t *obj)
@@ -664,11 +548,7 @@ void fn_01e05e86(uint32_t *obj)
     obj[3] = 0x7FFFFFFFu;
     obj[4] = 10u;
 }
-
-void tk5_adv_fill_bounds10_05e86(uint32_t *obj)
-{
-    fn_01e05e86(obj);
-}
+void tk5_adv_fill_bounds10_05e86(uint32_t *obj) __attribute__((alias("fn_01e05e86")));
 
 /* Stock fn_01e1024c: LE pack obj[0..3] into one word. */
 uint32_t fn_01e1024c(const uint8_t *obj)
@@ -678,11 +558,7 @@ uint32_t fn_01e1024c(const uint8_t *obj)
          | ((uint32_t)obj[2] << 16)
          | ((uint32_t)obj[3] << 24);
 }
-
-uint32_t tk5_history_be_pack_1024c(const uint8_t *obj)
-{
-    return fn_01e1024c(obj);
-}
+uint32_t tk5_history_be_pack_1024c(const uint8_t *obj) __attribute__((alias("fn_01e1024c")));
 
 /* Stock fn_01e00cc8: half-store at g_ram_38b0+2*idx (+58 unless mode==1). */
 void fn_01e00cc8(uint16_t value, uint32_t mode, uint32_t index)
@@ -693,11 +569,7 @@ void fn_01e00cc8(uint16_t value, uint32_t mode, uint32_t index)
         base += 58u;
     *(volatile uint16_t *)(void *)base = value;
 }
-
-void tk5_boot_half_store_00cc8(uint16_t value, uint32_t mode, uint32_t index)
-{
-    fn_01e00cc8(value, mode, index);
-}
+void tk5_boot_half_store_00cc8(uint16_t value, uint32_t mode, uint32_t index) __attribute__((alias("fn_01e00cc8")));
 
 /* Stock fn_01e15e8c: 1 iff b[obj+228]!=0 via g_ram_3ab0[300]. */
 uint32_t fn_01e15e8c(void)
@@ -711,11 +583,7 @@ uint32_t fn_01e15e8c(void)
         return 1u;
     return 0u;
 }
-
-uint32_t tk5_wear_obj_byte228_probe(void)
-{
-    return fn_01e15e8c();
-}
+uint32_t tk5_wear_obj_byte228_probe(void) __attribute__((alias("fn_01e15e8c")));
 
 /* Stock fn_01e33b00: fill slot fields from (v, add). */
 void fn_01e33b00(void *obj, uint32_t v, uint32_t add)
@@ -732,11 +600,7 @@ void fn_01e33b00(void *obj, uint32_t v, uint32_t add)
     *(uint32_t *)(void *)(b + 28) = add;
     *(uint32_t *)(void *)(b + 32) = 0u;
 }
-
-void tk5_algo_slot_fill256(void *obj, uint32_t v, uint32_t add)
-{
-    fn_01e33b00(obj, v, add);
-}
+void tk5_algo_slot_fill256(void *obj, uint32_t v, uint32_t add) __attribute__((alias("fn_01e33b00")));
 
 /* Stock fn_01e0a33e: if idx>7 return 7 else store val @g_ram_3cb0+idx*4+288. */
 uint32_t fn_01e0a33e(uint32_t idx, uint32_t val)
@@ -746,11 +610,7 @@ uint32_t fn_01e0a33e(uint32_t idx, uint32_t val)
     *(volatile uint32_t *)(void *)(g_ram_3cb0 + (idx << 2) + 288) = val;
     return 0u;
 }
-
-uint32_t tk5_settime_slot_store_a33e(uint32_t idx, uint32_t val)
-{
-    return fn_01e0a33e(idx, val);
-}
+uint32_t tk5_settime_slot_store_a33e(uint32_t idx, uint32_t val) __attribute__((alias("fn_01e0a33e")));
 
 /* Stock fn_01e09204: copy word[g_ram_253c+552] into 20 slots @+560. */
 void fn_01e09204(void)
@@ -762,11 +622,7 @@ void fn_01e09204(void)
     for (i = 0u; i != 80u; i += 4u)
         *(volatile uint32_t *)(void *)(g_ram_253c + i + 560) = v;
 }
-
-void tk5_settime_half_fill_9204(void)
-{
-    fn_01e09204();
-}
+void tk5_settime_half_fill_9204(void) __attribute__((alias("fn_01e09204")));
 
 /* Stock fn_01e3a5f8: clear +15; b[+6]=v/1e6; b[+7]=10 @g_ram_1148. */
 void fn_01e3a5f8(uint32_t v)
@@ -775,11 +631,7 @@ void fn_01e3a5f8(uint32_t v)
     g_ram_1148[6] = (uint8_t)(v / 1000000u);
     g_ram_1148[7] = 10u;
 }
-
-void tk5_algo_half1148_add_c904(uint32_t v)
-{
-    fn_01e3a5f8(v);
-}
+void tk5_algo_half1148_add_c904(uint32_t v) __attribute__((alias("fn_01e3a5f8")));
 
 /* Stock fn_01e35576: return 1. */
 uint32_t fn_01e35576(void)
@@ -809,11 +661,7 @@ uint32_t fn_01e068be(uint32_t mask)
     }
     return 0x800u;
 }
-
-uint32_t tk5_meas_bit_scan_68be(uint32_t mask)
-{
-    return fn_01e068be(mask);
-}
+uint32_t tk5_meas_bit_scan_68be(uint32_t mask) __attribute__((alias("fn_01e068be")));
 
 /* Stock fn_01e08106: (b[g_ram_4a70+120]>>6)&1 when b[+124]<5. */
 uint32_t fn_01e08106(void)
@@ -827,11 +675,7 @@ uint32_t fn_01e08106(void)
     bit = ((uint32_t)g_ram_4a70[120] >> 6) & 1u;
     return bit & ok;
 }
-
-uint32_t tk5_bphr_evta_probe(void)
-{
-    return fn_01e08106();
-}
+uint32_t tk5_bphr_evta_probe(void) __attribute__((alias("fn_01e08106")));
 
 /* Stock empty rts stubs — Gate A 2 B each. */
 void fn_01e00b8e(void) {}

@@ -50,11 +50,7 @@ uint16_t fn_01e092f0(const uint8_t *data, int len, const uint16_t *seed_opt)
 
     return tk5_ycbt_crc16_loop(data, len, s);
 }
-
-uint16_t tk5_crc16_seeded(const uint8_t *data, int len, const uint16_t *seed_opt)
-{
-    return fn_01e092f0(data, len, seed_opt);
-}
+uint16_t tk5_crc16_seeded(const uint8_t *data, int len, const uint16_t *seed_opt) __attribute__((alias("fn_01e092f0")));
 
 /* Stock ABI: r0=buf, r1=len; always crc(len-2) then store LE — no early len check. */
 void fn_01e09324(uint8_t *buf, int len)
@@ -65,8 +61,4 @@ void fn_01e09324(uint8_t *buf, int len)
     buf[body] = (uint8_t)(crc & 0xFFu);
     buf[len - 1] = (uint8_t)((crc >> 8) & 0xFFu);
 }
-
-void tk5_crc16_append(uint8_t *buf, int len)
-{
-    fn_01e09324(buf, len);
-}
+void tk5_crc16_append(uint8_t *buf, int len) __attribute__((alias("fn_01e09324")));
