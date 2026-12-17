@@ -2622,4 +2622,60 @@ void fn_01e3402e(uint8_t *base, uint32_t size)
 }
 void tk5_userlog_obj_arena_init_402e(uint8_t *base, uint32_t size)
     __attribute__((alias("fn_01e3402e")));
+
+/* Stock fn_01e09cf6: 1 iff [g_ram_3cb0+48]==[g_ram_3cb0+52]. */
+uint32_t fn_01e09cf6(void)
+{
+    uint32_t a = *(const uint32_t *)(const void *)(g_ram_3cb0 + 48);
+    uint32_t b = *(const uint32_t *)(const void *)(g_ram_3cb0 + 52);
+
+    return (a == b) ? 1u : 0u;
+}
+uint32_t tk5_settime_rom_copy12(void)
+    __attribute__((alias("fn_01e09cf6")));
+
+/* Stock fn_01e2c940: probe/update 24 half-slots @ *g_ram_2350. */
+void fn_01e2c940(uint32_t key4, uint32_t half, uint32_t mode)
+{
+    uint8_t *tbl = *(uint8_t **)(void *)g_ram_2350;
+    uint8_t *p;
+    uint32_t i;
+    uint16_t hi;
+    uint16_t lo;
+
+    if (tbl == 0)
+        return;
+    p = tbl + 2;
+    for (i = 0; i < 24u; i++) {
+        hi = *(uint16_t *)(void *)p;
+        if ((uint32_t)(hi >> 4) == key4) {
+            lo = *(uint16_t *)(void *)(p - 2);
+            if ((uint32_t)lo == half) {
+                if (mode == 0u) {
+                    *(uint16_t *)(void *)(p - 2) = 0;
+                    *(uint16_t *)(void *)p = 0;
+                } else {
+                    uint16_t packed = (uint16_t)((hi & 0xfff0u) | (mode & 15u));
+
+                    *(uint16_t *)(void *)p = packed;
+                }
+                return;
+            }
+        }
+        p += 4;
+    }
+    if (mode == 0u)
+        return;
+    p = tbl + 2;
+    for (i = 0; i < 24u; i++) {
+        hi = *(uint16_t *)(void *)p;
+        if (hi <= 15u) {
+            *(uint16_t *)(void *)(p - 2) = (uint16_t)half;
+            *(uint16_t *)(void *)p =
+                (uint16_t)((mode & 15u) | ((key4 & 0xffffu) << 4));
+            return;
+        }
+        p += 4;
+    }
+}
 #endif /* !TK5_HOST_TEST */

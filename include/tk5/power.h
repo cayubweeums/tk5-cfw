@@ -437,6 +437,9 @@ uint32_t fn_01e079f0(uint32_t year, uint32_t month, uint32_t day); /* REPLACE: w
 void fn_01e01e18(uint32_t seed, uint8_t *buf, uint32_t len, uint32_t flag); /* REPLACE: XOR stream */
 void fn_01e3402e(uint8_t *base, uint32_t size); /* REPLACE: userlog obj arena align/init */
 void tk5_userlog_obj_arena_init_402e(uint8_t *base, uint32_t size); /* alias */
+uint32_t fn_01e09cf6(void); /* REPLACE: g_ram_3cb0[+48]==[+52] */
+uint32_t tk5_settime_rom_copy12(void); /* alias */
+void fn_01e2c940(uint32_t key4, uint32_t half, uint32_t mode); /* REPLACE: FatFS slot half-table */
 #endif
 
 #ifdef __cplusplus
