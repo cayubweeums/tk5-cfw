@@ -472,4 +472,23 @@ uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c)
 {
     return fn_01e16690(a, b, c);
 }
+
+/* Stock fn_01e182dc: null-guard then clear obj fields. */
+void fn_01e182dc(void *obj)
+{
+    uint8_t *o = (uint8_t *)obj;
+
+    if (obj == 0)
+        return;
+    *(uint32_t *)(void *)(o + 16) = 0u;
+    *(uint16_t *)(void *)(o + 40) = 0u;
+    *(uint32_t *)(void *)(o + 32) = 0u;
+    *(uint32_t *)(void *)(o + 28) = 0u;
+    *(uint32_t *)(void *)(o + 24) = 0u;
+}
+
+void tk5_algo_obj_clear_fields_182dc(void *obj)
+{
+    fn_01e182dc(obj);
+}
 #endif /* !TK5_HOST_TEST */

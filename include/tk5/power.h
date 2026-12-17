@@ -139,6 +139,8 @@ uint32_t fn_01e11dc8(void); /* REPLACE: half nonzero @g_ram_32e8 */
 uint32_t tk5_meas_half_probe_11dc8(void); /* alias of fn_01e11dc8 */
 uint32_t fn_01e16690(uint32_t a, uint32_t b, uint32_t c); /* REPLACE: pack3 BE */
 uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c); /* alias */
+void    fn_01e182dc(void *obj); /* REPLACE: clear algo obj fields */
+void    tk5_algo_obj_clear_fields_182dc(void *obj); /* alias of fn_01e182dc */
 #endif
 
 #ifdef __cplusplus
