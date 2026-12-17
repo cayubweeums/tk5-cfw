@@ -3498,4 +3498,31 @@ void fn_01e091c4(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     g_ram_0b10[40] = 1u;
     fn_01e0684c(d, g_ram_0b10 + 41);
 }
+
+/* Stock fn_01e0ed06: clear bit4 @g_ram_29d8[+56] then insert r0[0] at p:4. */
+void fn_01e0ed06(uint32_t bit)
+{
+    uint32_t *slot = (uint32_t *)(void *)(g_ram_29d8 + 56);
+    uint32_t v = *slot;
+
+    v &= 4294967279u;
+    v |= (bit & 1u) << 4;
+    *slot = v;
+}
+
+/* Stock fn_01e0a578: halfword &= ~mask @g_ram_38b0[+70]; flag[+304]=empty. */
+uint32_t fn_01e0a578(uint32_t mask)
+{
+    uint16_t *half = (uint16_t *)(void *)(g_ram_38b0 + 70);
+    uint32_t v = (uint32_t)*half;
+    uint32_t empty;
+
+    v &= ~mask;
+    *half = (uint16_t)v;
+    empty = ((v & 65535u) == 0u) ? 1u : 0u;
+    g_ram_38b0[304] = (uint8_t)empty;
+    return empty;
+}
+uint32_t tk5_pwr_delay4096_decl(uint32_t mask)
+    __attribute__((alias("fn_01e0a578")));
 #endif /* !TK5_HOST_TEST */

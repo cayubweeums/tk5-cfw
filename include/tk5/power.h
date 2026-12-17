@@ -492,6 +492,9 @@ void fn_01e2f0e4(void *node); /* REPLACE: 2c2ec(g_ram_1fc4, node) */
 void fn_01e3d304(void); /* REPLACE: clamp store via 3d2c0 if obj[+620] */
 void fn_01e3aa5a(uint32_t v); /* REPLACE: g_ram_1148[3]=v then 3d304 */
 void fn_01e091c4(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: PPG LE3 packs via 0684c */
+void fn_01e0ed06(uint32_t bit); /* REPLACE: RMW bit4 @g_ram_29d8+56 */
+uint32_t fn_01e0a578(uint32_t mask); /* REPLACE: clear bits @g_ram_38b0+70 */
+uint32_t tk5_pwr_delay4096_decl(uint32_t mask); /* alias of fn_01e0a578 */
 #endif
 
 #ifdef __cplusplus
