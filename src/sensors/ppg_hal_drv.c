@@ -33,6 +33,8 @@
 #include <stdint.h>
 
 #include "ac632n/rom_api.h"
+#include "tk5/fw_api.h"
+#include "tk5/sensors.h"
 #include "tk5/ram_layout.h"
 
 #ifndef TK5_HOST_TEST
@@ -47,19 +49,6 @@ static inline uint32_t tk5_read_icfg(void)
 }
 
 /* Rodata symbols (asm/reloc/20_rodata.S) */
-extern const uint8_t ro_01e36498[];
-extern const uint8_t ro_01e3655f[];
-extern const uint8_t ro_01e3656f[];
-extern const uint8_t ro_01e36580[];
-extern const uint8_t ro_01e36587[];
-extern const uint8_t ro_01e3658e[];
-extern const uint8_t ro_01e36595[];
-extern const uint8_t ro_01e37558[];
-extern const uint8_t ro_01e37562[];
-extern const uint8_t ro_01e37585[];
-extern const uint8_t ro_01e375a7[];
-extern const uint8_t ro_01e3764e[];
-extern const uint8_t ro_01e37988[];
 extern const uint8_t ro_01e3894c[];
 extern const uint8_t ro_01e38974[];
 extern const uint8_t ro_01e3899c[];
@@ -289,8 +278,8 @@ uint32_t fn_01e0cc48(uint32_t mode, uint32_t en_ppg, uint32_t mask_ppg,
                 uint32_t (*cb)(void);
                 *(uint32_t *)(void *)(cfg_ppg + 96u) = 1092616192u;
                 name = *(const char *volatile *)(void *)(g_ram_3ea0 + 84u);
-                if (rom_strcmp(name, (const char *)ro_01e36580) == 0 ||
-                    rom_strcmp(name, (const char *)ro_01e36587) == 0) {
+                if (rom_strcmp(name, "SC7R30") == 0 ||
+                    rom_strcmp(name, "HX330X") == 0) {
                     cfg_ppg[30] = 1u;
                     cfg_ppg[31] = 1u;
                 } else {
@@ -327,10 +316,10 @@ uint32_t fn_01e0cc48(uint32_t mode, uint32_t en_ppg, uint32_t mask_ppg,
                 if (g_ram_4a70[33] == 0u) {
                     const char *name =
                         *(const char *volatile *)(void *)(g_ram_3ea0 + 84u);
-                    if (rom_strcmp(name, (const char *)ro_01e36580) == 0 ||
-                        rom_strcmp(name, (const char *)ro_01e36587) == 0 ||
+                    if (rom_strcmp(name, "SC7R30") == 0 ||
+                        rom_strcmp(name, "HX330X") == 0 ||
                         (*(uint32_t *)(void *)(g_ram_4a70 + 24u) == 2u &&
-                         rom_strcmp(name, (const char *)ro_01e37988) == 0)) {
+                         rom_strcmp(name, "GH3018") == 0)) {
                         c30 = 1u;
                         c31 = 1u;
                     }
@@ -365,8 +354,8 @@ uint32_t fn_01e0cc48(uint32_t mode, uint32_t en_ppg, uint32_t mask_ppg,
                     *(uint32_t *)(void *)(cfg_ppg + 12u) = v;
                 }
                 name = *(const char *volatile *)(void *)(g_ram_3ea0 + 84u);
-                if (rom_strcmp(name, (const char *)ro_01e37988) == 0 ||
-                    rom_strcmp(name, (const char *)ro_01e3658e) == 0) {
+                if (rom_strcmp(name, "GH3018") == 0 ||
+                    rom_strcmp(name, "HX3605") == 0) {
                     cfg_ppg[30] = 6u;
                 } else {
                     cfg_ppg[30] = 7u;
@@ -612,8 +601,8 @@ uint32_t fn_01e0cc48(uint32_t mode, uint32_t en_ppg, uint32_t mask_ppg,
             fn_01e0cbfa();
             dbg = *(uint16_t *)(void *)(g_ram_4400 + 268u);
         }
-        fn_01e03886(
-            (const char *)ro_01e36595,
+        tk5_log_printf(
+            "lib-open algo:%X,wear:%d,factory:%d,dis:%X",
             mask_ppg,
             (uint32_t)(*(uint8_t *volatile *)(void *)(g_ram_4a70 + 4u))[28],
             (uint32_t)g_ram_4a70[33],
@@ -1129,7 +1118,7 @@ void fn_01e0d570(void)
                         void (*log_cb)(const void *, uint32_t) =
                             *(void (**)(const void *, uint32_t))(void *)(g_ram_4a70 + 228u);
                         if (log_cb != NULL) {
-                            log_cb(ro_01e3655f, (err == 0u) ? 0u : err);
+                            log_cb("PPG process: %d", (err == 0u) ? 0u : err);
                         }
                     }
                     fn_01e0d462();
@@ -1226,7 +1215,7 @@ void fn_01e0d570(void)
                     if (*(uint32_t *)(void *)(g_ram_4400 + 276u) == 3u) {
                         const char *name =
                             *(const char *volatile *)(void *)(g_ram_3ea0 + 84u);
-                        if (rom_strcmp(name, (const char *)ro_01e37988) == 0) {
+                        if (rom_strcmp(name, "GH3018") == 0) {
                             break;
                         }
                         if (fn_01e0d53a() < 46u) {
@@ -1329,7 +1318,7 @@ void fn_01e0d570(void)
                             c = (uint8_t)(g_ram_38b0[20] + 1u);
                             g_ram_38b0[20] = c;
                             if (c >= 26u) {
-                                fn_01e03886((const char *)ro_01e3656f,
+                                fn_01e03886("G:%d R:%d IR:%d\n",
                                             *(uint32_t *)(void *)(p + 0u),
                                             *(uint32_t *)(void *)(p + 4u),
                                             *(uint32_t *)(void *)(p + 8u));
@@ -1522,7 +1511,7 @@ void fn_01e0deba(uint32_t msg)
     int32_t tries = 0;
 
     for (;;) {
-        int ret = rom_os_taskq_post_type((const char *)ro_01e37558, 1, 1, &arg);
+        int ret = rom_os_taskq_post_type("bphr_task", 1, 1, &arg);
         if ((tk5_read_icfg() & 255u) != 0u) {
             break;
         }
@@ -1530,7 +1519,7 @@ void fn_01e0deba(uint32_t msg)
             break;
         }
         {
-            int cmp = rom_strcmp(fn_020056a8(), (const char *)ro_01e37558);
+            int cmp = rom_strcmp(fn_020056a8(), "bphr_task");
             if (tries > 20 || cmp == 0) {
                 break;
             }
@@ -1685,7 +1674,7 @@ uint32_t fn_01e0e08e(void)
     if (fn_01e0443a() == 0u) {
         if (*state != 1u) {
             *state = 1u;
-            fn_01e041a0((const char *)ro_01e37562);
+            fn_01e041a0("auto_monitor_check time is not syn");
         }
         return 0u;
     }
@@ -1693,14 +1682,14 @@ uint32_t fn_01e0e08e(void)
     if (fn_01e09590() != 0) {
         if (*state != 2u) {
             *state = 2u;
-            fn_01e041a0((const char *)ro_01e37585);
+            fn_01e041a0("auto_monitor_check pm_is_charging");
         }
         return 0u;
     }
 
     if (*state != 0u) {
         *state = 0u;
-        fn_01e041a0((const char *)ro_01e375a7);
+        fn_01e041a0("auto_monitor_check ok");
     }
 
     ts = fn_01e04076();
@@ -1961,7 +1950,7 @@ void fn_01e0e3d4(void)
             *(uint32_t *)(void *)(g_ram_38b0 + 240u) == 0u) {
             uint32_t period =
                 *(uint32_t *)(void *)(g_ram_306c + 564u) / 1000u;
-            fn_01e07fe0(g_ram_38b0 + 240u, ro_01e36498, 0u, period, 1u,
+            fn_01e07fe0(g_ram_38b0 + 240u, "PPG_INT", 0u, period, 1u,
                         fn_01e08046);
             fn_01e06ed0(*(uint32_t *)(void *)(g_ram_38b0 + 240u));
         }
@@ -2095,7 +2084,8 @@ void fn_01e0e5ee(void *cb, uint32_t ms)
 {
     uint16_t tid;
 
-    if (cb == NULL || ms < 100u) {
+    if (!tk5_meas_soft_timer_cb_ok((uint32_t)(uintptr_t)cb) ||
+        !tk5_meas_soft_timer_period_ok(ms)) {
         return;
     }
 
@@ -2241,7 +2231,7 @@ void fn_01e0e774(void)
     handle = *(volatile uint32_t *)(void *)(g_ram_4240 + 236u);
     if (handle == 0u) {
         *(volatile uint32_t *)(void *)(g_ram_4240 + 252u) = 0u;
-        fn_01e07fe0(g_ram_4240 + 236u, ro_01e3764e, 0u, 1000u, 1u,
+        fn_01e07fe0(g_ram_4240 + 236u, "UT", 0u, 1000u, 1u,
                     fn_01e0f8b0);
         handle = *(volatile uint32_t *)(void *)(g_ram_4240 + 236u);
     }
@@ -2256,7 +2246,7 @@ uint32_t fn_01e0e7c2(uint32_t mtype, uint32_t start)
 {
     volatile uint16_t *mask_p;
 
-    if (start > 2u || (start != 0u && fn_01e09590() != 0)) {
+    if (!tk5_meas_cmd_ok(start) || (start != 0u && fn_01e09590() != 0)) {
         (void)fn_01e09590();
         return 0u;
     }
@@ -2267,9 +2257,9 @@ uint32_t fn_01e0e7c2(uint32_t mtype, uint32_t start)
     mask_p = (volatile uint16_t *)(void *)(g_ram_4240 + 300u);
     switch (mtype) {
     case 0u:
+        *mask_p = tk5_meas_mask_apply(*mask_p, (uint8_t)mtype, start != 0u);
         if (start != 0u) {
             uint32_t cfg[4];
-            *mask_p = (uint16_t)(*mask_p | 1u);
             g_ram_4240[263] = 1u;
             rom_memset(cfg, 0, 16u);
             cfg[1] = 1u;
@@ -2278,29 +2268,27 @@ uint32_t fn_01e0e7c2(uint32_t mtype, uint32_t start)
             g_ram_38b0[417] = 3u;
             fn_01e0e5ee((void *)(uintptr_t)&fn_01e0eb1c, 1000u);
         } else {
-            *mask_p = (uint16_t)(*mask_p & (uint16_t)~1u);
             g_ram_4240[263] = 0u;
             fn_01e0e62a();
         }
         break;
 
     case 1u:
+        *mask_p = tk5_meas_mask_apply(*mask_p, (uint8_t)mtype, start != 0u);
         if (start != 0u) {
-            *mask_p = (uint16_t)(*mask_p | 2u);
             g_ram_4240[265] = 1u;
             fn_01e0e674();
         } else {
-            *mask_p = (uint16_t)(*mask_p & (uint16_t)~2u);
             g_ram_4240[265] = 0u;
             fn_01e0e6b2();
         }
         break;
 
     case 2u:
+        *mask_p = tk5_meas_mask_apply(*mask_p, (uint8_t)mtype, start != 0u);
         if (start != 0u) {
             uint32_t cfg[4];
             uint8_t *buf;
-            *mask_p = (uint16_t)(*mask_p | 4u);
             g_ram_4240[264] = 1u;
             rom_memset(cfg, 0, 16u);
             cfg[1] = 4u;
@@ -2321,7 +2309,6 @@ uint32_t fn_01e0e7c2(uint32_t mtype, uint32_t start)
             buf[6] = 3u;
             fn_01e0e5ee((void *)(uintptr_t)&fn_01e0f402, 1000u);
         } else {
-            *mask_p = (uint16_t)(*mask_p & (uint16_t)~4u);
             g_ram_4240[264] = 0u;
             fn_01e0e644();
         }
@@ -2331,24 +2318,22 @@ uint32_t fn_01e0e7c2(uint32_t mtype, uint32_t start)
         break;
 
     case 10u:
+        *mask_p = tk5_meas_mask_apply(*mask_p, (uint8_t)mtype, start != 0u);
         if (start != 0u) {
-            *mask_p = (uint16_t)(*mask_p | 1024u);
             g_ram_4240[267] = 1u;
             fn_01e0e6cc();
         } else {
-            *mask_p = (uint16_t)(*mask_p & (uint16_t)~1024u);
             g_ram_4240[267] = 0u;
             fn_01e0e70c();
         }
         break;
 
     case 12u:
+        *mask_p = tk5_meas_mask_apply(*mask_p, (uint8_t)mtype, start != 0u);
         if (start != 0u) {
-            *mask_p = (uint16_t)(*mask_p | 4096u);
             g_ram_4240[278] = 1u;
             fn_01e0e726();
         } else {
-            *mask_p = (uint16_t)(*mask_p & (uint16_t)~4096u);
             g_ram_4240[278] = 0u;
             fn_01e0e760();
         }

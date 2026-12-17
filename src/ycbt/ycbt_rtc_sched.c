@@ -20,6 +20,7 @@
 #include <stdint.h>
 
 #include "ac632n/rom_api.h"
+#include "tk5/power.h"
 #include "tk5/ram_layout.h"
 
 #ifndef TK5_HOST_TEST
@@ -120,11 +121,8 @@ extern uint32_t fn_01e09d0a(void);
 extern void     fn_01e0a640(uint8_t *dst, uint32_t b0, uint32_t w, uint32_t h);
 extern void     fn_01e0c4f8(void);
 extern void     fn_01e26cc0(void);
-extern uint64_t fn_01e27418(uint64_t d);
-extern int32_t  fn_01e2a982(int32_t x);
 extern uint32_t fn_01e2ad0c(uint32_t a, uint32_t b);
 extern int32_t  fn_01e2b092(uint32_t a, uint32_t b);
-extern int32_t  fn_01e2b538(uint64_t d);
 extern int32_t  fn_01e2b57c(uint32_t f);
 extern uint64_t fn_01e2b5c8(int32_t x);
 extern uint32_t fn_01e2bd22(uint32_t f);
@@ -415,17 +413,15 @@ uint32_t fn_01e095b2(uint8_t *out_flag)
 /* tk5_delay_deadline @ 0x01e095d6 (10_text1_tu00.S:17601, absorbs fn_01e09612) */
 void fn_01e095d6(uint32_t us)
 {
-    if (us > 999u) {
-        uint32_t ticks = ((us / 1000u) + 9u) / 10u;
-        rom_os_time_dly(ticks);
+    if (tk5_power_delay_use_os(us)) {
+        rom_os_time_dly(tk5_power_delay_coarse_units(us));
         return;
     }
 
     volatile uint32_t *tmr = (volatile uint32_t *)(uintptr_t)1967104u;
     tmr[0] = 16384u;
     tmr[1] = 0u;
-    int32_t mhz = *(int32_t *)(void *)g_ram_5610 / 1000000;
-    tmr[2] = (uint32_t)(mhz * (int32_t)us);
+    tmr[2] = tk5_power_delay_deadline(*(uint32_t *)(void *)g_ram_5610, us);
     tmr[0] = 1u;
     while ((int16_t)(tmr[0] & 0xFFFFu) >= 0) {
     }
@@ -1226,10 +1222,12 @@ void fn_01e09f3e(void)
                         sz /= (int32_t)cnt;
 
                         int32_t sq = sx * sx + sy * sy + sz * sz;
-                        int32_t mag = fn_01e2b538(fn_01e27418(fn_01e2b5c8(sq)));
-                        int32_t ax = fn_01e2a982(sx);
-                        int32_t ay = fn_01e2a982(sy);
-                        int32_t az = fn_01e2a982(sz);
+                        uint64_t sq_d = fn_01e2b5c8(sq);
+                        uint64_t rt_d = fn_01e27418((uint32_t)sq_d, (uint32_t)(sq_d >> 32));
+                        int32_t mag = fn_01e2b538((uint32_t)rt_d, (uint32_t)(rt_d >> 32));
+                        int32_t ax = (int32_t)fn_01e2a982((uint32_t)sx);
+                        int32_t ay = (int32_t)fn_01e2a982((uint32_t)sy);
+                        int32_t az = (int32_t)fn_01e2a982((uint32_t)sz);
 
                         *(int32_t *)(void *)(base + 1120u) = mag;
                         *(int32_t *)(void *)(base + 1108u) = sx;

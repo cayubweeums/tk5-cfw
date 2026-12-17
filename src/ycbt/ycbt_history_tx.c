@@ -27,6 +27,7 @@
 
 #include "ac632n/rom_api.h"
 #include "tk5/ram_layout.h"
+#include "tk5/sensors.h"
 
 #ifndef TK5_HOST_TEST
 
@@ -238,7 +239,7 @@ void fn_01e0eb1c(void)
         if (st[4] == s38[416]) {
             hr = st[4];
         } else {
-            if (fn_01e03e6c() != 5u) {
+            if (!tk5_charge_wear_failed(fn_01e03e6c())) {
                 s38[416] = st[4];
                 s38[418] = 0u;
             }
@@ -248,18 +249,15 @@ void fn_01e0eb1c(void)
         hr = s38[416];
     }
 
-    if (hr >= 31u && s38[418] <= 2u) {
+    if (tk5_live_hr_ready_to_tx(hr, s38[418])) {
         s38[418] = (uint8_t)(s38[418] + 1u);
-        uint8_t *pkt = (uint8_t *)fn_01e32b3a(7u);
+        uint8_t *pkt = (uint8_t *)fn_01e32b3a(TK5_LIVE_LEN_HR);
         if (pkt != NULL) {
-            rom_memset(pkt, 0, 7u);
-            pkt[0] = 6u;
-            pkt[1] = 1u;
-            pkt[2] = 7u;
-            pkt[3] = 0u;
+            rom_memset(pkt, 0, TK5_LIVE_LEN_HR);
+            (void)tk5_live_hdr_fill(pkt, TK5_LIVE_LEN_HR, 1u, TK5_LIVE_LEN_HR);
             pkt[4] = s38[416];
-            fn_01e09324(pkt, 7u);
-            fn_01e0e9a2(pkt, 7u);
+            fn_01e09324(pkt, TK5_LIVE_LEN_HR);
+            fn_01e0e9a2(pkt, TK5_LIVE_LEN_HR);
         }
     }
 
@@ -271,7 +269,7 @@ void fn_01e0eb1c(void)
             fn_01e0e93e(0u, 1u);
             fn_01e0e62a();
         }
-    } else if (fn_01e03e6c() == 5u) {
+    } else if (tk5_charge_wear_failed(fn_01e03e6c())) {
         st_w[0] = 5u;
         s38[417] = 0u;
         fn_01e0e93e(0u, 2u);

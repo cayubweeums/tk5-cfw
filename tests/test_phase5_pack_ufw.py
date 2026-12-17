@@ -45,7 +45,7 @@ def test_phase5_cfw_profiles_schema_and_cli(tmp_path: Path) -> None:
     assert "cfw-midsleep" in profiles
     assert "stock-1.20" in profiles
     assert profiles["cfw-midsleep"]["defines"]["CONFIG_TK5_MIDSLEEP_USERLOG"] == 1
-    assert profiles["cfw-midsleep"]["defines"]["CONFIG_TK5_FW_MINOR"] == 23
+    assert profiles["cfw-midsleep"]["defines"]["CONFIG_TK5_FW_MINOR"] >= 24
     assert profiles["stock-1.20"]["defines"]["CONFIG_TK5_MIDSLEEP_USERLOG"] == 0
     assert profiles["stock-1.20"]["defines"]["CONFIG_TK5_FW_MINOR"] == 20
 
@@ -77,7 +77,7 @@ def test_phase5_cfw_profiles_schema_and_cli(tmp_path: Path) -> None:
     )
     info = json.loads(res)
     assert info["size"] <= MAX_APP_SIZE
-    assert info["compiled_c_files"] == 61
+    assert info["compiled_c_files"] == 70
 
 
 def test_phase5_direct_pack_ufw_template_free_roundtrip(
@@ -180,3 +180,54 @@ def test_phase5_host_stateful_sleep_ppg_simulation_asan(tmp_path: Path) -> None:
     res = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     assert res.returncode == 0, f"Host simulation failed:\n{res.stdout}\n{res.stderr}"
     assert "SIM SUMMARY: 3/3 stateful scenarios passed" in res.stdout
+
+
+def test_phase5_version_propagation_into_firmware_binary(tmp_path: Path) -> None:
+    """--version propagates into CONFIG_TK5_FW_MAJOR/MINOR across deviceInfo and USERLOG."""
+    from ci_build_release_ufw import parse_fw_major_minor, resolve_profile_defines
+
+    assert parse_fw_major_minor("1.24") == (1, 24)
+    assert parse_fw_major_minor("v1.25.0") == (1, 25)
+    assert parse_fw_major_minor("1.20-stock") == (1, 20)
+    assert parse_fw_major_minor("phase3-reloc") is None
+    with pytest.raises(ValueError, match="out of u8 range"):
+        parse_fw_major_minor("1.256")
+
+    cfw_prof = load_cfw_profile("cfw-midsleep")
+    stock_prof = load_cfw_profile("stock-1.20")
+    d_cfw = resolve_profile_defines("cfw-midsleep", cfw_prof, "1.25", explicit_version=True)
+    assert (d_cfw["CONFIG_TK5_FW_MAJOR"], d_cfw["CONFIG_TK5_FW_MINOR"]) == (1, 25)
+    d_fallback = resolve_profile_defines(
+        "cfw-midsleep", cfw_prof, "phase3-reloc", explicit_version=True
+    )
+    assert d_fallback["CONFIG_TK5_FW_MINOR"] == cfw_prof["defines"]["CONFIG_TK5_FW_MINOR"]
+    d_stock = resolve_profile_defines("stock-1.20", stock_prof, "1.24", explicit_version=False)
+    assert (d_stock["CONFIG_TK5_FW_MAJOR"], d_stock["CONFIG_TK5_FW_MINOR"]) == (1, 20)
+
+    tc = _q32s_bin()
+    elf_25 = tmp_path / "cfw25.elf"
+    build_app(
+        q32s_bin=tc,
+        out_bin=tmp_path / "cfw25.bin",
+        out_elf=elf_25,
+        c_sources=discover_firmware_c_sources(),
+        c_flags=["-std=c11", "-Werror"],
+        defines=[f"{k}={v}" for k, v in d_cfw.items()],
+        pure_c=True,
+    )
+    dis = subprocess.check_output([str(tc / "objdump"), "-d", str(elf_25)], text=True)
+    # Extract tk5_deviceinfo_build_reply and tk5_fmt_log_b disassembly
+    cur = None
+    funcs: dict[str, list[str]] = {"tk5_deviceinfo_build_reply": [], "tk5_fmt_log_b": []}
+    for ln in dis.splitlines():
+        s = ln.strip()
+        if s.endswith(":") and not s.startswith(("1e", "20")):
+            cur = s[:-1]
+        elif cur in funcs:
+            funcs[cur].append(s)
+    assert any("= 25" in l for l in funcs["tk5_deviceinfo_build_reply"]), (
+        "CONFIG_TK5_FW_MINOR=25 missing in tk5_deviceinfo_build_reply"
+    )
+    assert any("= 25" in l for l in funcs["tk5_fmt_log_b"]), (
+        "CONFIG_TK5_FW_MINOR=25 missing in USERLOG formatter tk5_fmt_log_b"
+    )

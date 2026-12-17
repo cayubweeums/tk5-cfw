@@ -39,7 +39,8 @@ def test_from_reloc_builds_valid_ufw_without_cave_patch(
     for p in (tools, jl_fw):
         if p not in sys.path:
             sys.path.insert(0, p)
-    from dress_rehearsal_ufw import validate_appfs_dir_crcs
+    from build_app_elf import STOCK_APP_SIZE
+    from dress_rehearsal_ufw import MAX_APP_SIZE, validate_appfs_dir_crcs
     from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash
     from ufw_cdn_shape import parse_ufw
 
@@ -47,5 +48,5 @@ def test_from_reloc_builds_valid_ufw_without_cave_patch(
     type0 = next(e for e in parsed["entries"] if e["type"] == 0)
     dec = decrypt_flash(type0["data"], baseaddr=SFC_BASE, key=SFC_KEY)
     meta = validate_appfs_dir_crcs(dec)
-    # Pure-C Phase 4 tip app.bin size (see scripts/ci_build_release_ufw.py).
-    assert meta["app"]["length"] == 286588
+    assert 0 < meta["app"]["length"] <= MAX_APP_SIZE
+    assert meta["app"]["length"] < STOCK_APP_SIZE

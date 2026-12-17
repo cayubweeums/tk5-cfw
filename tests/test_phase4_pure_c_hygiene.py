@@ -39,7 +39,7 @@ def test_phase4_pure_c_cfw_and_stock120_builds(tmp_path: Path) -> None:
     tc = _q32s_bin()
     fw_c = discover_firmware_c_sources()
     data_c = discover_data_c_sources()
-    assert len(fw_c) == 56
+    assert len(fw_c) == 65
     assert len(data_c) == 5
 
     cfw_bin = tmp_path / "cfw.bin"

@@ -64,6 +64,7 @@ Safety invariants across all phases:
 | **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | Done (CI verified) | All 1,932/1,932 app functions compiled from native C (286,648 B < 293,600 B); cave patcher retired |
 | **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Done (CI verified) | 100% pure-C build (`src/boot/crt0.S` + 61 C TUs, 286,588 B, 0 `asm/reloc/*.S` linked); `0` `.byte` C wrappers; `0` `FUN_01e*` in `src/`/`include/`; Gate A scaffolding removed |
 | **Phase 5** | Template-free packaging & extensible CFW platform | Done (CI verified) | Direct `tools/pack_ufw.py` + `config/cfw_profiles.json` (`cfw-midsleep`/`stock-1.20`) + ASan stateful sim (`tests/c/test_sleep_ppg_sim.c`) + `docs/ARCHITECTURE.md` / `BUILD.md` / `README.md` |
+| **Phase 6** | Pre-flash ABI safety, unified host/FW build, readable C & HW parity | In progress (CI/code complete; HW flash gated) | `tests/test_phase6_abi_safety.py` (ISRs, libgcc, sret, cross-TU arity, `.data_code` RAM bounds, hygiene ratchet) + 9 host-tested TUs linked/called in firmware + `include/tk5/fw_api.h` & readable product C + `docs/FLASH.md` runbook; live spare-ring flash pending user MAC+UFW opt-in |
 
 ---
 
@@ -230,3 +231,28 @@ Safety invariants across all phases:
 ### Exit Gate
 
 - **Done (CI verified):** Contributors build pure-C firmware via declarative profiles (`config/cfw_profiles.json` + `tools/build_app_elf.py --profile`), run host ASan/UBSan unit & stateful sleep/PPG/fuel-gauge simulations (`tests/c/test_sleep_ppg_sim.c`) plus full `q32s` cross-build invariants, and pack verified CDN-shaped `.ufw` releases directly from BYO vendor blobs with zero stock `app.bin` extraction (`tools/pack_ufw.py`, `scripts/ci_build_release_ufw.py --blobs-dir`, `tests/test_phase5_pack_ufw.py`). Contributor docs published in `docs/ARCHITECTURE.md`, `docs/BUILD.md`, and `README.md`.
+
+---
+
+## Phase 6 — Pre-Flash ABI Safety, Unified Host/FW Build, Readable C & Hardware Parity
+
+**Goal:** Close every pre-flash correctness gap discovered after Phase 5, eliminate host/firmware split-brain, refactor core product C into human-readable domain code, and gate first-flash hardware verification on a spare TK5 ring.
+
+### Completed (CI verified)
+
+1. **Release version propagation (`scripts/ci_build_release_ufw.py`, `config/cfw_profiles.json`):**
+   - `--version X.Y` now drives `CONFIG_TK5_FW_MAJOR=X` and `CONFIG_TK5_FW_MINOR=Y` across `deviceInfo` (`0x0200`), `USERLOG` boot banner (`src/storage/userlog_fs.c`), and YCBT version queries (`src/ycbt/ycbt_cmd_sys.c`).
+2. **Pre-flash q32s ABI & binary safety gate (`tests/test_phase6_abi_safety.py`):**
+   - Enforces exact 8 RTI functions (`fn_01e00402`, `fn_01e123f0`, `fn_01e129c4`, `fn_01e3ec7e`, `fn_01e3f47a`, `fn_0200578c`, `fn_020057fc`, `_ota_reboot_trampoline` with `reti = 0x106060`), `{psr, rets, reti}` prologue/epilogue on XIP ISRs, `cli`/`sti` on RAM ISRs.
+   - Enforces zero unintended libgcc 64-bit/soft-float calls, safe task/ISR stack ceilings (`<= 1024 B` / `<= 64 B`), zero struct-by-value `sret` returns on global `fn_*`/`tk5_*` functions, all 79 `.data_code` functions inside `[0x02005640, 0x02007020)`, intact `D2AC` footer, and zero cross-TU missing-argument direct calls (fixing 5 real pre-flash `r0`/`r2` register-carryover call bugs in `ycbt_rx_cmd.c`, `ycbt_misc_task.c`, `btstack_ble_gap.c`, and `board_adc_pwr.c`).
+3. **Host/firmware unification (zero split-brain):**
+   - Linked 9 host-tested pure-logic C modules (`settime.c`, `delay.c`, `adc.c`, `measure.c`, `wear.c`, `live.c`, `hrmon.c`, `sleep_form.c`, `rcsp_auth_core.c`) directly into the pure-C firmware build (`70` C TUs, `app.bin = 287,908 B`, `5,692 B` flash headroom) and wired firmware entry points to call them (verified by ELF call-graph assertions).
+   - Fixed a critical pre-flash sleep-storage bug in `src/storage/userlog_fs.c` where sleep-form records used `0x55AA55AA` instead of stock 1.20's `TK5_SLEEP_FORM_MAGIC` (`0x55AA1234`).
+4. **Readable C refactor & hygiene ratchet:**
+   - Added `include/tk5/fw_api.h` (zero-overhead `tk5_*` domain aliases and YCBT command/sub/status constants), `_Static_assert`-verified `tk5_sleep_ram_ctx_t` in `src/storage/userlog_fs.c`, named root/slp offsets and IEEE-754 float constants in `src/sleep/sleep_fsm.c`, inlined clean `ro_01e3*` string literals across product modules, and pruned 187 unused exclusive string definitions from `src/data/rodata_tables.c`.
+5. **First-flash hardware verification & rollback runbook:**
+   - Documented in `docs/FLASH.md` (preflight, dual-pass flash, `tools/hw_smoke_suite.py --expect-fw 1.24`, and rollback).
+
+### Remaining (Hardware-Gated)
+
+- **Live spare-ring flash & overnight parity verification:** Requires explicit user opt-in with exact spare ring MAC + UFW path before running `ae00_ota_client.py upgrade --i-confirm-flash`, followed by `tools/hw_smoke_suite.py` and an overnight sleep/USERLOG verification pass.
