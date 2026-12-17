@@ -2416,4 +2416,26 @@ uint32_t fn_01e21f10(uint32_t ts)
     slot[2] = (uint8_t)in;
     return in;
 }
+
+/* Stock fn_01e147ee: BLE glue status from obj bytes + flag nibbles. */
+uint32_t fn_01e147ee(const uint8_t *obj, uint32_t flags)
+{
+    uint32_t nibble = (flags >> 12) & 15u;
+    uint32_t rank = (nibble == 0u) ? 0u : (nibble + 1u);
+    uint32_t need;
+
+    if ((flags & 1024u) != 0u && obj[7] == 0u)
+        return 5u;
+    if ((flags & 2048u) != 0u && obj[8] == 0u)
+        return 8u;
+
+    need = (nibble != 0u) ? 1u : 0u;
+    if (obj[6] == 0u) {
+        if (need != 0u)
+            return 15u;
+    }
+    if (rank > obj[6])
+        return 12u;
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */

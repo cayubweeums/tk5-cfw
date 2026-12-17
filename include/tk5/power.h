@@ -428,6 +428,7 @@ int32_t tk5_algo_parse_digits(uint8_t **pp); /* alias */
 void fn_01e32314(void *node, void *sentinel); /* REPLACE: sorted list insert key24 */
 void tk5_settime_list_insert_key24(void *node, void *sentinel); /* alias */
 uint32_t fn_01e21f10(uint32_t ts); /* REPLACE: hour-window gate @g_ram_0ad5/3ab0 */
+uint32_t fn_01e147ee(const uint8_t *obj, uint32_t flags); /* REPLACE: BLE glue status code */
 #endif
 
 #ifdef __cplusplus
