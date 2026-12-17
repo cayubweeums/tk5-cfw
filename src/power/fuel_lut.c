@@ -6759,4 +6759,26 @@ tk5_u32x2 fn_01e2bcca(uint32_t f32)
     hi |= sign;
     return tip_u32x2(lo, hi);
 }
+
+/* Stock fn_01e2b538: IEEE64→i32 via tip 2b662 + 2b926 (gate tu05.S:494). */
+int32_t fn_01e2b538(uint32_t lo, uint32_t hi)
+{
+    uint32_t exp = (hi >> 20) & 0x7FFu;
+    int32_t adj = (int32_t)exp - 1023;
+    uint32_t mant_hi;
+    uint32_t sign;
+    tk5_u32x2 sh;
+
+    if (adj < 0)
+        return 0;
+    if (adj >= 32) {
+        if ((int32_t)hi < 0)
+            return (int32_t)2147483648u;
+        return 2147483647;
+    }
+    mant_hi = (hi & 1048575u) | 1048576u;
+    sh = fn_01e2b662(lo, mant_hi, (uint32_t)(52 - adj));
+    sign = (uint32_t)((int32_t)hi >> 31);
+    return (int32_t)fn_01e2b926(sh.lo, sh.hi, sign | 1u, sign);
+}
 #endif /* !TK5_HOST_TEST */

@@ -630,6 +630,7 @@ tk5_u32x2 fn_01e2bd7e(void); /* REPLACE: zero pair epilogue for 2bd58 */
 tk5_u32x2 fn_01e2b5c8(int32_t v); /* REPLACE: i32→IEEE64 pair */
 tk5_u32x2 fn_01e2b5fc(void); /* REPLACE: zero pair epilogue for 2b5c8 */
 tk5_u32x2 fn_01e2bcca(uint32_t f32); /* REPLACE: f32→IEEE64 via tip 2ae76 */
+int32_t fn_01e2b538(uint32_t lo, uint32_t hi); /* REPLACE: IEEE64→i32 via 2b662/2b926 */
 #endif
 
 #ifdef __cplusplus
