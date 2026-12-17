@@ -154,6 +154,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "clock.c",
         "update.c",
         "sys_timer.c",
+        "os_ram_code.c",
         "gatt_server.c",
         "sm.c",
         "btstack_pool_sm.c",

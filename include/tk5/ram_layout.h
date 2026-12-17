@@ -248,6 +248,7 @@ extern uint8_t __rom_high_end[];
 
 /* Relocatable stock RAM anchors exported by asm/reloc/40_data.S & 60_bss_syms.S
  * (use these linker symbols in lifted C instead of raw hex address casts). */
+extern uint8_t g_ram_0a36[]; /* RAM .data_code IRQ/SFC flag (50_data_code_tu01) */
 extern uint8_t g_ram_0a48[]; /* VFS/BLE alloc ctx slot (fn_01e33c9e) */
 extern uint8_t g_ram_0a74[]; /* VFS scale word (fn_01e32676) */
 extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
@@ -296,6 +297,7 @@ extern uint8_t g_ram_3344[]; /* byte store (fn_01e00518) */
 extern uint8_t g_ram_3348[]; /* deep-sleep hold counter byte (fn_01e32e64) */
 extern uint8_t g_ram_334c[]; /* OS system mutex (fn_01e35cc2) */
 extern uint8_t g_ram_339c[]; /* app_core async RPC sequence halfword (fn_01e35b68) */
+extern uint8_t g_ram_33a0[]; /* OS monotonic 0.5 ms tick watermark (fn_02005640) */
 extern uint8_t g_ram_33a4[]; /* OS high_curr_tcb ptr slot (fn_01e32dd8) */
 extern uint8_t g_ram_33a8[]; /* OS tickless LP ops handle (fn_01e33aea) */
 extern uint8_t g_ram_33ac[]; /* system event dispatcher scratch (fn_01e33df0) */
@@ -387,6 +389,8 @@ extern uint8_t g_ram_561c[]; /* PLL search best div1 idx byte */
 extern uint8_t g_ram_561e[]; /* PLL search best div2 idx byte */
 extern uint8_t g_ram_5620[]; /* PLL 96MHz clock sel byte (fn_01e4452c) */
 extern uint8_t g_ram_5624[]; /* bt_init clock boost applied flag byte */
+extern uint8_t g_ram_4028[]; /* RAM .data_code SFC/PMU state (50_data_code_tu01) */
+extern uint8_t g_ram_5628[]; /* RAM .data_code IRQ/OS state (50_data_code_tu01) */
 extern uint8_t g_ram_562c[]; /* OS curr_tcb ptr slot (fn_01e32dd8) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
