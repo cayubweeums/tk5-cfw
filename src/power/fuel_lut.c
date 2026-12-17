@@ -556,4 +556,28 @@ void tk5_algo_table1148_half_pack_emit(uint32_t v)
 {
     fn_01e3c904(v);
 }
+
+/* Stock fn_01e2c2ec: singly-linked list unlink (r0=start, r1=needle). */
+void fn_01e2c2ec(void *start, void *node)
+{
+    void *cur;
+    void *nxt;
+
+    if (node == 0)
+        return;
+    for (cur = start;; cur = nxt) {
+        if (cur == 0)
+            return;
+        nxt = *(void **)cur;
+        if (nxt == node) {
+            *(void **)cur = *(void **)node;
+            return;
+        }
+    }
+}
+
+void tk5_bt_list_unlink_c2ec(void *start, void *node)
+{
+    fn_01e2c2ec(start, node);
+}
 #endif /* !TK5_HOST_TEST */

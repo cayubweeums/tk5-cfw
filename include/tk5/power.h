@@ -149,6 +149,8 @@ void    fn_01e3caf6(void); /* REPLACE: saturate-bump @g_ram_4e6c */
 void    tk5_algo_byte_bump_caf6(void); /* alias of fn_01e3caf6 */
 void    fn_01e3c904(uint32_t v); /* REPLACE: gated half-add @g_ram_1148 */
 void    tk5_algo_table1148_half_pack_emit(uint32_t v); /* stock .set alias */
+void    fn_01e2c2ec(void *start, void *node); /* REPLACE: list unlink */
+void    tk5_bt_list_unlink_c2ec(void *start, void *node); /* soft-name alias */
 #endif
 
 #ifdef __cplusplus
