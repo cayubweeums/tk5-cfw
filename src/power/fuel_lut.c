@@ -3941,4 +3941,85 @@ int32_t fn_01e2b57c(uint32_t f)
         mant <<= ((int32_t)exp - 150);
     return (int32_t)(mant * (uint32_t)sign);
 }
+
+/* Dual-out of tipped fn_01e2b926 (r0 packed lo + r1 hi) — tip C cannot read r1. */
+static void tk5_cross_mul_dual(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
+                               uint32_t *out_lo, uint32_t *out_hi)
+{
+    uint32_t hi = b * c;
+
+    hi += d * a;
+    {
+        uint32_t a_hi = a >> 16;
+        uint32_t c_hi = c >> 16;
+
+        hi += c_hi * a_hi;
+        {
+            uint32_t a_lo = a & 0xffffu;
+            uint32_t c_lo = c & 0xffffu;
+            uint32_t lo_prod = c_lo * a_lo;
+            uint32_t mid = lo_prod >> 16;
+
+            mid += c_lo * a_hi;
+            hi += mid >> 16;
+            {
+                uint32_t mid2 = (mid & 0xffffu) + c_hi * a_lo;
+
+                hi += mid2 >> 16;
+                mid += c_hi * a_lo;
+                *out_lo = (lo_prod & 0xffffu) | ((mid & 0xffffu) << 16);
+                *out_hi = hi;
+            }
+        }
+    }
+}
+
+/* Stock fn_01e2a99e: 64×64 mul at *g_ram_0c90+164 by magics, then +1; return hi&0x7fffffff. */
+uint32_t fn_01e2a99e(void)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_0c90;
+    volatile uint32_t *slot = (volatile uint32_t *)(void *)(obj + 164);
+    uint32_t lo;
+    uint32_t hi;
+    uint32_t lo_new;
+    uint32_t hi_new;
+
+    tk5_cross_mul_dual(slot[0], slot[1], 1284865837u, 1481765933u, &lo, &hi);
+    lo_new = lo + 1u;
+    hi_new = hi + (lo_new < lo ? 1u : 0u);
+    slot[1] = hi_new;
+    slot[0] = lo_new;
+    return hi_new & 0x7fffffffu;
+}
+
+/* Stock fn_01e1f2ba: clamp IEEE bits at *slot into [0x3F333333, 0x4119994D]. */
+void fn_01e1f2ba(uint32_t *slot)
+{
+    uint32_t v = slot[0];
+    const uint32_t hi = 1092406477u; /* 0x4119994D */
+    const uint32_t lo = 1060320051u; /* 0x3F333333 */
+
+    if (fn_01e2b092(v, hi) > 0)
+        slot[0] = hi;
+    else if (fn_01e2b08e(v, lo) < 0)
+        slot[0] = lo;
+}
+
+/* Stock fn_01e2ad04: clz(lo)|32 (ISA clz(0)=32). */
+uint32_t fn_01e2ad04(uint32_t lo)
+{
+    uint32_t n = lo ? (uint32_t)__builtin_clz(lo) : 32u;
+
+    return n | 32u;
+}
+
+/* Stock fn_01e2acfc: 64-bit clz; same-TU with 2ad04 dissolves short goto. */
+uint32_t fn_01e2acfc(uint32_t lo, uint32_t hi)
+{
+    if (hi != 0u)
+        return (uint32_t)__builtin_clz(hi);
+    return fn_01e2ad04(lo);
+}
+uint32_t tk5_fatfs_clz32(uint32_t lo, uint32_t hi)
+    __attribute__((alias("fn_01e2acfc")));
 #endif /* !TK5_HOST_TEST */

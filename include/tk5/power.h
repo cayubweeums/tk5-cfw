@@ -527,6 +527,11 @@ uint32_t fn_01e03c56(const uint8_t *dt); /* REPLACE: civil→epoch via 03c38 */
 uint32_t tk5_settime_day_jump(const uint8_t *dt); /* alias of fn_01e03c56 */
 uint32_t fn_01e2bd22(uint32_t f); /* REPLACE: IEEE→u32 trunc */
 int32_t fn_01e2b57c(uint32_t f); /* REPLACE: IEEE→i32 trunc */
+uint32_t fn_01e2a99e(void); /* REPLACE: LCG seed update via 64×64 */
+void fn_01e1f2ba(uint32_t *slot); /* REPLACE: IEEE clamp via 2b092/2b08e */
+uint32_t fn_01e2ad04(uint32_t lo); /* REPLACE: clz(lo)|32 */
+uint32_t fn_01e2acfc(uint32_t lo, uint32_t hi); /* REPLACE: 64-bit clz */
+uint32_t tk5_fatfs_clz32(uint32_t lo, uint32_t hi); /* alias of 2acfc */
 #endif
 
 #ifdef __cplusplus
