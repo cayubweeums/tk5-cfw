@@ -47,6 +47,10 @@ def test_userlog_flash_remap_stock_abi_replace_links_and_packs_ufw(
     assert "fn_01e023ae" in replaced, f"missing fn_01e023ae in {info['replaced_syms']}"
     assert "fn_01e040ae" in replaced, f"missing fn_01e040ae in {info['replaced_syms']}"
     assert "fn_01e352e4" in replaced, f"missing fn_01e352e4 in {info['replaced_syms']}"
+    assert "fn_01e34f22" in replaced, f"missing fn_01e34f22 in {info['replaced_syms']}"
+    assert "tk5_userlog_buf_put_34f22" in replaced, (
+        f"missing tk5_userlog_buf_put_34f22 in {info['replaced_syms']}"
+    )
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"
     assert info["size"] <= MAX_APP_SIZE

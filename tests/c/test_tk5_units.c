@@ -698,6 +698,22 @@ static void test_userlog_geometry(void)
         EXPECT_EQ_U32((uintptr_t)tk5_userlog_fmt_end(buf, 0), (uintptr_t)buf);
         EXPECT_EQ_U32((uintptr_t)tk5_userlog_fmt_end(buf, 7), (uintptr_t)(buf + 7));
     }
+
+    /* Stock fn_01e34f22 buf-put */
+    {
+        uint8_t mem[4] = {0};
+        uint8_t *cur = mem;
+        uint32_t end = (uint32_t)(uintptr_t)(mem + 2);
+
+        EXPECT_EQ_U32(tk5_userlog_buf_put(NULL, end, 0xABu), 1u);
+        EXPECT_EQ_U32(tk5_userlog_buf_put(&cur, 0u, 0x11u), 1u);
+        EXPECT_EQ_U32(mem[0], 0x11u);
+        EXPECT_EQ_U32((uintptr_t)cur, (uintptr_t)(mem + 1));
+        EXPECT_EQ_U32(tk5_userlog_buf_put(&cur, end, 0x22u), 1u);
+        EXPECT_EQ_U32(mem[1], 0x22u);
+        EXPECT_EQ_U32(tk5_userlog_buf_put(&cur, end, 0x33u), 0u);
+        EXPECT_EQ_U32(mem[2], 0u);
+    }
 }
 
 /* =========================================================================

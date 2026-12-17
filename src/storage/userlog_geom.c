@@ -62,6 +62,25 @@ uint8_t tk5_userlog_or_flag64(uint8_t v)
     return (uint8_t)(v | 64u);
 }
 
+/* Stock fn_01e34f22: null obj→1; lim==0→store; else if cursor>=lim→0. */
+uint32_t tk5_userlog_buf_put(uint8_t **cursor_slot, uint32_t lim, uint8_t byte)
+{
+    uint8_t *cur;
+
+    if (cursor_slot == NULL) {
+        return 1u;
+    }
+    cur = *cursor_slot;
+    if (lim != 0u) {
+        if ((uint32_t)(uintptr_t)cur >= lim) {
+            return 0u;
+        }
+    }
+    *cur = byte;
+    *cursor_slot = (uint8_t *)((uintptr_t)cur + 1u);
+    return 1u;
+}
+
 #if !defined(TK5_HOST_TEST)
 #include "tk5/ram_layout.h"
 #include "ac632n/mmio.h"
@@ -100,5 +119,16 @@ int fn_01e352e4(char *dst, int remain, const char *fmt, void *ap)
     char *local = dst;
 
     return fn_01e35084(&local, dst + remain, fmt, ap);
+}
+
+uint32_t fn_01e34f22(uint8_t **cursor_slot, uint32_t lim, uint32_t byte)
+{
+    return tk5_userlog_buf_put(cursor_slot, lim, (uint8_t)byte);
+}
+
+uint32_t tk5_userlog_buf_put_34f22(uint8_t **cursor_slot, uint32_t lim,
+                                  uint32_t byte)
+{
+    return fn_01e34f22(cursor_slot, lim, byte);
 }
 #endif /* !TK5_HOST_TEST */

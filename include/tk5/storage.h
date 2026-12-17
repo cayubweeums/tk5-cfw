@@ -55,6 +55,9 @@ uint32_t tk5_userlog_flash_remap(uint32_t v, uint32_t slot260, uint32_t slot264)
 /* Stock fn_01e023ae: OR bit6 (device writes AC632N_MMIO_P11_SYS_1F88). */
 uint8_t  tk5_userlog_or_flag64(uint8_t v);
 
+/* Stock fn_01e34f22: write byte at *cursor_slot if lim==0 or cursor < lim. */
+uint32_t tk5_userlog_buf_put(uint8_t **cursor_slot, uint32_t lim, uint8_t byte);
+
 /* Stock fn_01e040ae host model: gate byte pass-through (0 = gated off). */
 static inline uint8_t tk5_userlog_magic_gate_byte(uint8_t slot144)
 {
@@ -72,6 +75,9 @@ uint32_t fn_01e343ac(uint32_t v); /* REPLACE: g_ram_3cb0[+260]/[+264] */
 void     fn_01e023ae(void);       /* REPLACE: *0x1A1F88 |= 64 */
 uint8_t  fn_01e040ae(void);       /* REPLACE: g_ram_3cb0[144] */
 int      fn_01e352e4(char *dst, int remain, const char *fmt, void *ap);
+uint32_t fn_01e34f22(uint8_t **cursor_slot, uint32_t lim, uint32_t byte);
+uint32_t tk5_userlog_buf_put_34f22(uint8_t **cursor_slot, uint32_t lim,
+                                  uint32_t byte); /* alias of fn_01e34f22 */
 #endif
 
 #ifdef __cplusplus
