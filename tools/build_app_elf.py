@@ -98,7 +98,7 @@ def get_elf_symbols(tc_bin: Path, elf_path: Path) -> dict[str, int]:
 def discover_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
     """Return active compiled C translation units under src/ (excluding legacy *_fw.c / NON_MATCHING drafts)."""
     out: list[Path] = []
-    for sub in ("boot", "ycbt", "ble", "ota", "sensors", "sleep", "power", "storage", "sdk"):
+    for sub in ("boot", "board", "ycbt", "ble", "ota", "sensors", "sleep", "power", "storage", "sdk"):
         d = src_root / sub
         if not d.is_dir():
             continue

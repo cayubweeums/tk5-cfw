@@ -170,6 +170,11 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "ll_conn.c",
         "ll_hci_task.c",
         "ble_crypto.c",
+        "board_adc_pwr.c",
+        "board_sys.c",
+        "userlog_fs.c",
+        "imu_sc7a2x.c",
+        "spo2_algo_tail.c",
     }
     c_srcs = [p for p in discovered if p.name in tip_names]
     assert {p.name for p in c_srcs} == tip_names, f"tip REPLACE set missing: {c_srcs}"
