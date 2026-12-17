@@ -5132,4 +5132,32 @@ uint32_t fn_01e2a87c(int32_t exp, uint32_t f)
     (void)f;
     return 0u;
 }
+
+/* Stock fn_01e0b0e2: store val/10 and +[g_ram_0a74] into matched slot. */
+void fn_01e0b0e2(uint32_t val, uint32_t *slot)
+{
+    uint32_t q = val / 10u;
+
+    slot[0] = q;
+    *(uint32_t *)(void *)((uint8_t *)(void *)slot - 4) =
+        q + *(uint32_t *)(void *)g_ram_0a74;
+}
+
+/* Stock fn_01e0b0c4: scan 10×16B slots @g_ram_464c for key; co-ships 0b0e2. */
+void fn_01e0b0c4(uint32_t key, uint32_t val)
+{
+    uint8_t *cursor = g_ram_464c;
+    uint32_t i;
+
+    for (i = 0u; i <= 9u; i++) {
+        uint32_t *keyp =
+            (uint32_t *)(void *)(cursor - 12);
+
+        if (*keyp == key) {
+            fn_01e0b0e2(val, (uint32_t *)(void *)cursor);
+            return;
+        }
+        cursor += 16;
+    }
+}
 #endif /* !TK5_HOST_TEST */

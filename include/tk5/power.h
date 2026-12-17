@@ -574,6 +574,8 @@ uint32_t fn_01e2a7e4(uint32_t f, int32_t scale); /* REPLACE: libgcc float scale/
 uint32_t fn_01e2a856(uint32_t exp, uint32_t f); /* REPLACE: mid-entry stub (cluster) */
 uint32_t fn_01e2a866(int32_t exp, uint32_t f, int32_t scale); /* REPLACE: mid-entry stub */
 uint32_t fn_01e2a87c(int32_t exp, uint32_t f); /* REPLACE: mid-entry stub */
+void fn_01e0b0c4(uint32_t key, uint32_t val); /* REPLACE: PPG measure-time slot find */
+void fn_01e0b0e2(uint32_t val, uint32_t *slot); /* REPLACE: PPG slot store (with 0b0c4) */
 #endif
 
 #ifdef __cplusplus
