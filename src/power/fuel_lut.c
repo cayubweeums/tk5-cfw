@@ -3634,8 +3634,8 @@ void fn_01e2cac4(void **slot, void *node)
     }
 }
 
-/* Stock fn_01e2b926: 64-bit cross-mul mid pack (soft draft matches r0). */
-uint32_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+/* Stock fn_01e2b926: 64-bit __muldi3 dual-out (r0=lo, r1=hi). */
+uint64_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
     uint32_t hi = b * c;
 
@@ -3658,12 +3658,13 @@ uint32_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 
                 hi += mid2 >> 16;
                 mid += c_hi * a_lo;
-                return (lo_prod & 0xffffu) | ((mid & 0xffffu) << 16);
+                return ((uint64_t)hi << 32) |
+                       (uint64_t)((lo_prod & 0xffffu) | ((mid & 0xffffu) << 16));
             }
         }
     }
 }
-uint32_t tk5_fatfs_cross_mul_pack(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+uint64_t tk5_fatfs_cross_mul_pack(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     __attribute__((alias("fn_01e2b926")));
 
 /* Stock fn_01e2cad8: tip-call 2cac4(g_ram_1fc4, node). */
@@ -6354,11 +6355,17 @@ static uint32_t tip_ctz_pow2(uint32_t d)
 
 static tk5_u32x2 tip_u32x2(uint32_t lo, uint32_t hi)
 {
-    tk5_u32x2 v;
+    return ((uint64_t)hi << 32) | (uint64_t)lo;
+}
 
-    v.lo = lo;
-    v.hi = hi;
-    return v;
+static uint32_t tip_lo(tk5_u32x2 v)
+{
+    return (uint32_t)v;
+}
+
+static uint32_t tip_hi(tk5_u32x2 v)
+{
+    return (uint32_t)(v >> 32);
 }
 
 static void tip_store_rem(uint32_t *rem, uint32_t lo, uint32_t hi)
@@ -6523,7 +6530,7 @@ uint32_t fn_01e12fe8(uint32_t arg)
 
     tk5_cross_mul_dual(slot, 0u, arg, 0u, &lo, &hi);
     q = fn_01e2babe(lo, hi, 1000000u, 0u, rem);
-    return q.lo + (((rem[0] | rem[1]) != 0u) ? 1u : 0u);
+    return tip_lo(q) + (((rem[0] | rem[1]) != 0u) ? 1u : 0u);
 }
 
 /* Stock fn_01e2fc0a: type-14 pkt build then leave 2fbce (gate tu12.S:38). */
@@ -6654,8 +6661,8 @@ uint32_t fn_01e2acd4(uint32_t *obj)
     uint32_t n = fn_01e2acfc(a, b);
     tk5_u32x2 sh = fn_01e2ae76(a, b, n - 11u);
 
-    obj[1] = sh.hi;
-    obj[0] = sh.lo;
+    obj[1] = tip_hi(sh);
+    obj[0] = tip_lo(sh);
     return 12u - n;
 }
 
@@ -6680,6 +6687,8 @@ tk5_u32x2 fn_01e2bd58(uint32_t v)
 {
     uint32_t nz;
     uint32_t msb;
+    uint32_t lo;
+    uint32_t hi;
     tk5_u32x2 sh;
 
     if (v == 0u)
@@ -6687,10 +6696,12 @@ tk5_u32x2 fn_01e2bd58(uint32_t v)
     nz = tip_clz32(v);
     msb = nz ^ 31u;
     sh = fn_01e2ae76(v, 0u, 52u - msb);
-    sh.hi ^= 1048576u;
-    sh.hi += msb << 20;
-    sh.hi += 0x3FF00000u;
-    return tip_u32x2(sh.lo, sh.hi);
+    lo = tip_lo(sh);
+    hi = tip_hi(sh);
+    hi ^= 1048576u;
+    hi += msb << 20;
+    hi += 0x3FF00000u;
+    return tip_u32x2(lo, hi);
 }
 
 /* Stock fn_01e2b5fc: zero pair epilogue (gate tu05.S:588). Same-TU with 2b5c8. */
@@ -6708,6 +6719,8 @@ tk5_u32x2 fn_01e2b5c8(int32_t v)
     uint32_t absv;
     uint32_t nz;
     uint32_t msb;
+    uint32_t lo;
+    uint32_t hi;
     tk5_u32x2 sh;
 
     if (r4 == 0u)
@@ -6717,11 +6730,13 @@ tk5_u32x2 fn_01e2b5c8(int32_t v)
     nz = tip_clz32(absv);
     msb = nz ^ 31u;
     sh = fn_01e2ae76(absv, 0u, 52u - msb);
-    sh.hi ^= 1048576u;
-    sh.hi += msb << 20;
-    sh.hi += 0x3FF00000u;
-    sh.hi |= r4 & 0x80000000u;
-    return tip_u32x2(sh.lo, sh.hi);
+    lo = tip_lo(sh);
+    hi = tip_hi(sh);
+    hi ^= 1048576u;
+    hi += msb << 20;
+    hi += 0x3FF00000u;
+    hi |= r4 & 0x80000000u;
+    return tip_u32x2(lo, hi);
 }
 
 /* Stock fn_01e2bcca: float32→IEEE64 pair via tip 2ae76 (gate tu11.S:19). */
@@ -6743,10 +6758,8 @@ tk5_u32x2 fn_01e2bcca(uint32_t f32)
             } else {
                 nz = tip_clz32(absv);
                 sh = fn_01e2ae76(absv, 0u, nz + 21u);
-                sh.hi ^= 1048576u;
-                sh.hi |= (905u - nz) << 20;
-                lo = sh.lo;
-                hi = sh.hi;
+                lo = tip_lo(sh);
+                hi = (tip_hi(sh) ^ 1048576u) | ((905u - nz) << 20);
             }
         } else {
             lo = f32 << 29;
@@ -6779,7 +6792,7 @@ int32_t fn_01e2b538(uint32_t lo, uint32_t hi)
     mant_hi = (hi & 1048575u) | 1048576u;
     sh = fn_01e2b662(lo, mant_hi, (uint32_t)(52 - adj));
     sign = (uint32_t)((int32_t)hi >> 31);
-    return (int32_t)fn_01e2b926(sh.lo, sh.hi, sign | 1u, sign);
+    return (int32_t)tip_lo(fn_01e2b926(tip_lo(sh), tip_hi(sh), sign | 1u, sign));
 }
 
 /* Stock fn_01e2bdd8: IEEE64→IEEE32 via tip 2b662/2ae76 (gate tu11.S:162). */
@@ -6842,10 +6855,10 @@ uint32_t fn_01e2bdd8(uint32_t lo, uint32_t hi)
                 if ((int32_t)r7 <= 51) {
                     r9 = (r4 & 1048575u) | 1048576u;
                     sh = fn_01e2b662(r5, r9, r7 + 1u);
-                    r8 = sh.lo;
-                    r6 = tip_insert(sh.lo >> 29, sh.hi, 3u, 29u);
+                    r8 = tip_lo(sh);
+                    r6 = tip_insert(tip_lo(sh) >> 29, tip_hi(sh), 3u, 29u);
                     sh = fn_01e2ae76(r5, r9, 63u - r7);
-                    r0 = ((sh.hi | sh.lo) != 0u) ? 1u : 0u;
+                    r0 = ((tip_hi(sh) | tip_lo(sh)) != 0u) ? 1u : 0u;
                     r0 = (r0 | r8) & 536870911u;
                     if (r0 < 268435457u) {
                         r0 ^= 268435456u;
@@ -6861,5 +6874,32 @@ uint32_t fn_01e2bdd8(uint32_t lo, uint32_t hi)
         }
     }
     return (r4 & 2147483648u) | r6;
+}
+
+/* Stock fn_01e26f3a: IEEE64 fabs (gate tu00.S:67399). */
+tk5_u32x2 fn_01e26f3a(uint32_t lo, uint32_t hi)
+{
+    return tip_u32x2(lo, hi & 2147483647u);
+}
+
+/* Stock fn_01e2a88e: IEEE64 +qNaN (gate tu02.S:5115). */
+tk5_u32x2 fn_01e2a88e(void)
+{
+    return tip_u32x2(0u, 2146959360u);
+}
+
+/* Stock fn_01e2a972: IEEE64 copysign(x, y) (gate tu03.S:3). */
+tk5_u32x2 fn_01e2a972(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi)
+{
+    (void)y_lo;
+    return tip_u32x2(x_lo, (x_hi & 2147483647u) | (y_hi & 2147483648u));
+}
+
+/* Stock fn_01e2ba9e: IEEE64 sub(a, b) via asm add fn_01e2a9fe (gate tu09.S:132). */
+extern tk5_u32x2 fn_01e2a9fe(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi);
+
+tk5_u32x2 fn_01e2ba9e(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+{
+    return fn_01e2a9fe(a_lo, a_hi, b_lo, b_hi ^ 2147483648u);
 }
 #endif /* !TK5_HOST_TEST */

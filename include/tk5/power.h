@@ -504,8 +504,8 @@ uint32_t fn_01e03c38(uint32_t year, uint32_t month); /* REPLACE: month days via 
 uint32_t tk5_month_days(uint32_t year, uint32_t month); /* alias of fn_01e03c38 */
 void fn_01e2cad0(void **head, void *node); /* REPLACE: empty-list init */
 void fn_01e2cac4(void **head, void *node); /* REPLACE: find-or-init via 2cad0 */
-uint32_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: cross-mul pack */
-uint32_t tk5_fatfs_cross_mul_pack(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* alias */
+uint64_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: __muldi3 dual-out r0:r1 */
+uint64_t tk5_fatfs_cross_mul_pack(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* alias */
 void fn_01e2cad8(void *node); /* REPLACE: 2cac4(g_ram_1fc4, node) */
 void fn_01e2cd08(void); /* REPLACE: install 0109c cb then 2cac4 */
 uint32_t fn_01e21bce(void); /* REPLACE: return 0 (tip-only inbound) */
@@ -608,10 +608,8 @@ uint32_t fn_01e27408(uint32_t x); /* REPLACE: trampoline → 2741c */
 void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out); /* REPLACE: slot→0cc0c */
 uint32_t fn_01e2703e(uint32_t x); /* REPLACE: log-poly then /const via 2b3c2 */
 void fn_01e24da6(void); /* REPLACE: IMU sleep SpO2 gate via 1ad62 */
-typedef struct {
-    uint32_t lo;
-    uint32_t hi;
-} tk5_u32x2;
+/* q32s scalar uint64_t returns in r0:r1; struct returns use hidden r0 sret. */
+typedef uint64_t tk5_u32x2;
 tk5_u32x2 fn_01e2babe(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi,
                       uint32_t *rem); /* REPLACE: udivmoddi4 dual-out */
 tk5_u32x2 fn_01e2bcb6(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi); /* REPLACE: rem via 2babe */
@@ -632,6 +630,10 @@ tk5_u32x2 fn_01e2b5fc(void); /* REPLACE: zero pair epilogue for 2b5c8 */
 tk5_u32x2 fn_01e2bcca(uint32_t f32); /* REPLACE: f32→IEEE64 via tip 2ae76 */
 int32_t fn_01e2b538(uint32_t lo, uint32_t hi); /* REPLACE: IEEE64→i32 via 2b662/2b926 */
 uint32_t fn_01e2bdd8(uint32_t lo, uint32_t hi); /* REPLACE: IEEE64→IEEE32 via 2b662/2ae76 */
+tk5_u32x2 fn_01e26f3a(uint32_t lo, uint32_t hi); /* REPLACE: IEEE64 fabs (clear sign bit) */
+tk5_u32x2 fn_01e2a88e(void); /* REPLACE: IEEE64 +qNaN pair */
+tk5_u32x2 fn_01e2a972(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: IEEE64 copysign */
+tk5_u32x2 fn_01e2ba9e(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 sub -> asm 2a9fe */
 #endif
 
 #ifdef __cplusplus
