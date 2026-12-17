@@ -4621,4 +4621,22 @@ uint32_t fn_01e2ae6c(uint32_t a, uint32_t b)
     (void)b;
     return 0u;
 }
+
+/* Stock fn_01e164e6: for each vals[i], sub from seed, abs, cmp vs 0x358637BD; keep seed if all >=. */
+uint32_t fn_01e164e6(uint32_t seed, uint32_t *vals, uint32_t n)
+{
+    int32_t i;
+    const uint32_t bound = 897988541u; /* 0x358637BD */
+
+    for (i = 0; (uint32_t)i < n; i++) {
+        uint32_t v = vals[i];
+        uint32_t diff = fn_01e2baa6(v, seed);
+        uint32_t absv = fn_01e2703a(diff);
+        int32_t cmp = fn_01e2b08e(absv, bound);
+
+        if (cmp <= -1)
+            return seed;
+    }
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */

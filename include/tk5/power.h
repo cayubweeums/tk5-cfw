@@ -561,6 +561,7 @@ uint32_t fn_01e2ad0c(uint32_t a, uint32_t b); /* REPLACE: IEEE float32 add */
 uint32_t fn_01e2baa6(uint32_t a, uint32_t b); /* REPLACE: float32 sub via 2ad0c */
 uint32_t fn_01e2ae64(uint32_t a, uint32_t b); /* REPLACE stub: mid-entry folded */
 uint32_t fn_01e2ae6c(uint32_t a, uint32_t b); /* REPLACE stub: mid-entry folded */
+uint32_t fn_01e164e6(uint32_t seed, uint32_t *vals, uint32_t n); /* REPLACE: walk sub+abs+cmp */
 #endif
 
 #ifdef __cplusplus
