@@ -4887,4 +4887,56 @@ uint32_t fn_01e297e0(uint32_t x, uint32_t y, uint32_t mode)
     }
     return out;
 }
+
+/* Stock fn_01e29154: softfloat poly twin; early 1.0f when trunc==0 and |x| small. */
+uint32_t fn_01e29154(uint32_t x, uint32_t y)
+{
+    uint32_t absx = x & 0x7fffffffu;
+    uint32_t x2;
+    uint32_t p;
+    uint32_t t;
+    uint32_t u;
+
+    if (fn_01e2b57c(x) == 0) {
+        if (absx < 838860800u)
+            return 0x3f800000u;
+    }
+
+    x2 = fn_01e2b95c(x, x);
+    p = fn_01e2b95c(x2, 2907166542u);
+    p = fn_01e2ad0c(p, 823096566u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 3029594748u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 936381697u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 3132492641u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 1026206379u);
+    p = fn_01e2b95c(x2, p);
+
+    if (absx <= 1050253721u) {
+        t = fn_01e2b95c(x2, 1056964608u); /* 0.5 * x2 */
+        u = fn_01e2b95c(x2, p);
+        u = fn_01e2baa6(u, fn_01e2b95c(x, y));
+        u = fn_01e2baa6(t, u);
+        return fn_01e2baa6(0x3f800000u, u);
+    }
+
+    {
+        uint32_t adj = absx + 4278190080u;
+
+        if (absx > 1061683200u)
+            adj = 1049624576u;
+        t = fn_01e2baa6(fn_01e2b95c(x2, 1056964608u), adj);
+        u = fn_01e2baa6(0x3f800000u, adj);
+        {
+            uint32_t v = fn_01e2b95c(x2, p);
+
+            v = fn_01e2baa6(v, fn_01e2b95c(x, y));
+            v = fn_01e2baa6(t, v);
+            return fn_01e2baa6(u, v);
+        }
+    }
+}
 #endif /* !TK5_HOST_TEST */

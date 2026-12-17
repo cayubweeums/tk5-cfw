@@ -568,6 +568,7 @@ uint32_t fn_01e2a750(uint32_t f); /* REPLACE: libgcc float trunc/round twin */
 uint32_t fn_01e178dc(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v); /* REPLACE: mul/add slot walk */
 uint32_t fn_01e17566(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v); /* REPLACE: twin mul/add walk */
 uint32_t fn_01e297e0(uint32_t x, uint32_t y, uint32_t mode); /* REPLACE: softfloat poly mul/add/sub */
+uint32_t fn_01e29154(uint32_t x, uint32_t y); /* REPLACE: softfloat poly twin of 297e0 */
 #endif
 
 #ifdef __cplusplus
