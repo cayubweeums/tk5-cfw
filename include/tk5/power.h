@@ -666,6 +666,7 @@ void fn_01e28f94(void); /* REPLACE: inert mid-entry of 28e5e */
 tk5_u32x2 fn_01e28faa(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: IEEE64 __kernel_cos */
 void fn_01e28fce(void); /* REPLACE: inert mid-entry of 28faa */
 tk5_u32x2 fn_01e2a23c(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi, uint32_t iy); /* REPLACE: IEEE64 __kernel_sin */
+tk5_u32x2 fn_01e2a3a2(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi, int32_t iy); /* REPLACE: IEEE64 __kernel_tan */
 #endif
 
 #ifdef __cplusplus
