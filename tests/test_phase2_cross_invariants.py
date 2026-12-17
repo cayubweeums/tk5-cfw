@@ -177,6 +177,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "userlog_fs.c",
         "rcsp_ota.c",
         "ycbt_cmd_sys.c",
+        "ycbt_adv_meas.c",
         "ycbt_misc_task.c",
         "ycbt_history_tx.c",
         "ycbt_rx_cmd.c",
