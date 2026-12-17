@@ -131,6 +131,14 @@ uint32_t fn_01e0387a(void); /* REPLACE: g_ram_3ab0[477] */
 uint32_t tk5_adv_call_0387a(void); /* alias of fn_01e0387a */
 void    fn_01e158ce(void); /* REPLACE: arm g_ram_7020[48] if [50] */
 void    tk5_led_slot7020_arm_158ce(void); /* alias of fn_01e158ce */
+void    fn_01e0684c(uint32_t v, uint8_t *dst); /* REPLACE: LE 3-byte store */
+void    tk5_meas_call_0684c(uint32_t v, uint8_t *dst); /* alias of fn_01e0684c */
+uint32_t fn_01e04396(uint32_t b0, uint32_t b1, uint32_t b2); /* REPLACE: pack u24 */
+uint32_t tk5_load_u32(uint32_t b0, uint32_t b1, uint32_t b2); /* stock .set alias */
+uint32_t fn_01e11dc8(void); /* REPLACE: half nonzero @g_ram_32e8 */
+uint32_t tk5_meas_half_probe_11dc8(void); /* alias of fn_01e11dc8 */
+uint32_t fn_01e16690(uint32_t a, uint32_t b, uint32_t c); /* REPLACE: pack3 BE */
+uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c); /* alias */
 #endif
 
 #ifdef __cplusplus

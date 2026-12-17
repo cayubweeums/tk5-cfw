@@ -422,4 +422,54 @@ void tk5_led_slot7020_arm_158ce(void)
 {
     fn_01e158ce();
 }
+
+/* Stock fn_01e0684c: LE 3-byte store (r0=v, r1=dst). */
+void fn_01e0684c(uint32_t v, uint8_t *dst)
+{
+    dst[0] = (uint8_t)v;
+    dst[1] = (uint8_t)(v >> 8);
+    dst[2] = (uint8_t)(v >> 16);
+}
+
+void tk5_meas_call_0684c(uint32_t v, uint8_t *dst)
+{
+    fn_01e0684c(v, dst);
+}
+
+/* Stock fn_01e04396: pack 3 low bytes → u24 (r0|r1<<8|r2<<16).
+ * Reloc .set tk5_load_u32 is misnamed — keep stock alias. */
+uint32_t fn_01e04396(uint32_t b0, uint32_t b1, uint32_t b2)
+{
+    return (b0 & 0xffu) | ((b1 & 0xffu) << 8) | ((b2 & 0xffu) << 16);
+}
+
+uint32_t tk5_load_u32(uint32_t b0, uint32_t b1, uint32_t b2)
+{
+    return fn_01e04396(b0, b1, b2);
+}
+
+/* Stock fn_01e11dc8: return 1 iff h[g_ram_32e8]!=0. */
+uint32_t fn_01e11dc8(void)
+{
+    volatile uint16_t *half =
+        (volatile uint16_t *)(void *)g_ram_32e8;
+
+    return (*half != 0u) ? 1u : 0u;
+}
+
+uint32_t tk5_meas_half_probe_11dc8(void)
+{
+    return fn_01e11dc8();
+}
+
+/* Stock fn_01e16690: ((a&0xff)<<16)|((b&0xff)<<8)|(c&0xff). */
+uint32_t fn_01e16690(uint32_t a, uint32_t b, uint32_t c)
+{
+    return ((a & 0xffu) << 16) | ((b & 0xffu) << 8) | (c & 0xffu);
+}
+
+uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c)
+{
+    return fn_01e16690(a, b, c);
+}
 #endif /* !TK5_HOST_TEST */
