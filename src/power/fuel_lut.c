@@ -6781,4 +6781,85 @@ int32_t fn_01e2b538(uint32_t lo, uint32_t hi)
     sign = (uint32_t)((int32_t)hi >> 31);
     return (int32_t)fn_01e2b926(sh.lo, sh.hi, sign | 1u, sign);
 }
+
+/* Stock fn_01e2bdd8: IEEE64→IEEE32 via tip 2b662/2ae76 (gate tu11.S:162). */
+static uint32_t tip_insert(uint32_t dst, uint32_t src, unsigned p, unsigned l)
+{
+    uint32_t mask = ((1u << l) - 1u) << p;
+
+    return (dst & ~mask) | ((src & ((1u << l) - 1u)) << p);
+}
+
+uint32_t fn_01e2bdd8(uint32_t lo, uint32_t hi)
+{
+    uint32_t r4 = hi;
+    uint32_t r1 = r4 & 2147483647u;
+    uint32_t r2 = 3088056320u + r1;
+    uint32_t r3 = 3354394624u + r1;
+    uint32_t r5 = lo;
+    uint32_t r0;
+    uint32_t r6;
+    uint32_t r7;
+    uint32_t r8;
+    uint32_t r9;
+    tk5_u32x2 sh;
+
+    if (r3 < r2) {
+        r0 = r5 >> 29;
+        r1 = r5 & 536870911u;
+        r2 = 268435457u;
+        r0 = tip_insert(r0, r4, 3u, 29u);
+        if (r1 < r2) {
+            r1 ^= 268435456u;
+            r6 = r0 + 1073741824u;
+            if (r1 == 0u) {
+                r0 = r6 & 1u;
+                r6 += r0;
+            }
+        } else {
+            r1 = r2 + 805306368u;
+            r6 = r0 + r1;
+        }
+    } else {
+        r3 = 1u;
+        r2 = (r5 == 0u) ? 1u : 0u;
+        r0 = r1 >> 20;
+        if (r0 >= 2047u)
+            r3 = 0u;
+        r6 = 2146435072u;
+        if (r1 != r6)
+            r2 = r3;
+        if (r2 == 0u) {
+            r0 = r5 >> 29;
+            r0 = tip_insert(r0, r4, 3u, 29u);
+            r0 &= 4194303u;
+            r6 = r0 | 2143289344u;
+        } else {
+            r6 = 2139095040u;
+            if (r0 <= 1150u) {
+                r7 = 896u - r0;
+                r6 = 0u;
+                if ((int32_t)r7 <= 51) {
+                    r9 = (r4 & 1048575u) | 1048576u;
+                    sh = fn_01e2b662(r5, r9, r7 + 1u);
+                    r8 = sh.lo;
+                    r6 = tip_insert(sh.lo >> 29, sh.hi, 3u, 29u);
+                    sh = fn_01e2ae76(r5, r9, 63u - r7);
+                    r0 = ((sh.hi | sh.lo) != 0u) ? 1u : 0u;
+                    r0 = (r0 | r8) & 536870911u;
+                    if (r0 < 268435457u) {
+                        r0 ^= 268435456u;
+                        if (r0 == 0u) {
+                            r0 = r6 & 1u;
+                            r6 += r0;
+                        }
+                    } else {
+                        r6 += 1u;
+                    }
+                }
+            }
+        }
+    }
+    return (r4 & 2147483648u) | r6;
+}
 #endif /* !TK5_HOST_TEST */
