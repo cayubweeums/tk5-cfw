@@ -177,6 +177,10 @@ void    fn_01e3a5f8(uint32_t v); /* REPLACE: scale bytes @g_ram_1148 */
 void    tk5_algo_half1148_add_c904(uint32_t v); /* stock .set alias of 3a5f8 — NOT 3c904 */
 uint32_t fn_01e35576(void); /* REPLACE: return 1 */
 void    fn_01e44926(void); /* REPLACE: g_ram_5600[0]=1 */
+uint32_t fn_01e068be(uint32_t mask); /* REPLACE: bit-index scan or 0x800 */
+uint32_t tk5_meas_bit_scan_68be(uint32_t mask); /* soft-name alias */
+uint32_t fn_01e08106(void); /* REPLACE: BPHR evt-a probe */
+uint32_t tk5_bphr_evta_probe(void); /* stock .set alias */
 #endif
 
 #ifdef __cplusplus

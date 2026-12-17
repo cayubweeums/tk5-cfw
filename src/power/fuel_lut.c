@@ -792,4 +792,44 @@ void fn_01e44926(void)
 {
     g_ram_5600[0] = 1u;
 }
+
+/* Stock fn_01e068be: single-bit mask → index 0..10 else 0x800. */
+uint32_t fn_01e068be(uint32_t mask)
+{
+    uint32_t idx = 0u;
+    uint32_t bit = 1u;
+    uint32_t i = 0u;
+
+    while (i <= 10u) {
+        if (bit == mask)
+            return idx;
+        idx += 1u;
+        i += 1u;
+        bit <<= 1;
+    }
+    return 0x800u;
+}
+
+uint32_t tk5_meas_bit_scan_68be(uint32_t mask)
+{
+    return fn_01e068be(mask);
+}
+
+/* Stock fn_01e08106: (b[g_ram_4a70+120]>>6)&1 when b[+124]<5. */
+uint32_t fn_01e08106(void)
+{
+    uint32_t gate = g_ram_4a70[124];
+    uint32_t ok = 1u;
+    uint32_t bit;
+
+    if (gate >= 5u)
+        ok = 0u;
+    bit = ((uint32_t)g_ram_4a70[120] >> 6) & 1u;
+    return bit & ok;
+}
+
+uint32_t tk5_bphr_evta_probe(void)
+{
+    return fn_01e08106();
+}
 #endif /* !TK5_HOST_TEST */
