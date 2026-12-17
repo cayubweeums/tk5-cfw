@@ -3451,10 +3451,7 @@ void fn_01e442a0(uint32_t a, uint32_t b)
 /* Pure goto trampolines → tip/asm targets (stock 1-insn). */
 uint32_t fn_01e09d0a(void) __attribute__((alias("fn_01e09cf6")));
 
-uint32_t fn_01e0c4ea(void)
-{
-    return fn_01e07678();
-}
+uint32_t fn_01e0c4ea(void) __attribute__((alias("fn_01e07678")));
 
 /* Stock fn_01e2d420: r1=g_ram_1fc0; goto tip 2d414. */
 void fn_01e2d420(uint32_t *obj)
@@ -6279,10 +6276,7 @@ uint32_t fn_01e2741c(uint32_t x)
     return fn_01e2baa6(u, w);
 }
 
-uint32_t fn_01e27408(uint32_t x)
-{
-    return fn_01e2741c(x);
-}
+uint32_t fn_01e27408(uint32_t x) __attribute__((alias("fn_01e2741c")));
 
 /* Stock fn_01e0cc2a: index→g_ram_3654 slot, then leave-asm 0cc0c. */
 void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out)
