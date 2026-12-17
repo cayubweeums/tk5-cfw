@@ -6296,4 +6296,52 @@ void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out)
         return;
     fn_01e0cc0c((uint32_t)(uintptr_t)slot, mode, out);
 }
+
+/* Stock fn_01e2703e: tip 27408 then divide by const (inline tail goto 2b3c2). */
+uint32_t fn_01e2703e(uint32_t x)
+{
+    return fn_01e2b3c2(fn_01e27408(x), 1060205080u);
+}
+
+/* Stock fn_01e24da6: IMU sleep SpO2 window gate via leave-asm 1ad62. */
+void fn_01e24da6(void)
+{
+    uint32_t obj = *(volatile uint32_t *)(void *)(g_ram_3ab0 + 300);
+    uint8_t *flag;
+    int16_t h;
+    uint32_t *vt;
+    uint32_t a164;
+    uint32_t arg;
+
+    flag = (uint8_t *)(uintptr_t)(obj + 228u);
+    h = *(volatile int16_t *)(uintptr_t)(obj + 168u);
+    if (flag[1] != 0u) {
+        /* stock: ifs (h > 129) → early out */
+        if (h > 129)
+            return;
+        flag[1] = 0u;
+        vt = (uint32_t *)(uintptr_t)(*(volatile uint32_t *)(uintptr_t)(obj + 4u));
+        a164 = *(volatile uint32_t *)(uintptr_t)(obj + 164u);
+        arg = vt[1];
+        (void)fn_01e1ad62(obj + 8u, 1u, 5u, a164, arg);
+        obj = *(volatile uint32_t *)(void *)(g_ram_3ab0 + 300);
+        vt = (uint32_t *)(uintptr_t)(*(volatile uint32_t *)(uintptr_t)(obj + 4u));
+        a164 = *(volatile uint32_t *)(uintptr_t)(obj + 164u);
+        arg = vt[0];
+    } else {
+        /* stock: ifs (h < 141) → early out */
+        if (h < 141)
+            return;
+        flag[1] = 1u;
+        vt = (uint32_t *)(uintptr_t)(*(volatile uint32_t *)(uintptr_t)(obj + 4u));
+        a164 = *(volatile uint32_t *)(uintptr_t)(obj + 164u);
+        arg = vt[3];
+        (void)fn_01e1ad62(obj + 8u, 1u, 5u, a164, arg);
+        obj = *(volatile uint32_t *)(void *)(g_ram_3ab0 + 300);
+        vt = (uint32_t *)(uintptr_t)(*(volatile uint32_t *)(uintptr_t)(obj + 4u));
+        a164 = *(volatile uint32_t *)(uintptr_t)(obj + 164u);
+        arg = vt[2];
+    }
+    (void)fn_01e1ad62(obj + 68u, 0u, 5u, a164, arg);
+}
 #endif /* !TK5_HOST_TEST */

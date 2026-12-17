@@ -606,6 +606,8 @@ uint32_t fn_01e27d7a(uint32_t x, uint32_t *out); /* asm: leave (ro-lit) */
 uint32_t fn_01e2741c(uint32_t x); /* REPLACE: softfloat log-like poly */
 uint32_t fn_01e27408(uint32_t x); /* REPLACE: trampoline → 2741c */
 void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out); /* REPLACE: slot→0cc0c */
+uint32_t fn_01e2703e(uint32_t x); /* REPLACE: log-poly then /const via 2b3c2 */
+void fn_01e24da6(void); /* REPLACE: IMU sleep SpO2 gate via 1ad62 */
 #endif
 
 #ifdef __cplusplus
