@@ -3017,4 +3017,27 @@ void fn_01e146e2(uint32_t *obj)
     obj[5] = p_end;
     obj[0] = new_base;
 }
+
+/* Stock fn_01e148f6: seed obj[0] from g_ram_248c[+12]; match h[+8]==key. */
+uint32_t fn_01e148f6(uint32_t *obj, uint32_t key)
+{
+    uint32_t found = 0u;
+
+    if (key == 0u)
+        return 0u;
+    obj[0] = *(const uint32_t *)(const void *)(g_ram_248c + 12);
+    if (obj[0] == 0u)
+        return 0u;
+    for (;;) {
+        fn_01e146e2(obj);
+        if ((uint32_t)*(const uint16_t *)(const void *)((const uint8_t *)obj + 8) ==
+            key) {
+            found = 1u;
+            break;
+        }
+        if (obj[0] == 0u)
+            break;
+    }
+    return found;
+}
 #endif /* !TK5_HOST_TEST */

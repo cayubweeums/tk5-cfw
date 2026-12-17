@@ -459,6 +459,7 @@ void fn_01e300aa(uint8_t *xor_src, void *obj_b, void *obj_a, uint32_t tail_b,
                  uint32_t mid_b, uint8_t *dst); /* REPLACE: 16B XOR pad via 2eb08 */
 void fn_01e26d3a(uint32_t *obj, const int16_t *triple); /* REPLACE: ring half drain3+push3 */
 void fn_01e146e2(uint32_t *obj); /* REPLACE: obj header parse via 2bfc4 */
+uint32_t fn_01e148f6(uint32_t *obj, uint32_t key); /* REPLACE: walk headers via 146e2 */
 #endif
 
 #ifdef __cplusplus
