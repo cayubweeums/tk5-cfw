@@ -671,6 +671,10 @@ uint32_t fn_01e276d4(uint32_t x, uint32_t y); /* REPLACE: IEEE32 __ieee754_powf 
 uint32_t fn_01e2740c(uint32_t x, uint32_t y); /* REPLACE: alias -> fn_01e276d4 */
 void fn_01e277b0(void); /* REPLACE: inert mid-entry of 276d4 */
 void fn_01e27ce6(void); /* REPLACE: inert mid-entry of 276d4 */
+tk5_u32x2 fn_01e280d8(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: IEEE64 __ieee754_pow */
+tk5_u32x2 fn_01e27414(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: alias -> fn_01e280d8 */
+void fn_01e28126(void); /* REPLACE: inert mid-entry of 280d8 */
+void fn_01e28a5a(void); /* REPLACE: inert mid-entry of 280d8 */
 #endif
 
 #ifdef __cplusplus
