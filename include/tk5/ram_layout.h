@@ -275,6 +275,7 @@ extern uint8_t g_ram_2350[]; /* FatFS obj ptr (fn_01e2c208) */
 extern uint8_t g_ram_23b4[]; /* FatFS flag bank (fn_01e2cae2 +181) */
 extern uint8_t g_ram_246c[]; /* FatFS ptr table (fn_01e2f6cc/f874) */
 extern uint8_t g_ram_248c[]; /* delay cb table base (fn_01e31ba0) */
+extern uint8_t g_ram_24ac[]; /* half-open list head (fn_01e14834) */
 extern uint8_t g_ram_24d0[]; /* mirrored system-clock word (fn_01e00abc) */
 extern uint8_t g_ram_24d4[]; /* byte probe (fn_01e00b7e) */
 extern uint8_t g_ram_2530[]; /* word store slot (fn_01e015be) */

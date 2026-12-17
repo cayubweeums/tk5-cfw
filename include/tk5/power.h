@@ -464,6 +464,8 @@ uint32_t fn_01e09b82(uint32_t *obj); /* REPLACE: ring free slots via 09b7a */
 void fn_01e080a0(void); /* REPLACE: arm g_ram_3ab0[468]=1 if empty */
 void fn_01e080b0(void); /* REPLACE: twin of 080a0 */
 uint32_t fn_01e0959e(void); /* REPLACE: 0443a && !charge */
+uint32_t fn_01e14834(uint32_t key); /* REPLACE: range find via 2d414/2bfd2/2bfee */
+uint32_t fn_01e2c00e(uint32_t key); /* REPLACE: half-key find via 2bfd2/2bfee */
 #endif
 
 #ifdef __cplusplus

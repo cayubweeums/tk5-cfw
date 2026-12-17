@@ -3065,4 +3065,45 @@ uint32_t fn_01e0959e(void)
         return 0u;
     return fn_01e09590() == 0 ? 1u : 0u;
 }
+
+/* Stock fn_01e14834: walk g_ram_24ac half-open list for h[+4]..h[+6] span. */
+uint32_t fn_01e14834(uint32_t key)
+{
+    uint32_t stk[3];
+    uint32_t node;
+
+    fn_01e2d414(stk, (uint32_t *)(void *)g_ram_24ac);
+    for (;;) {
+        if (fn_01e2bfd2(stk) == 0u)
+            return 0u;
+        node = fn_01e2bfee(stk);
+        if (*(const uint16_t *)(const void *)((const uint8_t *)(uintptr_t)node + 4) >
+            key)
+            continue;
+        if (*(const uint16_t *)(const void *)((const uint8_t *)(uintptr_t)node + 6) <
+            key)
+            continue;
+        return node;
+    }
+}
+
+/* Stock fn_01e2c00e: walk *g_ram_1fc0 half-open list for h[+4]==key. */
+uint32_t fn_01e2c00e(uint32_t key)
+{
+    uint32_t stk[3];
+    uint32_t node;
+
+    stk[0] = 0u;
+    stk[1] = (uint32_t)(uintptr_t)g_ram_1fc0;
+    stk[2] = *(const uint32_t *)(const void *)g_ram_1fc0;
+    for (;;) {
+        if (fn_01e2bfd2(stk) == 0u)
+            return 0u;
+        node = fn_01e2bfee(stk);
+        if (*(const uint16_t *)(const void *)((const uint8_t *)(uintptr_t)node + 4) !=
+            key)
+            continue;
+        return node;
+    }
+}
 #endif /* !TK5_HOST_TEST */
