@@ -20,6 +20,7 @@ C_SOURCES = [
     ROOT / "src" / "power" / "delay.c",
     ROOT / "src" / "sensors" / "adc.c",
     ROOT / "src" / "sensors" / "i2c.c",
+    ROOT / "src" / "sensors" / "led.c",
     ROOT / "src" / "sleep" / "sleep_form.c",
     ROOT / "src" / "storage" / "userlog_geom.c",
     ROOT / "src" / "ota" / "rcsp_auth_core.c",
@@ -72,7 +73,7 @@ def test_host_c_units_asan_ubsan(tmp_path: Path) -> None:
 
     res = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     assert res.returncode == 0, f"C unit tests failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
-    assert "SUMMARY: 13/13 passed" in res.stdout, f"unexpected summary:\n{res.stdout}"
+    assert "SUMMARY: 14/14 passed" in res.stdout, f"unexpected summary:\n{res.stdout}"
 
 
 def test_deviceinfo_version_override_via_defines(tmp_path: Path) -> None:
@@ -102,7 +103,7 @@ def test_deviceinfo_version_override_via_defines(tmp_path: Path) -> None:
 
     res = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     assert res.returncode == 0, f"C unit tests (v1.23) failed:\n{res.stdout}\n{res.stderr}"
-    assert "SUMMARY: 13/13 passed" in res.stdout
+    assert "SUMMARY: 14/14 passed" in res.stdout
 
 
 @pytest.mark.parametrize(

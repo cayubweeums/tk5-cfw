@@ -570,6 +570,29 @@ static void test_sensors_i2c_host(void)
 }
 
 /* =========================================================================
+ * 6e. LED event names + measure/wear inlines (Slice 3.2 host-only)
+ * ========================================================================= */
+static void test_sensors_led_meas_host(void)
+{
+    EXPECT_TRUE(tk5_led_evt_name(TK5_LED_EVT_CHARGE_A) != NULL);
+    EXPECT_TRUE(tk5_led_evt_name(TK5_LED_EVT_CHARGE_B) != NULL);
+    EXPECT_TRUE(tk5_led_evt_name(TK5_LED_EVT_CHARG_FULL) != NULL);
+    EXPECT_TRUE(tk5_led_evt_name(0u) == NULL);
+    EXPECT_TRUE(tk5_led_evt_name(99u) == NULL);
+
+    EXPECT_EQ_U32(tk5_meas_type_to_mask(TK5_MEAS_TYPE_HR), TK5_MEAS_MASK_HR);
+    EXPECT_EQ_U32(tk5_meas_type_to_mask(TK5_MEAS_TYPE_BP), TK5_MEAS_MASK_BP);
+    EXPECT_EQ_U32(tk5_meas_type_to_mask(TK5_MEAS_TYPE_SPO2), TK5_MEAS_MASK_SPO2);
+    EXPECT_EQ_U32(tk5_meas_type_to_mask(TK5_MEAS_TYPE_HRV), TK5_MEAS_MASK_HRV);
+    EXPECT_EQ_U32(tk5_meas_type_to_mask(TK5_MEAS_TYPE_STRESS), TK5_MEAS_MASK_STRESS);
+    EXPECT_EQ_U32(tk5_meas_type_to_mask(255u), 0u);
+
+    EXPECT_EQ_INT(tk5_wear_axis_in_band(TK5_WEAR_AXIS_MIN), 1);
+    EXPECT_EQ_INT(tk5_wear_axis_in_band(TK5_WEAR_AXIS_MAX), 1);
+    EXPECT_EQ_INT(tk5_wear_axis_in_band((uint8_t)(TK5_WEAR_AXIS_MIN - 1u)), 0);
+}
+
+/* =========================================================================
  * 7. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
  * ========================================================================= */
 static void test_sleep_tags_records_and_midsleep(void)
@@ -852,6 +875,7 @@ int main(void)
     RUN_TEST(test_power_charge_delay_host);
     RUN_TEST(test_sensors_adc_host);
     RUN_TEST(test_sensors_i2c_host);
+    RUN_TEST(test_sensors_led_meas_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);

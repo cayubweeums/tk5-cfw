@@ -145,6 +145,10 @@ _Static_assert(sizeof(tk5_wear_state_t) == 8u, "tk5_wear_state_t size mismatch")
 #define TK5_ADC_MEAN_SAMPLES           16u
 #define TK5_LED_PWM_DESC_SIZE          16u /* 0x10 B copied to 0x4504 on start */
 #define TK5_LED_STATE_STOPPED          6u  /* stored at 0x4570 on PWM stop */
+/* Charge/LED event ids (stock table @0x1e38818; soft led_fw.h). */
+#define TK5_LED_EVT_CHARGE_A           3u
+#define TK5_LED_EVT_CHARGE_B           4u
+#define TK5_LED_EVT_CHARG_FULL         5u
 
 typedef struct tk5_led_pwm_desc {
     uint8_t raw[TK5_LED_PWM_DESC_SIZE];
@@ -210,6 +214,9 @@ uint32_t tk5_adc_mean16(const uint16_t *samples);
 /* Host-safe I2C 7-bit → 8-bit R/W addr packers (src/sensors/i2c.c). */
 uint32_t tk5_i2c_write_addr(uint8_t addr7);
 uint32_t tk5_i2c_read_addr(uint8_t addr7);
+
+/* Host-safe LED event name (src/sensors/led.c); NULL on unknown id. */
+const char *tk5_led_evt_name(uint8_t id);
 
 /* -------------------------------------------------------------------------
  * Phase 3 C module declarations
