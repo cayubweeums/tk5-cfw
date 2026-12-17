@@ -6283,4 +6283,17 @@ uint32_t fn_01e27408(uint32_t x)
 {
     return fn_01e2741c(x);
 }
+
+/* Stock fn_01e0cc2a: index→g_ram_3654 slot, then leave-asm 0cc0c. */
+void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out)
+{
+    uint8_t *slot;
+
+    if (idx > 15u)
+        return;
+    slot = g_ram_3654 + idx * 36u;
+    if (slot[32] == 0u)
+        return;
+    fn_01e0cc0c((uint32_t)(uintptr_t)slot, mode, out);
+}
 #endif /* !TK5_HOST_TEST */

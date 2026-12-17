@@ -297,6 +297,7 @@ extern uint8_t g_ram_3b04[]; /* RCSP OTA receive arena */
 extern uint8_t g_ram_3cb0[]; /* bphr callback registration slot */
 extern uint8_t g_ram_3e10[]; /* 32-byte boot context block */
 extern uint8_t g_ram_3e30[]; /* ADC calibration/channel scratch */
+extern uint8_t g_ram_3654[]; /* history-live slot table stride-36 (fn_01e0cc2a) */
 extern uint8_t g_ram_3ea0[]; /* board/power OTA state (fn_01e00d30 +54) */
 extern uint8_t g_ram_4100[]; /* OS semaphore (OTA/worker) */
 extern uint8_t g_ram_4150[]; /* I2C bus OS mutex */

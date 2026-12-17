@@ -605,6 +605,7 @@ uint32_t fn_01e1ad62(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e)
 uint32_t fn_01e27d7a(uint32_t x, uint32_t *out); /* asm: leave (ro-lit) */
 uint32_t fn_01e2741c(uint32_t x); /* REPLACE: softfloat log-like poly */
 uint32_t fn_01e27408(uint32_t x); /* REPLACE: trampoline → 2741c */
+void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out); /* REPLACE: slot→0cc0c */
 #endif
 
 #ifdef __cplusplus
