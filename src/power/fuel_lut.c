@@ -258,4 +258,24 @@ void fn_01e42710(void)
     *(volatile uint32_t *)(void *)g_ram_16e0 =
         (uint32_t)(uintptr_t)fn_01e440fe;
 }
+
+/* Stock fn_01e2cd1e / fn_01e31ba0: store &fn_01e0109c into delay slots. */
+void fn_01e0109c(void);
+
+void fn_01e2cd1e(void)
+{
+    *(volatile uint32_t *)(void *)g_ram_21fc =
+        (uint32_t)(uintptr_t)fn_01e0109c;
+}
+
+void tk5_delay_slot_store_cd1e(void)
+{
+    fn_01e2cd1e();
+}
+
+void fn_01e31ba0(void)
+{
+    *(volatile uint32_t *)(void *)(g_ram_248c + 52) =
+        (uint32_t)(uintptr_t)fn_01e0109c;
+}
 #endif /* !TK5_HOST_TEST */

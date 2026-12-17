@@ -252,6 +252,8 @@ extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
 extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
 extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
+extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
+extern uint8_t g_ram_248c[]; /* delay cb table base (fn_01e31ba0) */
 extern uint8_t g_ram_24d0[]; /* mirrored system-clock word (fn_01e00abc) */
 extern uint8_t g_ram_32e8[]; /* measure soft-timer handle/state cluster */
 extern uint8_t g_ram_32f0[]; /* measure active soft-timer callback ptr */

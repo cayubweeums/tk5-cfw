@@ -107,6 +107,9 @@ uint8_t tk5_fuel_u8_quot_loop_4612(uint32_t dividend, uint32_t thresh,
                                    uint32_t lim); /* alias of fn_01e44612 */
 void    fn_01e41a9a(void); /* REPLACE: word pair @g_ram_161c */
 void    fn_01e42710(void); /* REPLACE: [g_ram_16e0]=&fn_01e440fe */
+void    fn_01e2cd1e(void); /* REPLACE: [g_ram_21fc]=&fn_01e0109c */
+void    tk5_delay_slot_store_cd1e(void); /* alias of fn_01e2cd1e */
+void    fn_01e31ba0(void); /* REPLACE: [g_ram_248c+52]=&fn_01e0109c */
 #endif
 
 #ifdef __cplusplus
