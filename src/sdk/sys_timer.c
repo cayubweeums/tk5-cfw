@@ -30,6 +30,11 @@
 extern const char ro_01e37847[]; /* "systimer" */
 extern const char ro_01e378a8[]; /* "app_core" */
 
+/* Embedded callback tables in asm/reloc/10_text1_tu12.S */
+typedef void (*tk5_initcall_fn_t)(void);
+extern const tk5_initcall_fn_t emb_01e32244[2];
+extern const tk5_initcall_fn_t emb_01e3224c[4];
+
 /* External C / asm callees */
 extern uint32_t fn_02005640(void);
 extern uint32_t fn_020056a0(void);
@@ -38,7 +43,7 @@ extern void     fn_02005860(void);
 extern void     fn_02005864(void);
 extern void     fn_01e00950(uint32_t timeout_ms);
 extern void     fn_01e131d0(void);
-extern void     fn_01e3225c(uint32_t id); /* sentinel-coupled; kept in tu12.S */
+void            fn_01e3225c(uint32_t id);
 extern void     fn_01e32314(void *node, void *head);
 extern void    *fn_01e32b3a(uint32_t size);
 extern void     fn_01e32b90(void *ptr);
@@ -595,6 +600,42 @@ void fn_01e32948(uint32_t id)
     }
     fn_02005864();
     (void)rom_os_sem_post(g_ram_4240);
+}
+
+/* sub_01e3225c (10_text1_tu12.S:4348) — mark timer node for deferred delete */
+void fn_01e3225c(uint32_t id)
+{
+    fn_02005860();
+    for (uint32_t idx = 0u; idx < 2u; idx++) {
+        tk5_list_head_t *head =
+            (tk5_list_head_t *)(void *)(g_ram_3cb0 + 164u + idx * 8u);
+        for (tk5_timer_node_t *n = head->next;
+             (void *)n != (void *)head; n = n->next) {
+            if (n->id == id) {
+                n->flags_period |= 0x01000000u;
+                break;
+            }
+        }
+    }
+    fn_02005864();
+}
+
+/* sub_01e0a59e (10_text1_tu00.S:19571) — run initcall hook tables (decouples
+ * emb_01e3224c end-sentinel from fn_01e3225c so 10_text1_tu12.S reaches 100% C) */
+void fn_01e0a59e(uint32_t mode)
+{
+    uint8_t m = (uint8_t)mode;
+    if (m != 1u && m != 3u) {
+        return;
+    }
+    for (uint32_t i = 0u; i < 4u; i++) {
+        emb_01e3224c[i]();
+    }
+    if (m == 3u) {
+        for (uint32_t i = 0u; i < 2u; i++) {
+            emb_01e32244[i]();
+        }
+    }
 }
 
 /* Inert mid-entry stubs suppressing absorbed shared-frame gates in 10_text1_tu12.S */
