@@ -37,7 +37,7 @@ from stitch_from_asm import stitch  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "a22ab0b0b8713b30f5ce576bd198cc23ba911faf3056673fef71b6c40eba23f4"
+    "8ec92ff23ca4632f5eef39e5b8e7c98adb23a926a16e042fdd92ce9740747f67"
 )
 TIP_UFW_SIZE = 534784
 

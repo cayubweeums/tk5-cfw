@@ -444,6 +444,13 @@ int32_t fn_01e09b0c(uint32_t *obj, int32_t sample, uint8_t *flag); /* REPLACE: P
 void fn_01e3e2ea(uint32_t *obj, uint32_t a, uint32_t b); /* REPLACE: store pair @+480/+484 */
 void fn_01e427f0(uint8_t *obj); /* REPLACE: delay/crypto 16B nibble shuffle */
 void tk5_delay_obj_nibble_shuffle_27f0(uint8_t *obj); /* alias */
+void fn_01e01040(uint32_t key, uint32_t val); /* REPLACE: store byte via 01020 */
+void fn_01e09bb0(uint32_t *obj, uint32_t val); /* REPLACE: ring push word */
+void fn_01e09b90(uint32_t *obj, uint32_t *out); /* REPLACE: ring pop word */
+void fn_01e1be04(uint32_t *obj, uint32_t val); /* REPLACE: ring push word */
+void fn_01e1bde4(uint32_t *obj, uint32_t *out); /* REPLACE: ring pop word */
+void fn_01e26d18(uint32_t *obj, uint32_t val); /* REPLACE: ring push half */
+void fn_01e17546(uint32_t *obj, uint16_t *out); /* REPLACE: ring pop half */
 #endif
 
 #ifdef __cplusplus

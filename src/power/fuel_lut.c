@@ -2780,4 +2780,113 @@ void fn_01e427f0(uint8_t *obj)
 }
 void tk5_delay_obj_nibble_shuffle_27f0(uint8_t *obj)
     __attribute__((alias("fn_01e427f0")));
+
+/* Stock fn_01e01040: if fn_01e01020(key)!=-1, store val at g_ram_38b0[off+3]. */
+void fn_01e01040(uint32_t key, uint32_t val)
+{
+    int32_t off = fn_01e01020(key);
+
+    if (off == -1)
+        return;
+    g_ram_38b0[off + 3] = (uint8_t)val;
+}
+
+/* Stock fn_01e09bb0: ring push word via fn_01e09b7a depth. */
+void fn_01e09bb0(uint32_t *obj, uint32_t val)
+{
+    uint32_t depth = fn_01e09b7a(obj);
+    uint16_t mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    uint32_t *buf;
+    uint32_t write;
+
+    if (depth > mask)
+        return;
+    buf = (uint32_t *)(uintptr_t)obj[0];
+    write = obj[2];
+    buf[mask & write] = val;
+    obj[2] = write + 1u;
+}
+
+/* Stock fn_01e09b90: ring pop word via fn_01e09b7a depth. */
+void fn_01e09b90(uint32_t *obj, uint32_t *out)
+{
+    uint32_t depth = fn_01e09b7a(obj);
+    uint32_t *buf;
+    uint32_t read;
+    uint16_t mask;
+
+    if (depth == 0u)
+        return;
+    buf = (uint32_t *)(uintptr_t)obj[0];
+    read = obj[1];
+    mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    *out = buf[read & mask];
+    obj[1] = read + 1u;
+}
+
+/* Stock fn_01e1be04: ring push word via fn_01e1bddc depth. */
+void fn_01e1be04(uint32_t *obj, uint32_t val)
+{
+    uint32_t depth = fn_01e1bddc(obj);
+    uint16_t mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    uint32_t *buf;
+    uint32_t write;
+
+    if (depth > mask)
+        return;
+    buf = (uint32_t *)(uintptr_t)obj[0];
+    write = obj[2];
+    buf[mask & write] = val;
+    obj[2] = write + 1u;
+}
+
+/* Stock fn_01e1bde4: ring pop word via fn_01e1bddc depth. */
+void fn_01e1bde4(uint32_t *obj, uint32_t *out)
+{
+    uint32_t depth = fn_01e1bddc(obj);
+    uint32_t *buf;
+    uint32_t read;
+    uint16_t mask;
+
+    if (depth == 0u)
+        return;
+    buf = (uint32_t *)(uintptr_t)obj[0];
+    read = obj[1];
+    mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    *out = buf[read & mask];
+    obj[1] = read + 1u;
+}
+
+/* Stock fn_01e26d18: ring push half via fn_01e1753e depth. */
+void fn_01e26d18(uint32_t *obj, uint32_t val)
+{
+    uint32_t depth = fn_01e1753e(obj);
+    uint16_t mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    uint16_t *buf;
+    uint32_t write;
+
+    if (depth > mask)
+        return;
+    buf = (uint16_t *)(uintptr_t)obj[0];
+    write = obj[2];
+    buf[mask & write] = (uint16_t)val;
+    obj[2] = write + 1u;
+}
+
+/* Stock fn_01e17546: ring pop half via fn_01e1753e depth. */
+void fn_01e17546(uint32_t *obj, uint16_t *out)
+{
+    uint32_t depth = fn_01e1753e(obj);
+    uint16_t *buf;
+    uint32_t read;
+    uint16_t mask;
+
+    if (depth == 0u)
+        return;
+    buf = (uint16_t *)(uintptr_t)obj[0];
+    read = obj[1];
+    mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    *out = buf[read & mask];
+    obj[1] = read + 1u;
+}
 #endif /* !TK5_HOST_TEST */
