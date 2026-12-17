@@ -1309,4 +1309,43 @@ void fn_01e2ea54(void *obj, void *buf)
         i += (uint32_t)-1;
     } while (i != (uint32_t)-1);
 }
+
+/* Stock fn_01e2eb08: reverse-copy 7 bytes obj→buf[6..0]. */
+void fn_01e2eb08(void *obj, void *buf)
+{
+    uint8_t *o = (uint8_t *)obj;
+    uint8_t *b = (uint8_t *)buf;
+    uint32_t i = 6u;
+
+    do {
+        b[i] = *o++;
+        i += (uint32_t)-1;
+    } while (i != (uint32_t)-1);
+}
+
+/* Stock fn_01e2ec28: reverse-copy 8 bytes obj→buf[7..0]. */
+void fn_01e2ec28(void *obj, void *buf)
+{
+    uint8_t *o = (uint8_t *)obj;
+    uint8_t *b = (uint8_t *)buf;
+    uint32_t i = 7u;
+
+    do {
+        b[i] = *o++;
+        i += (uint32_t)-1;
+    } while (i != (uint32_t)-1);
+}
+
+/* Stock fn_01e2f4be: reverse-copy 3 bytes obj→buf[2..0]. */
+void fn_01e2f4be(void *obj, void *buf)
+{
+    uint8_t *o = (uint8_t *)obj;
+    uint8_t *b = (uint8_t *)buf;
+    uint32_t i = 2u;
+
+    do {
+        b[i] = *o++;
+        i += (uint32_t)-1;
+    } while (i != (uint32_t)-1);
+}
 #endif /* !TK5_HOST_TEST */

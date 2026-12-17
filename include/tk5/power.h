@@ -344,6 +344,9 @@ void fn_01e2e9bc(void *obj, void *buf); /* REPLACE: reverse-copy 6B */
 void tk5_fatfs_obj_pack_e9bc(void *obj, void *buf); /* alias */
 uint32_t fn_01e2e9ce(uint32_t arg); /* REPLACE: return !arg */
 void fn_01e2ea54(void *obj, void *buf); /* REPLACE: reverse-copy 6B twin */
+void fn_01e2eb08(void *obj, void *buf); /* REPLACE: reverse-copy 7B */
+void fn_01e2ec28(void *obj, void *buf); /* REPLACE: reverse-copy 8B */
+void fn_01e2f4be(void *obj, void *buf); /* REPLACE: reverse-copy 3B */
 #endif
 
 #ifdef __cplusplus
