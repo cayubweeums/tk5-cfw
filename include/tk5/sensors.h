@@ -207,6 +207,10 @@ uint16_t tk5_adc_vbat_from_raw(uint32_t raw_ratio);
 uint32_t tk5_adc_ratio(uint32_t sample, uint32_t ref, int cal_nibble, int cal_neg);
 uint32_t tk5_adc_mean16(const uint16_t *samples);
 
+/* Host-safe I2C 7-bit → 8-bit R/W addr packers (src/sensors/i2c.c). */
+uint32_t tk5_i2c_write_addr(uint8_t addr7);
+uint32_t tk5_i2c_read_addr(uint8_t addr7);
+
 /* -------------------------------------------------------------------------
  * Phase 3 C module declarations
  * ------------------------------------------------------------------------- */

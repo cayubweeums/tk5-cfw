@@ -552,6 +552,24 @@ static void test_sensors_adc_host(void)
 }
 
 /* =========================================================================
+ * 6d. I2C addr packers (src/sensors/i2c.c — Slice 3.2 host-only)
+ * ========================================================================= */
+static void test_sensors_i2c_host(void)
+{
+    EXPECT_EQ_U32(tk5_i2c_write_addr(0x00u), 0x00u);
+    EXPECT_EQ_U32(tk5_i2c_write_addr(0x50u), 0xA0u);
+    EXPECT_EQ_U32(tk5_i2c_write_addr(0x7Fu), 0xFEu);
+    EXPECT_EQ_U32(tk5_i2c_write_addr(0xFFu), 0xFEu); /* mask 7-bit */
+
+    EXPECT_EQ_U32(tk5_i2c_read_addr(0x00u), 0x01u);
+    EXPECT_EQ_U32(tk5_i2c_read_addr(0x50u), 0xA1u);
+    EXPECT_EQ_U32(tk5_i2c_read_addr(0x7Fu), 0xFFu);
+
+    EXPECT_EQ_U32(tk5_i2c_write_addr8(0x50u), 0xA0u);
+    EXPECT_EQ_U32(tk5_i2c_read_addr8(0x50u), 0xA1u);
+}
+
+/* =========================================================================
  * 7. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
  * ========================================================================= */
 static void test_sleep_tags_records_and_midsleep(void)
@@ -833,6 +851,7 @@ int main(void)
     RUN_TEST(test_power_fuel_lut_and_filters);
     RUN_TEST(test_power_charge_delay_host);
     RUN_TEST(test_sensors_adc_host);
+    RUN_TEST(test_sensors_i2c_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);
