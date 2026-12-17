@@ -5160,4 +5160,73 @@ void fn_01e0b0c4(uint32_t key, uint32_t val)
         cursor += 16;
     }
 }
+
+/* Stock fn_01e16f24: BLE glue float ring accumulate; folds mid-entry 16f9e. */
+uint32_t fn_01e16f24(uint32_t *obj, uint32_t v)
+{
+    uint8_t *base;
+    uint16_t idx;
+    uint16_t lim;
+    uint32_t *ring;
+    uint32_t acc = 0u;
+    uint32_t filled; /* r7 after idx++ */
+
+    if (obj == 0)
+        return 0u;
+    base = (uint8_t *)(void *)obj;
+    if (*(uint8_t *)(void *)(base + 13) == 0u)
+        return 0u;
+
+    idx = *(uint16_t *)(void *)(base + 8);
+    ring = *(uint32_t **)(void *)(base + 4);
+    ring[idx] = v;
+    idx = (uint16_t)(idx + 1u);
+    *(uint16_t *)(void *)(base + 8) = idx;
+    lim = *(uint16_t *)(void *)(base + 10);
+    filled = (uint32_t)idx;
+    if ((uint32_t)idx == (uint32_t)lim) {
+        *(uint16_t *)(void *)(base + 8) = 0u;
+        *(uint8_t *)(void *)(base + 12) = 1u;
+        filled = 0u;
+    } else if (*(uint8_t *)(void *)(base + 12) == 0u) {
+        /* 16f9e: mul tbl[k] * ring[k % filled] for k in [0, lim). */
+        uint32_t *tbl = *(uint32_t **)(void *)obj;
+        uint32_t k;
+
+        for (k = 0u; k != (uint32_t)lim; k++) {
+            uint32_t term =
+                fn_01e2b95c(tbl[k], ring[k % filled]);
+
+            acc = fn_01e2ad0c(acc, term);
+        }
+        return acc;
+    }
+
+    ring = (uint32_t *)(void *)((uint8_t *)(void *)ring + (filled << 2));
+    {
+        uint32_t left = (uint32_t)lim;
+        uint32_t off = 0u;
+        uint32_t w = filled;
+
+        while (left != 0u) {
+            uint32_t adj = (w < (uint32_t)lim) ? 0u : (uint32_t)lim;
+            uint32_t *tbl = *(uint32_t **)(void *)obj;
+            uint32_t a = tbl[off / 4u];
+            uint32_t b = *(uint32_t *)(void *)((uint8_t *)(void *)ring +
+                                               off - (adj << 2));
+
+            acc = fn_01e2ad0c(acc, fn_01e2b95c(a, b));
+            left -= 1u;
+            w += 1u;
+            off += 4u;
+        }
+    }
+    return acc;
+}
+
+/* Mid-entry only from 16f24; logic folded above. */
+uint32_t fn_01e16f9e(void)
+{
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */
