@@ -534,6 +534,12 @@ uint32_t fn_01e2acfc(uint32_t lo, uint32_t hi); /* REPLACE: 64-bit clz */
 uint32_t tk5_fatfs_clz32(uint32_t lo, uint32_t hi); /* alias of 2acfc */
 int32_t fn_01e27166(uint32_t f); /* REPLACE: IEEE→i32 round-near */
 int32_t fn_01e05ae4(void); /* REPLACE: trampoline → 27166(*g_ram_253c+644) */
+int32_t fn_01e2ae9c(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 cmp NaN→+1 */
+int32_t fn_01e2afea(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2ae9c */
+int32_t fn_01e2afec(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2ae9c */
+int32_t fn_01e2afee(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2ae9c */
+int32_t fn_01e2af24(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 cmp NaN→−1 */
+int32_t fn_01e2aff0(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2af24 */
 #endif
 
 #ifdef __cplusplus

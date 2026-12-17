@@ -4059,4 +4059,67 @@ int32_t fn_01e05ae4(void)
 
     return fn_01e27166(f);
 }
+
+/* IEEE double NaN: abs(hi)>0x7FF00000 or (abs(hi)==0x7FF00000 && lo). */
+static int tk5_ieee64_isnan(uint32_t lo, uint32_t hi)
+{
+    uint32_t abs_hi = hi & 0x7fffffffu;
+
+    if (abs_hi > 0x7ff00000u)
+        return 1;
+    return (abs_hi == 0x7ff00000u && lo != 0u) ? 1 : 0;
+}
+
+/* Shared IEEE64 ordered cmp; nan_pos is +1 (2ae9c) or −1 (2af24). */
+static int32_t tk5_ieee64_cmp(uint32_t a_lo, uint32_t a_hi,
+                              uint32_t b_lo, uint32_t b_hi, int32_t nan_pos)
+{
+    uint32_t abs_a;
+    uint32_t abs_b;
+    int32_t lo_less;
+    int32_t hi_less;
+    int32_t less;
+
+    if (tk5_ieee64_isnan(a_lo, a_hi) || tk5_ieee64_isnan(b_lo, b_hi))
+        return nan_pos;
+
+    abs_a = a_hi & 0x7fffffffu;
+    abs_b = b_hi & 0x7fffffffu;
+    if ((a_lo | b_lo | abs_a | abs_b) == 0u)
+        return 0;
+
+    if ((int32_t)(a_hi & b_hi) < 0) {
+        lo_less = (a_lo > b_lo) ? 1 : 0;
+        hi_less = ((int32_t)a_hi > (int32_t)b_hi) ? 1 : 0;
+    } else {
+        lo_less = (a_lo < b_lo) ? 1 : 0;
+        hi_less = ((int32_t)a_hi < (int32_t)b_hi) ? 1 : 0;
+    }
+    less = (a_hi == b_hi) ? lo_less : hi_less;
+    if (less)
+        return -1;
+    if ((a_lo ^ b_lo) | (a_hi ^ b_hi))
+        return 1;
+    return 0;
+}
+
+/* Stock fn_01e2ae9c: IEEE64 cmp; NaN → +1. */
+int32_t fn_01e2ae9c(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+{
+    return tk5_ieee64_cmp(a_lo, a_hi, b_lo, b_hi, 1);
+}
+int32_t fn_01e2afea(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+    __attribute__((alias("fn_01e2ae9c")));
+int32_t fn_01e2afec(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+    __attribute__((alias("fn_01e2ae9c")));
+int32_t fn_01e2afee(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+    __attribute__((alias("fn_01e2ae9c")));
+
+/* Stock fn_01e2af24: IEEE64 cmp; NaN → −1. */
+int32_t fn_01e2af24(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+{
+    return tk5_ieee64_cmp(a_lo, a_hi, b_lo, b_hi, -1);
+}
+int32_t fn_01e2aff0(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+    __attribute__((alias("fn_01e2af24")));
 #endif /* !TK5_HOST_TEST */
