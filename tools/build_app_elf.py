@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Build relocatable TK5 app.elf and flat app.bin using JieLi q32s clang + ld.
+
+Supports:
+  - Stock-order identity build (--require-stock-sha): proves symbolic asm/reloc/*.S
+    reproduces stock 1.20 app.bin byte-for-byte (SHA-256 428bf51f...).
+  - Shifted-VA relocation build (--pad-shift N): inserts N bytes of NOPs right after
+    .text.startup so every downstream .text1/.rodata/.text2/.data LMA/.data_code LMA
+    shifts by +N bytes, proving full link-time relocatability.
+  - Hybrid C + asm builds (--c-src ...): compiles C translation units with
+    `clang -target q32s`, auto-detects defined function symbols, suppresses matching
+    assembly definitions via -DREPLACE_<sym>=1, and links everything into app.bin.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import struct
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_BASE = 0x01E00120
+STOCK_APP_SHA256 = "428bf51fa54bcf15f3beabe10f2111f17740ff6c47a4c82a318368d7565f7a56"
+STOCK_APP_SIZE = 291632
+
+
+def resolve_q32s_bin(explicit: Path | None) -> Path:
+    if explicit is not None:
+        return explicit
+    env = os.environ.get("TK5_Q32S_BIN")
+    if env:
+        p = Path(env)
+        if (p / "clang").is_file() and (p / "ld").is_file():
+            return p
+    default = Path.home() / ".cache" / "tk5-cfw" / "jieli-toolchain" / "prefix" / "q32s" / "bin"
+    if (default / "clang").is_file() and (default / "ld").is_file():
+        return default
+    raise SystemExit("q32s toolchain not found; run tools/fetch_q32s_toolchain.py or pass --q32s-bin")
+
+
+def extract_flat_app_bin(tc_bin: Path, elf_path: Path, out_bin: Path) -> bytes:
+    """Extract contiguous flash load image from ELF32 PT_LOAD segments by LMA (p_paddr)."""
+    _ = tc_bin
+    elf = elf_path.read_bytes()
+    if elf[:4] != b"\x7fELF" or elf[4] != 1 or elf[5] != 1:
+        raise ValueError("expected 32-bit little-endian ELF")
+    e_phoff = struct.unpack_from("<I", elf, 28)[0]
+    e_phentsize, e_phnum = struct.unpack_from("<HH", elf, 42)
+    segs: list[tuple[int, bytes]] = []
+    max_end = 0
+    for i in range(e_phnum):
+        off = e_phoff + i * e_phentsize
+        p_type, p_offset, _p_vaddr, p_paddr, p_filesz, _p_memsz, _p_flags, _p_align = (
+            struct.unpack_from("<IIIIIIII", elf, off)
+        )
+        if p_type != 1 or p_filesz == 0:  # PT_LOAD with file data
+            continue
+        if p_paddr < APP_BASE:
+            raise ValueError(f"PT_LOAD p_paddr {p_paddr:#x} below APP_BASE {APP_BASE:#x}")
+        rel = p_paddr - APP_BASE
+        segs.append((rel, elf[p_offset : p_offset + p_filesz]))
+        max_end = max(max_end, rel + p_filesz)
+    out = bytearray(max_end)
+    for rel, data in segs:
+        out[rel : rel + len(data)] = data
+    blob = bytes(out)
+    out_bin.write_bytes(blob)
+    return blob
+
+
+def defined_global_symbols(tc_bin: Path, obj_paths: list[Path]) -> set[str]:
+    syms: set[str] = set()
+    for obj in obj_paths:
+        out = subprocess.check_output([str(tc_bin / "nm"), "-g", "--defined-only", str(obj)], text=True)
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[1] in ("T", "D", "R", "B", "W"):
+                syms.add(parts[2])
+    return syms
+
+
+def get_elf_symbols(tc_bin: Path, elf_path: Path) -> dict[str, int]:
+    out = subprocess.check_output([str(tc_bin / "nm"), str(elf_path)], text=True)
+    syms: dict[str, int] = {}
+    for line in out.splitlines():
+        m = re.match(r"^([0-9a-fA-F]+)\s+[A-Za-z]\s+(\S+)$", line.strip())
+        if m:
+            syms[m.group(2)] = int(m.group(1), 16)
+    return syms
+
+
+def build_app(
+    *,
+    q32s_bin: Path,
+    reloc_dir: Path = ROOT / "asm" / "reloc",
+    out_bin: Path,
+    out_elf: Path | None = None,
+    pad_shift: int = 0,
+    c_sources: list[Path] | None = None,
+    c_flags: list[str] | None = None,
+    include_dirs: list[Path] | None = None,
+    defines: list[str] | None = None,
+    linker_script: Path = ROOT / "linker" / "ac632n_app.ld",
+    rom_symbols: Path = ROOT / "linker" / "rom_symbols.ld",
+) -> dict:
+    manifest = json.loads((reloc_dir / "manifest.json").read_text(encoding="utf-8"))
+    asm_files = [reloc_dir / f for f in manifest["files"]]
+    c_sources = list(c_sources or [])
+    include_dirs = list(include_dirs or [ROOT / "include"])
+    defines = list(defines or [])
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        c_objs: list[Path] = []
+        if c_sources:
+            base_cflags = [
+                str(q32s_bin / "clang"),
+                "-target",
+                "q32s",
+                "-O2",
+                "-ffreestanding",
+                "-fno-builtin",
+                "-Wall",
+                "-Wextra",
+            ]
+            for inc in include_dirs:
+                base_cflags.extend(["-I", str(inc)])
+            for d in defines:
+                base_cflags.append(f"-D{d}")
+            if c_flags:
+                base_cflags.extend(c_flags)
+
+            def compile_c(idx_src: tuple[int, Path]) -> Path:
+                idx, src = idx_src
+                obj = td_p / f"c_{idx:03d}_{src.stem}.o"
+                subprocess.check_call(base_cflags + ["-c", str(src), "-o", str(obj)])
+                return obj
+
+            with ThreadPoolExecutor(max_workers=min(8, len(c_sources))) as ex:
+                c_objs = list(ex.map(compile_c, enumerate(c_sources)))
+
+        replaced_syms = defined_global_symbols(q32s_bin, c_objs) if c_objs else set()
+        replace_defs = [f"-DREPLACE_{s}=1" for s in sorted(replaced_syms)]
+
+        def compile_asm(idx_src: tuple[int, Path]) -> Path:
+            idx, src = idx_src
+            obj = td_p / f"asm_{idx:03d}_{src.stem}.o"
+            cmd = [
+                str(q32s_bin / "clang"),
+                "-target",
+                "q32s",
+                "-integrated-as",
+                "-x",
+                "assembler-with-cpp",
+                *replace_defs,
+                "-c",
+                str(src),
+                "-o",
+                str(obj),
+            ]
+            subprocess.check_call(cmd)
+            return obj
+
+        with ThreadPoolExecutor(max_workers=min(8, len(asm_files))) as ex:
+            asm_objs = list(ex.map(compile_asm, enumerate(asm_files)))
+
+        extra_objs: list[Path] = []
+        if pad_shift > 0:
+            if pad_shift % 4 != 0:
+                raise ValueError("--pad-shift must be a multiple of 4 bytes")
+            pad_s = td_p / "pad_shift.S"
+            pad_o = td_p / "pad_shift.o"
+            # q32s 2-byte NOP is 0x0000 (`nop`)
+            pad_s.write_text(
+                '.section .text.pad_shift, "ax", @progbits\n'
+                f"    .fill {pad_shift // 2}, 2, 0x0000\n",
+                encoding="utf-8",
+            )
+            subprocess.check_call(
+                [str(q32s_bin / "clang"), "-target", "q32s", "-integrated-as", "-c", str(pad_s), "-o", str(pad_o)]
+            )
+            extra_objs.append(pad_o)
+
+        elf = out_elf if out_elf is not None else (td_p / "app.elf")
+        elf.parent.mkdir(parents=True, exist_ok=True)
+        ld_cmd = [
+            str(q32s_bin / "ld"),
+            "-m",
+            "elf32q32s",
+            "-T",
+            str(rom_symbols),
+            "-T",
+            str(linker_script),
+            *[str(o) for o in asm_objs],
+            *[str(o) for o in extra_objs],
+            *[str(o) for o in c_objs],
+            "-o",
+            str(elf),
+        ]
+        subprocess.check_call(ld_cmd)
+
+        out_bin.parent.mkdir(parents=True, exist_ok=True)
+        blob = extract_flat_app_bin(q32s_bin, elf, out_bin)
+        syms = get_elf_symbols(q32s_bin, elf)
+
+    sha = hashlib.sha256(blob).hexdigest()
+    return {
+        "out_bin": str(out_bin),
+        "size": len(blob),
+        "sha256": sha,
+        "stock_match": sha == STOCK_APP_SHA256 and len(blob) == STOCK_APP_SIZE,
+        "pad_shift": pad_shift,
+        "replaced_syms": sorted(replaced_syms),
+        "entry": hex(syms.get("_start", 0)),
+        "text1_start": hex(syms.get("__text1_start", 0)),
+        "rodata_start": hex(syms.get("__rodata_start", 0)),
+        "text2_start": hex(syms.get("__text2_start", 0)),
+        "data_lma_start": hex(syms.get("__data_lma_start", 0)),
+        "data_code_lma_start": hex(syms.get("__data_code_lma_start", 0)),
+        "app_flash_size": syms.get("__app_flash_size", 0),
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--q32s-bin", type=Path, default=None)
+    ap.add_argument("--reloc-dir", type=Path, default=ROOT / "asm" / "reloc")
+    ap.add_argument("--out", type=Path, required=True, help="output flat app.bin path")
+    ap.add_argument("--out-elf", type=Path, default=None, help="optional output ELF path")
+    ap.add_argument("--pad-shift", type=int, default=0, help="insert N bytes after .text.startup")
+    ap.add_argument("--c-src", type=Path, action="append", default=[])
+    ap.add_argument("-D", dest="defines", action="append", default=[])
+    ap.add_argument("--require-stock-sha", action="store_true")
+    args = ap.parse_args()
+
+    tc_bin = resolve_q32s_bin(args.q32s_bin)
+    info = build_app(
+        q32s_bin=tc_bin,
+        reloc_dir=args.reloc_dir,
+        out_bin=args.out,
+        out_elf=args.out_elf,
+        pad_shift=args.pad_shift,
+        c_sources=args.c_src,
+        defines=args.defines,
+    )
+    print(json.dumps(info, indent=2))
+    if args.require_stock_sha and not info["stock_match"]:
+        print("FAIL: built app.bin does not match stock SHA-256")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
