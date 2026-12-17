@@ -4022,4 +4022,38 @@ uint32_t fn_01e2acfc(uint32_t lo, uint32_t hi)
 }
 uint32_t tk5_fatfs_clz32(uint32_t lo, uint32_t hi)
     __attribute__((alias("fn_01e2acfc")));
+
+/* Stock fn_01e27166: IEEE→i32 with round-near; |exp|>30 falls through to 2b57c. */
+int32_t fn_01e27166(uint32_t f)
+{
+    uint32_t exp = (f >> 23) & 0xffu;
+    int32_t sh = (int32_t)exp - 127;
+    int32_t sign;
+    uint32_t mant;
+
+    if (sh > 30)
+        return fn_01e2b57c(f);
+    sign = ((int32_t)f >> 31) | 1;
+    if (sh <= -1) {
+        if (sh != -1)
+            return 0;
+        return sign;
+    }
+    mant = (f & 0x7fffffu) | 0x800000u;
+    if (sh < 23) {
+        mant += 4194304u >> (uint32_t)sh;
+        mant >>= (150 - (int32_t)exp);
+    } else {
+        mant <<= ((int32_t)exp - 150);
+    }
+    return (int32_t)(mant * (uint32_t)sign);
+}
+
+/* Stock fn_01e05ae4: load float @ g_ram_253c+644 then tip-call 27166 (dissolves goto). */
+int32_t fn_01e05ae4(void)
+{
+    uint32_t f = *(const volatile uint32_t *)(const void *)(g_ram_253c + 644);
+
+    return fn_01e27166(f);
+}
 #endif /* !TK5_HOST_TEST */

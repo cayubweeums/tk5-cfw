@@ -532,6 +532,8 @@ void fn_01e1f2ba(uint32_t *slot); /* REPLACE: IEEE clamp via 2b092/2b08e */
 uint32_t fn_01e2ad04(uint32_t lo); /* REPLACE: clz(lo)|32 */
 uint32_t fn_01e2acfc(uint32_t lo, uint32_t hi); /* REPLACE: 64-bit clz */
 uint32_t tk5_fatfs_clz32(uint32_t lo, uint32_t hi); /* alias of 2acfc */
+int32_t fn_01e27166(uint32_t f); /* REPLACE: IEEE→i32 round-near */
+int32_t fn_01e05ae4(void); /* REPLACE: trampoline → 27166(*g_ram_253c+644) */
 #endif
 
 #ifdef __cplusplus
