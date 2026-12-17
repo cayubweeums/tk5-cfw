@@ -954,4 +954,6 @@ uint32_t fn_01e0a56e(void)
 {
     return *(volatile uint32_t *)(void *)(g_ram_3ab0 + 4);
 }
+uint32_t fn_01e015ce(void) { return (uint32_t)g_ram_3ab0[80]; }
+uint32_t fn_01e185b8(void) { return (uint32_t)g_ram_3ab0[192]; }
 #endif /* !TK5_HOST_TEST */
