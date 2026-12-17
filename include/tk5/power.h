@@ -171,6 +171,10 @@ void    fn_01e33b00(void *obj, uint32_t v, uint32_t add); /* REPLACE: slot field
 void    tk5_algo_slot_fill256(void *obj, uint32_t v, uint32_t add); /* soft-name alias */
 uint32_t fn_01e0a33e(uint32_t idx, uint32_t val); /* REPLACE: slot store @g_ram_3cb0 */
 uint32_t tk5_settime_slot_store_a33e(uint32_t idx, uint32_t val); /* stock .set alias */
+void    fn_01e09204(void); /* REPLACE: fill 20 words from g_ram_253c[+552] */
+void    tk5_settime_half_fill_9204(void); /* stock .set alias */
+void    fn_01e3a5f8(uint32_t v); /* REPLACE: scale bytes @g_ram_1148 */
+void    tk5_algo_half1148_add_c904(uint32_t v); /* stock .set alias of 3a5f8 — NOT 3c904 */
 #endif
 
 #ifdef __cplusplus

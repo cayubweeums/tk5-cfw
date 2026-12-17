@@ -751,4 +751,33 @@ uint32_t tk5_settime_slot_store_a33e(uint32_t idx, uint32_t val)
 {
     return fn_01e0a33e(idx, val);
 }
+
+/* Stock fn_01e09204: copy word[g_ram_253c+552] into 20 slots @+560. */
+void fn_01e09204(void)
+{
+    uint32_t v =
+        *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+    uint32_t i;
+
+    for (i = 0u; i != 80u; i += 4u)
+        *(volatile uint32_t *)(void *)(g_ram_253c + i + 560) = v;
+}
+
+void tk5_settime_half_fill_9204(void)
+{
+    fn_01e09204();
+}
+
+/* Stock fn_01e3a5f8: clear +15; b[+6]=v/1e6; b[+7]=10 @g_ram_1148. */
+void fn_01e3a5f8(uint32_t v)
+{
+    g_ram_1148[15] = 0u;
+    g_ram_1148[6] = (uint8_t)(v / 1000000u);
+    g_ram_1148[7] = 10u;
+}
+
+void tk5_algo_half1148_add_c904(uint32_t v)
+{
+    fn_01e3a5f8(v);
+}
 #endif /* !TK5_HOST_TEST */
