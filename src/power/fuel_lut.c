@@ -4651,4 +4651,97 @@ void fn_01e07650(uint32_t a, uint32_t b, uint32_t *slot)
 }
 void tk5_fuel_f_from_u(uint32_t a, uint32_t b, uint32_t *slot)
     __attribute__((alias("fn_01e07650")));
+
+/* Stock fn_01e26f3e: OEM float trunc/round; magic 0x7149F74A + tip 2ad0c/2b092. */
+uint32_t fn_01e26f3e(uint32_t f)
+{
+    uint32_t absf = f & 0x7fffffffu;
+    int32_t exp = (int32_t)(absf >> 23) - 127;
+    const uint32_t magic = 1900671690u; /* 0x7149F74A */
+
+    if (exp > 22) {
+        uint32_t sum = fn_01e2ad0c(f, f);
+
+        if (absf >= 0x7f800000u)
+            return sum;
+        return f;
+    }
+    if (exp <= -1) {
+        uint32_t sum = fn_01e2ad0c(f, magic);
+
+        if (fn_01e2b092(sum, 0u) < 1)
+            return f;
+        if ((int32_t)f < 0)
+            return 0x80000000u;
+        if (absf == 0u)
+            return f;
+        return 0x3f800000u;
+    }
+    {
+        uint32_t mask = 0x7fffffu >> (uint32_t)exp;
+
+        if ((mask & f) == 0u)
+            return f;
+        {
+            uint32_t sum = fn_01e2ad0c(f, magic);
+
+            if (fn_01e2b092(sum, 0u) < 1)
+                return f;
+        }
+        {
+            uint32_t ulp = 0x800000u >> (uint32_t)exp;
+
+            if ((int32_t)f <= 0)
+                ulp = 0u;
+            return (f + ulp) & ~mask;
+        }
+    }
+}
+
+/* Stock fn_01e2a750: libgcc twin of 26f3e (sign handling mirrored). */
+uint32_t fn_01e2a750(uint32_t f)
+{
+    uint32_t absf = f & 0x7fffffffu;
+    int32_t exp = (int32_t)(absf >> 23) - 127;
+    const uint32_t magic = 1900671690u; /* 0x7149F74A */
+    uint32_t out = f;
+
+    if (exp > 22) {
+        uint32_t sum = fn_01e2ad0c(f, f);
+
+        if (absf >= 0x7f800000u)
+            return sum;
+        return f;
+    }
+    if (exp <= -1) {
+        uint32_t sum = fn_01e2ad0c(f, magic);
+
+        out = 0u;
+        if (fn_01e2b092(sum, 0u) < 1)
+            return f;
+        if ((int32_t)f > -1)
+            return 0u;
+        if (absf == 0u)
+            return f;
+        return 0xbf800000u;
+    }
+    {
+        uint32_t mask = 0x7fffffu >> (uint32_t)exp;
+
+        if ((mask & f) == 0u)
+            return f;
+        {
+            uint32_t sum = fn_01e2ad0c(f, magic);
+
+            if (fn_01e2b092(sum, 0u) < 1)
+                return f;
+        }
+        {
+            uint32_t ulp = (0x800000u >> (uint32_t)exp) & (f >> 31);
+
+            out = (f + ulp) & ~mask;
+        }
+    }
+    return out;
+}
 #endif /* !TK5_HOST_TEST */
