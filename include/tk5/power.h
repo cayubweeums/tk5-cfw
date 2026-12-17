@@ -466,6 +466,12 @@ void fn_01e080b0(void); /* REPLACE: twin of 080a0 */
 uint32_t fn_01e0959e(void); /* REPLACE: 0443a && !charge */
 uint32_t fn_01e14834(uint32_t key); /* REPLACE: range find via 2d414/2bfd2/2bfee */
 uint32_t fn_01e2c00e(uint32_t key); /* REPLACE: half-key find via 2bfd2/2bfee */
+uint32_t fn_01e3100a(uint32_t key); /* REPLACE: nibble high via 2c00e */
+uint32_t fn_01e31b56(uint32_t key); /* REPLACE: node+120 via 2c00e */
+uint32_t tk5_algo_call_2c00e(uint32_t key); /* alias */
+uint32_t fn_01e30fe8(uint32_t key); /* REPLACE: byte[+81] via 2c00e */
+uint32_t fn_01e31024(uint32_t key); /* REPLACE: word[+92] via 2c00e */
+uint32_t fn_01e2ec3a(uint32_t key); /* REPLACE: class byte via 2c00e */
 #endif
 
 #ifdef __cplusplus

@@ -3106,4 +3106,77 @@ uint32_t fn_01e2c00e(uint32_t key)
         return node;
     }
 }
+
+/* Stock fn_01e3100a: high nibble of b[+80] if low nibble nonzero. */
+uint32_t fn_01e3100a(uint32_t key)
+{
+    uint32_t node = fn_01e2c00e(key);
+    uint8_t b;
+
+    if (node == 0u)
+        return 0u;
+    b = *(const uint8_t *)(const void *)((const uint8_t *)(uintptr_t)node + 80);
+    if ((b & 15u) == 0u)
+        return 0u;
+    return (uint32_t)(b >> 4);
+}
+
+/* Stock fn_01e31b56: node+120 or 0. */
+uint32_t fn_01e31b56(uint32_t key)
+{
+    uint32_t node = fn_01e2c00e(key);
+
+    return (node == 0u) ? 0u : (node + 120u);
+}
+uint32_t tk5_algo_call_2c00e(uint32_t key) __attribute__((alias("fn_01e31b56")));
+
+/* Stock fn_01e30fe8: b[+81] when (b[+80]&15)!=0. */
+uint32_t fn_01e30fe8(uint32_t key)
+{
+    uint32_t node = fn_01e2c00e(key);
+    const uint8_t *p;
+
+    if (node == 0u)
+        return 0u;
+    p = (const uint8_t *)(uintptr_t)(node + 60u);
+    if ((p[20] & 15u) == 0u)
+        return 0u;
+    return p[21];
+}
+
+/* Stock fn_01e31024: word[+92] when b[+80]>=16 and low nibble nonzero. */
+uint32_t fn_01e31024(uint32_t key)
+{
+    uint32_t node = fn_01e2c00e(key);
+    const uint8_t *p;
+    uint8_t b;
+
+    if (node == 0u)
+        return 0u;
+    p = (const uint8_t *)(uintptr_t)(node + 60u);
+    b = p[20];
+    if (b < 16u)
+        return 0u;
+    if ((b & 15u) == 0u)
+        return 0u;
+    return *(const uint32_t *)(const void *)(p + 32);
+}
+
+/* Stock fn_01e2ec3a: class from b[+33] when [+24]!=0. */
+uint32_t fn_01e2ec3a(uint32_t key)
+{
+    uint32_t node = fn_01e2c00e(key);
+    uint8_t b;
+    uint32_t cls;
+
+    if (node == 0u)
+        return 0u;
+    if (*(const uint32_t *)(const void *)((const uint8_t *)(uintptr_t)node + 24) == 0u)
+        return 0u;
+    b = *(const uint8_t *)(const void *)((const uint8_t *)(uintptr_t)node + 33);
+    cls = (b > 191u) ? 1u : 2u;
+    if ((b & 192u) == 64u)
+        return 3u;
+    return cls;
+}
 #endif /* !TK5_HOST_TEST */
