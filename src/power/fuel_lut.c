@@ -5774,4 +5774,106 @@ store_prev:
     obj[4] = f_c;
     return ok != 0u ? 1u : 0u;
 }
+
+/* Stock fn_01e298c8: softfloat atan-like poly (tip softfloat). */
+uint32_t fn_01e298c8(uint32_t x, uint32_t y, uint32_t mode)
+{
+    uint32_t absx = x & 0x7fffffffu;
+    uint32_t xx = x;
+    uint32_t yy = y;
+    uint32_t x2;
+    uint32_t x4;
+    uint32_t p;
+    uint32_t q;
+    uint32_t x3;
+    uint32_t acc;
+    uint32_t t;
+    const uint32_t thresh = 1059889472u;
+
+    if (fn_01e2b57c(x) == 0) {
+        if ((absx >> 23) <= 98u) {
+            if (((mode + 1u) | absx) == 0u) {
+                return fn_01e2b3c2(0x3f800000u, fn_01e2703a(x));
+            }
+            t = fn_01e2b3c2(3212836864u, xx);
+            if (mode == 1u)
+                return xx;
+            return t;
+        }
+    }
+
+    if (absx >= thresh) {
+        if ((int32_t)x <= -1) {
+            yy ^= 0x80000000u;
+            xx ^= 0x80000000u;
+        }
+        t = fn_01e2baa6(1061752794u, xx);
+        xx = fn_01e2ad0c(t, fn_01e2baa6(857874792u, yy));
+        yy = 0u;
+    }
+
+    x2 = fn_01e2b95c(xx, xx);
+    x4 = fn_01e2b95c(x2, x2);
+    p = fn_01e2b95c(x4, 3080433247u);
+    p = fn_01e2ad0c(p, 950268997u);
+    p = fn_01e2b95c(x4, p);
+    p = fn_01e2ad0c(p, 974792392u);
+    p = fn_01e2b95c(x4, p);
+    p = fn_01e2ad0c(p, 996894998u);
+    p = fn_01e2b95c(x4, p);
+    p = fn_01e2ad0c(p, 1018374052u);
+    p = fn_01e2b95c(x4, p);
+    p = fn_01e2ad0c(p, 1040746633u);
+
+    q = fn_01e2b95c(x4, 936989572u);
+    q = fn_01e2ad0c(q, 949338234u);
+    q = fn_01e2b95c(x4, q);
+    q = fn_01e2ad0c(q, 964769721u);
+    q = fn_01e2b95c(x4, q);
+    q = fn_01e2ad0c(q, 985587272u);
+    q = fn_01e2b95c(x4, q);
+    q = fn_01e2ad0c(q, 1007761183u);
+    q = fn_01e2b95c(x4, q);
+    q = fn_01e2ad0c(q, 1029508561u);
+    q = fn_01e2b95c(x2, q);
+
+    x3 = fn_01e2b95c(xx, x2);
+    t = fn_01e2ad0c(p, q);
+    t = fn_01e2b95c(x3, t);
+    t = fn_01e2ad0c(yy, t);
+    t = fn_01e2b95c(x2, t);
+    t = fn_01e2ad0c(yy, t);
+    t = fn_01e2ad0c(fn_01e2b95c(x3, 1051372203u), t);
+    acc = fn_01e2ad0c(xx, t);
+
+    if (absx >= thresh) {
+        uint32_t mf = fn_01e2b602(mode);
+        uint32_t sf = fn_01e2b602(1u - ((x >> 30) & 2u));
+        uint32_t a2 = fn_01e2b95c(acc, acc);
+        uint32_t u = fn_01e2b3c2(a2, fn_01e2ad0c(mf, acc));
+
+        u = fn_01e2baa6(u, t);
+        u = fn_01e2baa6(xx, u);
+        u = fn_01e2b95c(u, 3221225472u);
+        u = fn_01e2ad0c(mf, u);
+        return fn_01e2b95c(sf, u);
+    }
+
+    if (mode == 1u)
+        return acc;
+
+    {
+        uint32_t mask = 0xfffff000u;
+        uint32_t lo = acc & mask;
+        uint32_t d1 = fn_01e2baa6(lo, xx);
+        uint32_t d2 = fn_01e2baa6(t, d1);
+        uint32_t inv = fn_01e2b3c2(3212836864u, acc);
+        uint32_t hi = inv & mask;
+        uint32_t n = fn_01e2ad0c(fn_01e2b95c(lo, hi), 0x3f800000u);
+
+        n = fn_01e2ad0c(n, fn_01e2b95c(hi, d2));
+        n = fn_01e2b95c(inv, n);
+        return fn_01e2ad0c(hi, n);
+    }
+}
 #endif /* !TK5_HOST_TEST */
