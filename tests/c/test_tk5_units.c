@@ -686,6 +686,11 @@ static void test_userlog_geometry(void)
     EXPECT_EQ_U32(tk5_userlog_or_flag64(1u), 65u);
     EXPECT_EQ_U32(tk5_userlog_or_flag64(64u), 64u);
     EXPECT_EQ_U32(tk5_userlog_or_flag64(0xFFu), 0xFFu);
+
+    /* Stock fn_01e040ae: gate byte pass-through (0 = off) */
+    EXPECT_EQ_U32(tk5_userlog_magic_gate_byte(0u), 0u);
+    EXPECT_EQ_U32(tk5_userlog_magic_gate_byte(1u), 1u);
+    EXPECT_EQ_U32(tk5_userlog_magic_gate_byte(0xAAu), 0xAAu);
 }
 
 /* =========================================================================

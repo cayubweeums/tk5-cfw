@@ -84,4 +84,10 @@ void fn_01e023ae(void)
         (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F88;
     *p = tk5_userlog_or_flag64(*p);
 }
+
+uint8_t fn_01e040ae(void)
+{
+    /* Stock: r0=g_ram_3cb0; r0=b[r0+144]; rts. */
+    return *(const volatile uint8_t *)(void *)(g_ram_3cb0 + 144);
+}
 #endif /* !TK5_HOST_TEST */
