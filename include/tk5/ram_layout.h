@@ -257,6 +257,7 @@ extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
 extern uint8_t g_ram_0b6c[]; /* crypto cfg blob addr (fn_01e42c7e) */
 extern uint8_t g_ram_0c90[]; /* FatFS obj ptr slot (fn_01e2a98a) */
 extern uint8_t g_ram_10c0[]; /* FatFS flag byte (fn_01e2cab4) */
+extern uint8_t g_ram_0a6c[]; /* VFS mount list head (tu15) */
 extern uint8_t g_ram_10c8[]; /* FatFS list start (fn_01e2c2fe) */
 extern uint8_t g_ram_1fc0[]; /* btstack/FatFS BSS1 base (fn_01e2f438 +533) */
 extern uint8_t g_ram_1fc4[]; /* FatFS list start (fn_01e2f0e4) */

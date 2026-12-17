@@ -145,6 +145,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "deviceinfo.c",
         "fuel_lut.c",
         "userlog_geom.c",
+        "vfs.c",
     }
     c_srcs = [p for p in discovered if p.name in tip_names]
     assert {p.name for p in c_srcs} == tip_names, f"tip REPLACE set missing: {c_srcs}"
