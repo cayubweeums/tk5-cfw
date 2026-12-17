@@ -106,6 +106,22 @@ uint8_t tk5_power_scaled_level(uint8_t pct)
     return (uint8_t)(((int32_t)pct - 5) / 10);
 }
 
+int tk5_power_pct_in_range(uint16_t mv_10mv)
+{
+    if (mv_10mv < (uint16_t)TK5_POWER_MV_FLOOR) {
+        return 0;
+    }
+    if (mv_10mv > (uint16_t)TK5_POWER_MV_CEIL) {
+        return 100;
+    }
+    return -1;
+}
+
+int tk5_power_charge_from_status(uint8_t status_byte)
+{
+    return (int)((status_byte >> 3) & 1u);
+}
+
 #if !defined(TK5_HOST_TEST)
 /* Stock ABI: sample via fn_01e07678 then LUT (ignores any caller-prepared r0). */
 uint32_t fn_01e07678(void);

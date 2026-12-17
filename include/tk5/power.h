@@ -22,6 +22,10 @@ extern "C" {
 #define TK5_POWER_MV_FLOOR   330u /* 3.30 V (in 10 mV units) */
 #define TK5_POWER_MV_CEIL    405u /* 4.05 V (mv > 405 -> 100%) */
 
+/* Stock FUN_01e095d6 coarse/fine math (src/power/delay.c). */
+#define TK5_POWER_DELAY_TICKS_PER_SEC 1000000u
+#define TK5_POWER_DELAY_FINE_MAX      999u
+
 typedef struct {
     int32_t mv;  /* voltage in 10 mV units (330 = 3.30 V) */
     int32_t pct; /* battery percentage (0..100) */
@@ -62,6 +66,17 @@ uint8_t  tk5_power_hysteresis_step(uint8_t stored_pct,
 
 /* Stock fn_01e0779a scaled level: pct < 5 ? 0 : (pct - 5) / 10. */
 uint8_t  tk5_power_scaled_level(uint8_t pct);
+
+/* Floor/ceil gate before LUT: 0 / 100 / -1 (use LUT). */
+int      tk5_power_pct_in_range(uint16_t mv_10mv);
+
+/* Stock fn_01e09590 charge bit extract: (status >> 3) & 1. */
+int      tk5_power_charge_from_status(uint8_t status_byte);
+
+/* Stock FUN_01e095d6 coarse/fine helpers (no MMIO). */
+uint32_t tk5_power_delay_deadline(uint32_t ticks, uint32_t param);
+uint32_t tk5_power_delay_coarse_units(uint32_t param_ms);
+int      tk5_power_delay_use_os(uint32_t param_ms);
 
 #if !defined(TK5_HOST_TEST)
 /* Stock ABI: sample via fn_01e07678 then LUT (REPLACE fn_01e0774a). */

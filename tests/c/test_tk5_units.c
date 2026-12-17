@@ -477,6 +477,33 @@ static void test_power_fuel_lut_and_filters(void)
 }
 
 /* =========================================================================
+ * 6b. Power charge bit, pct floor/ceil gate, delay coarse/fine (Slice 3.2)
+ * ========================================================================= */
+static void test_power_charge_delay_host(void)
+{
+    EXPECT_EQ_INT(tk5_power_pct_in_range(0u), 0);
+    EXPECT_EQ_INT(tk5_power_pct_in_range(329u), 0);
+    EXPECT_EQ_INT(tk5_power_pct_in_range(330u), -1);
+    EXPECT_EQ_INT(tk5_power_pct_in_range(405u), -1);
+    EXPECT_EQ_INT(tk5_power_pct_in_range(406u), 100);
+
+    EXPECT_EQ_INT(tk5_power_charge_from_status(0x00u), 0);
+    EXPECT_EQ_INT(tk5_power_charge_from_status(0x08u), 1);
+    EXPECT_EQ_INT(tk5_power_charge_from_status(0xF7u), 0);
+    EXPECT_EQ_INT(tk5_power_charge_from_status(0xFFu), 1);
+
+    EXPECT_EQ_U32(tk5_power_delay_deadline(2000000u, 50u), 100u);
+    EXPECT_EQ_U32(tk5_power_delay_coarse_units(0u), 0u);
+    EXPECT_EQ_U32(tk5_power_delay_coarse_units(1000u), 1u);
+    EXPECT_EQ_U32(tk5_power_delay_coarse_units(9999u), 1u);
+    EXPECT_EQ_U32(tk5_power_delay_coarse_units(10000u), 1u);
+    EXPECT_EQ_U32(tk5_power_delay_coarse_units(10999u), 1u);
+    EXPECT_EQ_U32(tk5_power_delay_coarse_units(11000u), 2u);
+    EXPECT_EQ_INT(tk5_power_delay_use_os(999u), 0);
+    EXPECT_EQ_INT(tk5_power_delay_use_os(1000u), 1);
+}
+
+/* =========================================================================
  * 7. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
  * ========================================================================= */
 static void test_sleep_tags_records_and_midsleep(void)
@@ -717,6 +744,7 @@ int main(void)
     RUN_TEST(test_settime_pack_unpack_and_day_jump);
     RUN_TEST(test_getdevicelog_phase_and_framing);
     RUN_TEST(test_power_fuel_lut_and_filters);
+    RUN_TEST(test_power_charge_delay_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);

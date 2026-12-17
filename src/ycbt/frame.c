@@ -102,7 +102,8 @@ void fn_01e09bd0(void);
 void fn_01e09324(uint8_t *buf, int len);
 void fn_01e093d4(uint8_t *buf, uint16_t total_len);
 
-/* Stock ABI: r0=type[2], r1=payload, r2=payload_len; alloc+CRC+queue. */
+/* Stock ABI: r0=type[2], r1=payload, r2=payload_len; alloc+CRC+queue.
+ * Asm also aliases this as tk5_frame_alloc (.set drops under REPLACE). */
 void fn_01e0f07c(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len)
 {
     uint8_t *buf;
@@ -126,5 +127,10 @@ void fn_01e0f07c(const uint8_t *type2, const uint8_t *payload, uint32_t payload_
     total16 = (uint16_t)total;
     fn_01e09324(buf, (int)total16);
     fn_01e093d4(buf, total16);
+}
+
+void tk5_frame_alloc(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len)
+{
+    fn_01e0f07c(type2, payload, payload_len);
 }
 #endif /* !TK5_HOST_TEST */

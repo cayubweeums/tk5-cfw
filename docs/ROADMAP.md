@@ -165,7 +165,7 @@ Safety invariants across all phases:
    - **Immediate remaining:** REPLACE-lift `rx_dispatch` / `deviceinfo` / `userlog` stock call sites; delete cave packer once Release has shipped a reloc tip.
 2. **Slice 3.2 — Power, Battery & Low-Level Peripherals (`src/power/`, `src/sensors/adc.c`, `src/sensors/i2c.c`)**
    - Lift ADC sampling/VBAT ratio, fuel gauge LUT/EMA/hysteresis, charge detection, LED PWM wrapper, delay/soft-timers, and power/soft-off events.
-   - **Done so far:** `fuel_lut.c` stock ABI `fn_01e0774a` hybrid `REPLACE_*` (sample via `fn_01e07678` then LUT; tests green). Host-safe LUT/EMA/hysteresis/scaled_level helpers remain; `fn_01e0779a` / `fn_01e077b6` stay asm (RAM-stateful).
+   - **Done so far:** `fuel_lut.c` stock ABI `fn_01e0774a` hybrid `REPLACE_*` (sample via `fn_01e07678` then LUT; tests green). Host-safe LUT/EMA/hysteresis/scaled_level + `pct_in_range` / `charge_from_status`; `delay.c` coarse/fine helpers. `fn_01e0779a` / `fn_01e077b6` stay asm (RAM-stateful).
 3. **Slice 3.3 — Sensors, PPG & Live Streaming (`src/sensors/`)**
    - Lift `measure` (`0x032F`) arm/run/stop state machine, HR & SpO2 periodic monitors, live TX (`0x06xx` HR/BP/SpO2/HRV/stress), and IMU wear gating.
 4. **Slice 3.4 — Storage, FatFS & History (`src/storage/`, `src/ycbt/history.c`)**
