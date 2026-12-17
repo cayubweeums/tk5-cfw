@@ -1832,4 +1832,29 @@ uint32_t fn_01e300ec(uint32_t mode)
         return (expect == got) ? 1u : 0u;
     }
 }
+
+/* Stock fn_01e43faa: mode0/1 update g_ram_3ab0[+108] (sibling of 44126). */
+uint32_t fn_01e43faa(uint32_t unused, uint32_t mode, uint32_t val)
+{
+    (void)unused;
+
+    if (mode == 0u) {
+        *(volatile uint32_t *)(void *)(g_ram_3ab0 + 108) = val;
+    } else if (mode == 1u) {
+        uint32_t cur =
+            *(const uint32_t *)(const void *)(g_ram_3ab0 + 108);
+
+        *(volatile uint32_t *)(void *)(g_ram_3ab0 + 108) = cur + val;
+    }
+    return 0u;
+}
+
+/* Stock fn_01e327ac: empty if [g_ram_3cb0+172] == &g_ram_3cb0[+172]. */
+uint32_t fn_01e327ac(void)
+{
+    uint32_t *slot = (uint32_t *)(void *)(g_ram_3cb0 + 172);
+    uint32_t cur = *slot;
+
+    return (cur == (uint32_t)(uintptr_t)slot) ? 1u : 0u;
+}
 #endif /* !TK5_HOST_TEST */

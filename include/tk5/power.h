@@ -389,6 +389,8 @@ void fn_01e13e8a(uint32_t key); /* REPLACE: claim slot in g_ram_4640 */
 uint32_t fn_01e0209e(void); /* REPLACE: fuel slot thresh gt */
 void *tk5_fuel_slot_thresh_gt(void); /* alias */
 uint32_t fn_01e300ec(uint32_t mode); /* REPLACE: fatfs flag compare */
+uint32_t fn_01e43faa(uint32_t unused, uint32_t mode, uint32_t val); /* REPLACE: 3ab0[+108] */
+uint32_t fn_01e327ac(void); /* REPLACE: empty-list probe @3cb0+172 */
 #endif
 
 #ifdef __cplusplus
