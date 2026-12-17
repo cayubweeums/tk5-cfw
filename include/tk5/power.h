@@ -431,6 +431,8 @@ uint32_t fn_01e21f10(uint32_t ts); /* REPLACE: hour-window gate @g_ram_0ad5/3ab0
 uint32_t fn_01e147ee(const uint8_t *obj, uint32_t flags); /* REPLACE: BLE glue status code */
 uint32_t fn_01e04474(const uint8_t *buf, uint32_t len, const uint32_t *seed_ptr); /* REPLACE: CRC32 */
 uint32_t tk5_fatfs_crc32(const uint8_t *buf, uint32_t len, const uint32_t *seed_ptr); /* alias */
+uint32_t fn_01e240d0(void *table, int32_t idx_in); /* REPLACE: wear table index clamp/%25 */
+uint32_t tk5_wear_table_index_40d0(void *table, int32_t idx_in); /* alias */
 #endif
 
 #ifdef __cplusplus

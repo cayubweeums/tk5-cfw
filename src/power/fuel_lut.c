@@ -2460,4 +2460,42 @@ uint32_t fn_01e04474(const uint8_t *buf, uint32_t len, const uint32_t *seed_ptr)
 }
 uint32_t tk5_fatfs_crc32(const uint8_t *buf, uint32_t len, const uint32_t *seed_ptr)
     __attribute__((alias("fn_01e04474")));
+
+/* Stock fn_01e240d0: clamp/mod-25 index into word table. */
+uint32_t fn_01e240d0(void *table, int32_t idx_in)
+{
+    int32_t r1 = idx_in;
+    int32_t r2;
+    int32_t r3;
+    uint32_t r4;
+    int32_t r4s;
+
+    r2 = r1 + 10;
+    r3 = (int32_t)(int16_t)r2;
+    if (!(r3 > 0))
+        r2 = 0;
+    r2 += 14;
+    r3 = r2 - r1;
+    r4 = (uint32_t)(uint16_t)r3;
+    r2 = 25;
+    r4 = r4 % (uint32_t)r2;
+    r3 = r3 - (int32_t)r4;
+    r1 += r3;
+    r3 = -11;
+    r3 = r3 - r1;
+    r4s = (int32_t)(int16_t)r3;
+    if (!(r4s > -25))
+        r3 = -25;
+    r1 += 10;
+    r3 += r1;
+    r3 += 25;
+    r4 = (uint32_t)(uint16_t)r3;
+    r2 = (int32_t)(r4 % (uint32_t)r2);
+    r2 = r2 - r3;
+    r1 += r2;
+    r1 = (int32_t)(int16_t)r1;
+    return ((uint32_t *)table)[r1];
+}
+uint32_t tk5_wear_table_index_40d0(void *table, int32_t idx_in)
+    __attribute__((alias("fn_01e240d0")));
 #endif /* !TK5_HOST_TEST */
