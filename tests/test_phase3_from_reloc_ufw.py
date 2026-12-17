@@ -47,4 +47,5 @@ def test_from_reloc_builds_valid_ufw_without_cave_patch(
     type0 = next(e for e in parsed["entries"] if e["type"] == 0)
     dec = decrypt_flash(type0["data"], baseaddr=SFC_BASE, key=SFC_KEY)
     meta = validate_appfs_dir_crcs(dec)
-    assert meta["app"]["length"] == 291692
+    # Mid-sleep + crc/frame/fuel REPLACE tip (see scripts/ci_build_release_ufw.py).
+    assert meta["app"]["length"] == 292352

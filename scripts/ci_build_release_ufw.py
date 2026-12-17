@@ -4,7 +4,7 @@
 Default flow (no flash):
   1) resolve tip-shaped template UFW
   2) SFC-decrypt type-0 flash (base 0x2000 / key 0x2F1B)
-  3) build app.bin via tools/build_app_elf.py (asm/reloc + midsleep_userlog.c)
+  3) build app.bin via tools/build_app_elf.py (asm/reloc + Phase 3 REPLACE C)
   4) reseal via dress_rehearsal keystream into template → dist/tk5-cfw-{ver}.ufw
 
 Legacy cave path remains behind --legacy-cave-intent (stitch + patch_intent).
@@ -37,7 +37,7 @@ from stitch_from_asm import stitch  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "a4a6a53d80e4ebde3dd9eda0a62a5ef434a5d11571dd38d1d3002d9547af5871"
+    "78efee8869f16b68fbebfc87d9908bf8caeaac9398c5b3bf3cafd3c5b6968cc2"
 )
 TIP_UFW_SIZE = 534784
 
@@ -150,10 +150,17 @@ def main() -> int:
 
         q32s_bin = resolve_q32s_bin(None)
         reloc_app = out.parent / f"tk5-cfw-{ver}-reloc-app.bin"
+        # Mid-sleep wrap + stock-ABI REPLACE leaves already proven under MAX_APP_SIZE.
+        tip_c = [
+            ROOT / "src" / "ycbt" / "midsleep_userlog.c",
+            ROOT / "src" / "ycbt" / "crc16.c",
+            ROOT / "src" / "ycbt" / "frame.c",
+            ROOT / "src" / "power" / "fuel_lut.c",
+        ]
         info = build_app(
             q32s_bin=q32s_bin,
             out_bin=reloc_app,
-            c_sources=[ROOT / "src" / "ycbt" / "midsleep_userlog.c"],
+            c_sources=tip_c,
             c_flags=["-std=c11", "-Werror"],
             defines=[
                 "CONFIG_TK5_MIDSLEEP_USERLOG=1",
