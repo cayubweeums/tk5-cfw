@@ -8417,10 +8417,10 @@ extern const uint32_t ro_01e39ba8[];
 extern const int32_t ro_01e39c28[];
 extern const uint32_t ro_01e39f70[];
 extern const int32_t ro_01e39ff0[];
-extern int32_t fn_01e2927c(const uint32_t *x, uint32_t *y, int32_t e0, int32_t nx, int32_t prec,
-                           const int32_t *ipio2);
-extern int32_t fn_01e29b40(const uint32_t *x, uint32_t *y, int32_t e0, int32_t nx, int32_t prec,
-                           const int32_t *ipio2);
+extern const int32_t ro_01e3a0f8[];
+extern const uint32_t ro_01e3a104[];
+extern const int32_t ro_01e3a130[];
+extern const uint32_t ro_01e3a140[];
 
 /* Stock fn_01e27d7a: newlib/fdlibm __ieee754_rem_pio2f (gate tu02.S:852). */
 int32_t fn_01e27d7a(uint32_t x, uint32_t *y)
@@ -8619,5 +8619,394 @@ int32_t fn_01e28a66(uint32_t x_lo, uint32_t x_hi, uint32_t *y)
         n = -n;
     }
     return n;
+}
+
+/* Stock fn_01e2927c: newlib/fdlibm __kernel_rem_pio2f (gate tu02.S:2908). */
+int32_t fn_01e2927c(const uint32_t *x, uint32_t *y, int32_t e0, int32_t nx, int32_t prec,
+                    const int32_t *ipio2)
+{
+    int32_t jk = ro_01e3a0f8[prec];
+    int32_t jp = jk;
+    int32_t jx = nx - 1;
+    int32_t jv = (e0 - 3) / 8;
+    int32_t q0, j, m, i, k, jz, n, ih;
+    uint32_t f[20], q[20], fq[20];
+    int32_t iq[20];
+    uint32_t z, fw;
+
+    if (jv < 0)
+        jv = 0;
+    q0 = e0 - 8 * (jv + 1);
+    j = jv - jx;
+    m = jx + jk;
+    for (i = 0; i <= m; ++i, ++j)
+        f[i] = (j < 0) ? 0u : fn_01e2b602(ipio2[j]);
+
+    for (i = 0; i <= jk; ++i) {
+        fw = 0u;
+        for (j = 0; j <= jx; ++j)
+            fw = fn_01e2ad0c(fw, fn_01e2b95c(x[j], f[jx + i - j]));
+        q[i] = fw;
+    }
+    jz = jk;
+
+recompute:
+    for (i = 0, j = jz, z = q[jz]; j > 0; --j, ++i) {
+        fw = fn_01e2b602(fn_01e2b57c(fn_01e2b95c(z, 998244352u)));
+        iq[i] = fn_01e2b57c(fn_01e2ad0c(z, fn_01e2b95c(fw, 3279945728u)));
+        z = fn_01e2ad0c(fw, q[j - 1]);
+    }
+
+    z = fn_01e2a7e4(z, q0);
+    z = fn_01e2ad0c(z, fn_01e2b95c(fn_01e2a750(fn_01e2b95c(z, 1040187392u)), 3238002688u));
+    n = fn_01e2b57c(z);
+    z = fn_01e2baa6(z, fn_01e2b602(n));
+    ih = 0;
+    if (q0 > 0) {
+        i = iq[jz - 1] >> (8 - q0);
+        n += i;
+        iq[jz - 1] -= i << (8 - q0);
+        ih = iq[jz - 1] >> (7 - q0);
+    } else if (q0 == 0) {
+        ih = iq[jz - 1] >> 8;
+    } else if (fn_01e2b032(z, 1056964608u) >= 0) {
+        ih = 2;
+    }
+
+    if (ih > 0) {
+        int32_t carry = 0;
+        n += 1;
+        for (i = 0; i < jz; ++i) {
+            j = iq[i];
+            if (carry == 0) {
+                if (j != 0) {
+                    carry = 1;
+                    iq[i] = 256 - j;
+                }
+            } else {
+                iq[i] = 255 - j;
+            }
+        }
+        if (q0 > 0) {
+            if (q0 == 1)
+                iq[jz - 1] &= 127;
+            else if (q0 == 2)
+                iq[jz - 1] &= 63;
+        }
+        if (ih == 2) {
+            z = fn_01e2baa6(1065353216u, z);
+            if (carry != 0)
+                z = fn_01e2baa6(z, fn_01e2a7e4(1065353216u, q0));
+        }
+    }
+
+    if (fn_01e2b090(z, 0u) == 0) {
+        j = 0;
+        for (i = jz - 1; i >= jk; --i)
+            j |= iq[i];
+        if (j == 0) {
+            for (k = 1; iq[jk - k] == 0; ++k) {
+            }
+            for (i = jz + 1; i <= jz + k; ++i) {
+                f[jx + i] = fn_01e2b602(ipio2[jv + i]);
+                fw = 0u;
+                for (j = 0; j <= jx; ++j)
+                    fw = fn_01e2ad0c(fw, fn_01e2b95c(x[j], f[jx + i - j]));
+                q[i] = fw;
+            }
+            jz += k;
+            goto recompute;
+        }
+        jz -= 1;
+        q0 -= 8;
+        while (iq[jz] == 0) {
+            jz -= 1;
+            q0 -= 8;
+        }
+    } else {
+        z = fn_01e2a7e4(z, -q0);
+        if (fn_01e2b032(z, 1132462080u) >= 0) {
+            fw = fn_01e2b602(fn_01e2b57c(fn_01e2b95c(z, 998244352u)));
+            iq[jz] = fn_01e2b57c(fn_01e2ad0c(z, fn_01e2b95c(fw, 3279945728u)));
+            jz += 1;
+            q0 += 8;
+            iq[jz] = fn_01e2b57c(fw);
+        } else {
+            iq[jz] = fn_01e2b57c(z);
+        }
+    }
+
+    fw = fn_01e2a7e4(1065353216u, q0);
+    for (i = jz; i >= 0; --i) {
+        q[i] = fn_01e2b95c(fw, fn_01e2b602(iq[i]));
+        fw = fn_01e2b95c(fw, 998244352u);
+    }
+
+    for (i = jz; i >= 0; --i) {
+        fw = 0u;
+        for (k = 0; k <= jp && k <= jz - i; ++k)
+            fw = fn_01e2ad0c(fw, fn_01e2b95c(ro_01e3a104[k], q[i + k]));
+        fq[jz - i] = fw;
+    }
+
+    switch (prec) {
+    case 0:
+        fw = 0u;
+        for (i = jz; i >= 0; --i)
+            fw = fn_01e2ad0c(fw, fq[i]);
+        y[0] = (ih == 0) ? fw : fn_01e2baa6(0x80000000u, fw);
+        break;
+    case 1:
+    case 2:
+        fw = 0u;
+        for (i = jz; i >= 0; --i)
+            fw = fn_01e2ad0c(fw, fq[i]);
+        y[0] = (ih == 0) ? fw : fn_01e2baa6(0x80000000u, fw);
+        fw = fn_01e2baa6(fq[0], fw);
+        for (i = 1; i <= jz; ++i)
+            fw = fn_01e2ad0c(fw, fq[i]);
+        y[1] = (ih == 0) ? fw : fn_01e2baa6(0x80000000u, fw);
+        break;
+    case 3:
+        for (i = jz; i > 0; --i) {
+            fw = fn_01e2ad0c(fq[i - 1], fq[i]);
+            fq[i] = fn_01e2ad0c(fq[i], fn_01e2baa6(fq[i - 1], fw));
+            fq[i - 1] = fw;
+        }
+        for (i = jz; i > 1; --i) {
+            fw = fn_01e2ad0c(fq[i - 1], fq[i]);
+            fq[i] = fn_01e2ad0c(fq[i], fn_01e2baa6(fq[i - 1], fw));
+            fq[i - 1] = fw;
+        }
+        fw = 0u;
+        for (i = jz; i >= 2; --i)
+            fw = fn_01e2ad0c(fw, fq[i]);
+        if (ih == 0) {
+            y[0] = fq[0];
+            y[1] = fq[1];
+            y[2] = fw;
+        } else {
+            y[0] = fq[0] ^ 0x80000000u;
+            y[1] = fn_01e2baa6(0x80000000u, fq[1]);
+            y[2] = fw ^ 0x80000000u;
+        }
+        break;
+    default:
+        break;
+    }
+    return n & 7;
+}
+
+/* Stock fn_01e29b40: newlib/fdlibm __kernel_rem_pio2 (gate tu02.S:3762). */
+int32_t fn_01e29b40(const uint32_t *x, uint32_t *y, int32_t e0, int32_t nx, int32_t prec,
+                    const int32_t *ipio2)
+{
+    int32_t jk = ro_01e3a130[prec];
+    int32_t jp = jk;
+    int32_t jx = nx - 1;
+    int32_t jv = (e0 - 3) / 24;
+    int32_t q0, j, m, i, k, jz, n, ih;
+    tk5_u32x2 f[20], q[20], fq[20];
+    int32_t iq[20];
+    tk5_u32x2 z, fw;
+
+    if (jv < 0)
+        jv = 0;
+    q0 = e0 - 24 * (jv + 1);
+    j = jv - jx;
+    m = jx + jk;
+    for (i = 0; i <= m; ++i, ++j)
+        f[i] = (j < 0) ? tip_u32x2(0u, 0u) : fn_01e2b5c8(ipio2[j]);
+
+    for (i = 0; i <= jk; ++i) {
+        fw = tip_u32x2(0u, 0u);
+        for (j = 0; j <= jx; ++j) {
+            tk5_u32x2 p = fn_01e2b68a(x[2 * j], x[2 * j + 1],
+                                      tip_lo(f[jx + i - j]), tip_hi(f[jx + i - j]));
+            fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(p), tip_hi(p));
+        }
+        q[i] = fw;
+    }
+    jz = jk;
+
+recompute:
+    for (i = 0, j = jz, z = q[jz]; j > 0; --j, ++i) {
+        tk5_u32x2 t = fn_01e2b68a(tip_lo(z), tip_hi(z), 0u, 1047527424u);
+        fw = fn_01e2b5c8(fn_01e2b538(tip_lo(t), tip_hi(t)));
+        t = fn_01e2b68a(tip_lo(fw), tip_hi(fw), 0u, 3245342720u);
+        t = fn_01e2a9fe(tip_lo(z), tip_hi(z), tip_lo(t), tip_hi(t));
+        iq[i] = fn_01e2b538(tip_lo(t), tip_hi(t));
+        z = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(q[j - 1]), tip_hi(q[j - 1]));
+    }
+
+    z = fn_01e2a898(tip_lo(z), tip_hi(z), q0);
+    {
+        tk5_u32x2 t = fn_01e2b68a(tip_lo(z), tip_hi(z), 0u, 1069547520u);
+        t = fn_01e27050(tip_lo(t), tip_hi(t));
+        t = fn_01e2b68a(tip_lo(t), tip_hi(t), 0u, 3223322624u);
+        z = fn_01e2a9fe(tip_lo(z), tip_hi(z), tip_lo(t), tip_hi(t));
+    }
+    n = fn_01e2b538(tip_lo(z), tip_hi(z));
+    {
+        tk5_u32x2 fn = fn_01e2b5c8(n);
+        z = fn_01e2ba9e(tip_lo(z), tip_hi(z), tip_lo(fn), tip_hi(fn));
+    }
+    ih = 0;
+    if (q0 > 0) {
+        i = iq[jz - 1] >> (24 - q0);
+        n += i;
+        iq[jz - 1] -= i << (24 - q0);
+        ih = iq[jz - 1] >> (23 - q0);
+    } else if (q0 == 0) {
+        ih = iq[jz - 1] >> 23;
+    } else if (fn_01e2af24(tip_lo(z), tip_hi(z), 0u, 1071644672u) >= 0) {
+        ih = 2;
+    }
+
+    if (ih > 0) {
+        int32_t carry = 0;
+        n += 1;
+        for (i = 0; i < jz; ++i) {
+            j = iq[i];
+            if (carry == 0) {
+                if (j != 0) {
+                    carry = 1;
+                    iq[i] = 16777216 - j;
+                }
+            } else {
+                iq[i] = 16777215 - j;
+            }
+        }
+        if (q0 > 0) {
+            if (q0 == 1)
+                iq[jz - 1] &= 8388607;
+            else if (q0 == 2)
+                iq[jz - 1] &= 4194303;
+        }
+        if (ih == 2) {
+            z = fn_01e2ba9e(0u, 1072693248u, tip_lo(z), tip_hi(z));
+            if (carry != 0) {
+                tk5_u32x2 s = fn_01e2a898(0u, 1072693248u, q0);
+                z = fn_01e2ba9e(tip_lo(z), tip_hi(z), tip_lo(s), tip_hi(s));
+            }
+        }
+    }
+
+    if (fn_01e2afee(tip_lo(z), tip_hi(z), 0u, 0u) == 0) {
+        j = 0;
+        for (i = jz - 1; i >= jk; --i)
+            j |= iq[i];
+        if (j == 0) {
+            for (k = 1; iq[jk - k] == 0; ++k) {
+            }
+            for (i = jz + 1; i <= jz + k; ++i) {
+                f[jx + i] = fn_01e2b5c8(ipio2[jv + i]);
+                fw = tip_u32x2(0u, 0u);
+                for (j = 0; j <= jx; ++j) {
+                    tk5_u32x2 p = fn_01e2b68a(x[2 * j], x[2 * j + 1],
+                                              tip_lo(f[jx + i - j]), tip_hi(f[jx + i - j]));
+                    fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(p), tip_hi(p));
+                }
+                q[i] = fw;
+            }
+            jz += k;
+            goto recompute;
+        }
+        jz -= 1;
+        q0 -= 24;
+        while (iq[jz] == 0) {
+            jz -= 1;
+            q0 -= 24;
+        }
+    } else {
+        z = fn_01e2a898(tip_lo(z), tip_hi(z), -q0);
+        if (fn_01e2af24(tip_lo(z), tip_hi(z), 0u, 1097859072u) >= 0) {
+            tk5_u32x2 t = fn_01e2b68a(tip_lo(z), tip_hi(z), 0u, 1047527424u);
+            fw = fn_01e2b5c8(fn_01e2b538(tip_lo(t), tip_hi(t)));
+            t = fn_01e2b68a(tip_lo(fw), tip_hi(fw), 0u, 3245342720u);
+            t = fn_01e2a9fe(tip_lo(z), tip_hi(z), tip_lo(t), tip_hi(t));
+            iq[jz] = fn_01e2b538(tip_lo(t), tip_hi(t));
+            jz += 1;
+            q0 += 24;
+            iq[jz] = fn_01e2b538(tip_lo(fw), tip_hi(fw));
+        } else {
+            iq[jz] = fn_01e2b538(tip_lo(z), tip_hi(z));
+        }
+    }
+
+    fw = fn_01e2a898(0u, 1072693248u, q0);
+    for (i = jz; i >= 0; --i) {
+        tk5_u32x2 fi = fn_01e2b5c8(iq[i]);
+        q[i] = fn_01e2b68a(tip_lo(fw), tip_hi(fw), tip_lo(fi), tip_hi(fi));
+        fw = fn_01e2b68a(tip_lo(fw), tip_hi(fw), 0u, 1047527424u);
+    }
+
+    for (i = jz; i >= 0; --i) {
+        fw = tip_u32x2(0u, 0u);
+        for (k = 0; k <= jp && k <= jz - i; ++k) {
+            tk5_u32x2 p = fn_01e2b68a(ro_01e3a140[2 * k], ro_01e3a140[2 * k + 1],
+                                      tip_lo(q[i + k]), tip_hi(q[i + k]));
+            fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(p), tip_hi(p));
+        }
+        fq[jz - i] = fw;
+    }
+
+    switch (prec) {
+    case 0:
+        fw = tip_u32x2(0u, 0u);
+        for (i = jz; i >= 0; --i)
+            fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(fq[i]), tip_hi(fq[i]));
+        if (ih != 0)
+            fw = fn_01e2ba9e(0u, 0x80000000u, tip_lo(fw), tip_hi(fw));
+        y[0] = tip_lo(fw);
+        y[1] = tip_hi(fw);
+        break;
+    case 1:
+    case 2: {
+        tk5_u32x2 y0;
+        fw = tip_u32x2(0u, 0u);
+        for (i = jz; i >= 0; --i)
+            fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(fq[i]), tip_hi(fq[i]));
+        y0 = (ih == 0) ? fw : fn_01e2ba9e(0u, 0x80000000u, tip_lo(fw), tip_hi(fw));
+        y[0] = tip_lo(y0);
+        y[1] = tip_hi(y0);
+        fw = fn_01e2ba9e(tip_lo(fq[0]), tip_hi(fq[0]), tip_lo(fw), tip_hi(fw));
+        for (i = 1; i <= jz; ++i)
+            fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(fq[i]), tip_hi(fq[i]));
+        if (ih != 0)
+            fw = fn_01e2ba9e(0u, 0x80000000u, tip_lo(fw), tip_hi(fw));
+        y[2] = tip_lo(fw);
+        y[3] = tip_hi(fw);
+        break;
+    }
+    case 3:
+        for (i = jz; i > 0; --i) {
+            tk5_u32x2 d;
+            fw = fn_01e2a9fe(tip_lo(fq[i - 1]), tip_hi(fq[i - 1]), tip_lo(fq[i]), tip_hi(fq[i]));
+            d = fn_01e2ba9e(tip_lo(fq[i - 1]), tip_hi(fq[i - 1]), tip_lo(fw), tip_hi(fw));
+            fq[i] = fn_01e2a9fe(tip_lo(fq[i]), tip_hi(fq[i]), tip_lo(d), tip_hi(d));
+            fq[i - 1] = fw;
+        }
+        for (i = jz; i > 1; --i) {
+            tk5_u32x2 d;
+            fw = fn_01e2a9fe(tip_lo(fq[i - 1]), tip_hi(fq[i - 1]), tip_lo(fq[i]), tip_hi(fq[i]));
+            d = fn_01e2ba9e(tip_lo(fq[i - 1]), tip_hi(fq[i - 1]), tip_lo(fw), tip_hi(fw));
+            fq[i] = fn_01e2a9fe(tip_lo(fq[i]), tip_hi(fq[i]), tip_lo(d), tip_hi(d));
+            fq[i - 1] = fw;
+        }
+        fw = tip_u32x2(0u, 0u);
+        for (i = jz; i >= 2; --i)
+            fw = fn_01e2a9fe(tip_lo(fw), tip_hi(fw), tip_lo(fq[i]), tip_hi(fq[i]));
+        y[0] = tip_lo(fq[0]);
+        y[1] = tip_hi(fq[0]) ^ ((ih != 0) ? 0x80000000u : 0u);
+        y[2] = tip_lo(fq[1]);
+        y[3] = tip_hi(fq[1]) ^ ((ih != 0) ? 0x80000000u : 0u);
+        y[4] = tip_lo(fw);
+        y[5] = tip_hi(fw) ^ ((ih != 0) ? 0x80000000u : 0u);
+        break;
+    default:
+        break;
+    }
+    return n & 7;
 }
 #endif /* !TK5_HOST_TEST */
