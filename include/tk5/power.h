@@ -476,6 +476,9 @@ uint32_t fn_01e2c73e(void); /* REPLACE: slot-scan then 2c00e live? */
 uint32_t fn_01e31bfa(uint32_t key); /* REPLACE: bitfield via 31b56 */
 uint32_t fn_01e014cc(uint32_t key); /* REPLACE: g_ram_38b0[01020+3] */
 uint32_t fn_01e2c6f6(void); /* REPLACE: slot-scan flag via 2c00e */
+uint32_t fn_01e03924(uint32_t days, uint16_t *out); /* REPLACE: days→Y/M/D */
+uint32_t fn_01e03a9e(const uint16_t *ymd); /* REPLACE: Y/M/D→days */
+void fn_01e079d8(uint16_t *ymd, uint32_t delta); /* REPLACE: add days via 03a9e/03924 */
 #endif
 
 #ifdef __cplusplus

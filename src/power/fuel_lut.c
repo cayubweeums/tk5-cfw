@@ -3259,4 +3259,109 @@ uint32_t fn_01e2c6f6(void)
                                            1238);
     return (flag == 0u) ? 1u : 0u;
 }
+
+/* Stock month lengths: leap @ro_01e3910b / common @ro_01e39118. */
+static const uint8_t k_month_leap[13] = {
+    0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+};
+static const uint8_t k_month_common[13] = {
+    0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+};
+
+static uint32_t tk5_year_is_leap(uint32_t year)
+{
+    uint32_t by4 = ((year & 3u) == 0u) ? 1u : 0u;
+    uint32_t not100 = ((year % 100u) != 0u) ? 1u : 0u;
+    uint32_t by400 = ((year % 400u) == 0u) ? 1u : 0u;
+
+    return by400 | (by4 & not100);
+}
+
+/* Stock fn_01e03924: ordinal days → year/month/day @out (half,y/m/d). */
+uint32_t fn_01e03924(uint32_t days, uint16_t *out)
+{
+    uint32_t year_idx = 0u;
+    uint32_t year;
+    uint32_t leap;
+    uint32_t ylen;
+    uint32_t rem;
+    uint32_t month;
+    uint32_t mdays;
+    uint32_t rem_save;
+    const uint8_t *table;
+
+    for (;;) {
+        year = (year_idx & 0xffu) + 2000u;
+        leap = tk5_year_is_leap(year);
+        ylen = (leap != 0u) ? 366u : 365u;
+        rem = days & 0xffffu;
+        if (rem < ylen)
+            break;
+        days -= ylen;
+        year_idx += 1u;
+    }
+
+    out[0] = (uint16_t)year;
+    table = (leap != 0u) ? k_month_leap : k_month_common;
+
+    month = 0u;
+    do {
+        month += 1u;
+        mdays = (uint32_t)table[month & 0xffu];
+        rem_save = days;
+        rem = rem_save & 0xffffu;
+        days = rem_save - mdays;
+    } while (rem >= mdays);
+
+    ((uint8_t *)out)[2] = (uint8_t)month;
+    days = rem_save + 1u;
+    ((uint8_t *)out)[3] = (uint8_t)days;
+    return days;
+}
+
+/* Stock fn_01e03a9e: year/month/day @ymd → ordinal days since 2000-01-01. */
+uint32_t fn_01e03a9e(const uint16_t *ymd)
+{
+    uint32_t year = (uint32_t)ymd[0];
+    uint32_t days = 0u;
+    uint32_t y;
+    uint32_t month;
+    uint32_t leap;
+    uint32_t ylen;
+    const uint8_t *table;
+    uint32_t m;
+
+    if (year >= 2001u) {
+        for (y = 2000u; y != year; y++) {
+            leap = tk5_year_is_leap(y);
+            /* Stock: start 366; if !(y&3) keep else -1; if %100==0 force 365;
+             * if %400!=0 use that else keep 366. Equivalent to Gregorian. */
+            ylen = (leap != 0u) ? 366u : 365u;
+            days += ylen;
+        }
+    }
+
+    month = (uint32_t)((const uint8_t *)ymd)[2];
+    if (month >= 2u) {
+        leap = tk5_year_is_leap(year);
+        table = (leap != 0u) ? k_month_leap : k_month_common;
+        for (m = 2u; m <= month; m++)
+            days += (uint32_t)table[(m - 1u) & 0xffu];
+    }
+
+    days += (uint32_t)((const uint8_t *)ymd)[3];
+    days -= 1u;
+    return days & 0xffffu;
+}
+
+/* Stock fn_01e079d8: if delta!=0, ymd ← days_to_ymd(ymd_to_days(ymd)+delta). */
+void fn_01e079d8(uint16_t *ymd, uint32_t delta)
+{
+    uint32_t days;
+
+    if (delta == 0u)
+        return;
+    days = (fn_01e03a9e(ymd) + delta) & 0xffffu;
+    (void)fn_01e03924(days, ymd);
+}
 #endif /* !TK5_HOST_TEST */
