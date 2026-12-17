@@ -506,6 +506,12 @@ static void test_power_charge_delay_host(void)
     EXPECT_EQ_U32(tk5_power_u8_quot_loop(100u, 10u, 255u), 9u);
     EXPECT_EQ_U32(tk5_power_u8_quot_loop(10u, 10u, 255u), 0u);
     EXPECT_EQ_U32(tk5_power_u8_quot_loop(100u, 10u, 3u), 4u); /* lim hit after bump */
+
+    /* FUN_01e07954 host compare/select (mode 0=min, else=max) */
+    EXPECT_EQ_U32(tk5_power_minmax_track_step(5u, 10u, 0u), 5u);
+    EXPECT_EQ_U32(tk5_power_minmax_track_step(15u, 10u, 0u), 10u);
+    EXPECT_EQ_U32(tk5_power_minmax_track_step(15u, 10u, 1u), 15u);
+    EXPECT_EQ_U32(tk5_power_minmax_track_step(5u, 10u, 1u), 10u);
 }
 
 /* =========================================================================
@@ -674,6 +680,12 @@ static void test_userlog_geometry(void)
     EXPECT_EQ_U32(tk5_userlog_flash_remap(100u, 10u, 20u), 90u);
     EXPECT_EQ_U32(tk5_userlog_flash_remap(0u, 5u, 5u), 0u);
     EXPECT_EQ_U32(tk5_userlog_flash_remap(0x1000u, 0x200u, 0x100u), 0x1100u);
+
+    /* Stock fn_01e023ae: OR bit6 */
+    EXPECT_EQ_U32(tk5_userlog_or_flag64(0u), 64u);
+    EXPECT_EQ_U32(tk5_userlog_or_flag64(1u), 65u);
+    EXPECT_EQ_U32(tk5_userlog_or_flag64(64u), 64u);
+    EXPECT_EQ_U32(tk5_userlog_or_flag64(0xFFu), 0xFFu);
 }
 
 /* =========================================================================

@@ -52,8 +52,12 @@ int      tk5_userlog_hdr_valid(const tk5_userlog_hdr_t *hdr);
 /* Stock fn_01e343ac arithmetic: v - slot264 + slot260. */
 uint32_t tk5_userlog_flash_remap(uint32_t v, uint32_t slot260, uint32_t slot264);
 
+/* Stock fn_01e023ae: OR bit6 (device writes AC632N_MMIO_P11_SYS_1F88). */
+uint8_t  tk5_userlog_or_flag64(uint8_t v);
+
 #if !defined(TK5_HOST_TEST)
 uint32_t fn_01e343ac(uint32_t v); /* REPLACE: g_ram_3cb0[+260]/[+264] */
+void     fn_01e023ae(void);       /* REPLACE: *0x1A1F88 |= 64 */
 #endif
 
 #ifdef __cplusplus

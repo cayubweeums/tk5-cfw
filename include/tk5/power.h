@@ -81,6 +81,10 @@ int      tk5_power_delay_use_os(uint32_t param_ms);
 /* Stock FUN_01e44612 u8 quotient loop (no MMIO). */
 uint8_t  tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim);
 
+/* Host-safe FUN_01e07954 compare/select (mode_ge==0 → min, else → max). */
+uint8_t  tk5_power_minmax_track_step(uint8_t sample, uint8_t stored,
+                                     uint32_t mode_ge);
+
 #if !defined(TK5_HOST_TEST)
 /* Stock ABI REPLACE exports (device builds only). */
 uint8_t fn_01e0774a(void);          /* sample + LUT */

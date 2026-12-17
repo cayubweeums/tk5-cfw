@@ -56,8 +56,15 @@ uint32_t tk5_userlog_flash_remap(uint32_t v, uint32_t slot260, uint32_t slot264)
     return (v - slot264) + slot260;
 }
 
+/* Stock fn_01e023ae: OR bit6 into a byte (device writes @0x1A1F88). */
+uint8_t tk5_userlog_or_flag64(uint8_t v)
+{
+    return (uint8_t)(v | 64u);
+}
+
 #if !defined(TK5_HOST_TEST)
 #include "tk5/ram_layout.h"
+#include "ac632n/mmio.h"
 
 uint32_t fn_01e343ac(uint32_t v)
 {
@@ -68,5 +75,13 @@ uint32_t fn_01e343ac(uint32_t v)
         *(const volatile uint32_t *)(void *)(g_ram_3cb0 + 260);
 
     return tk5_userlog_flash_remap(v, slot260, slot264);
+}
+
+void fn_01e023ae(void)
+{
+    /* Stock: r0=0x1A1F88; b[r0] |= 64; rts. */
+    volatile uint8_t *p =
+        (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F88;
+    *p = tk5_userlog_or_flag64(*p);
 }
 #endif /* !TK5_HOST_TEST */
