@@ -182,6 +182,9 @@ def build_app(
         def compile_asm(idx_src: tuple[int, Path]) -> Path:
             idx, src = idx_src
             obj = td_p / f"asm_{idx:03d}_{src.stem}.o"
+            asm_defs = list(replace_defs)
+            for d in defines:
+                asm_defs.append(f"-D{d}")
             cmd = [
                 str(q32s_bin / "clang"),
                 "-target",
@@ -189,7 +192,7 @@ def build_app(
                 "-integrated-as",
                 "-x",
                 "assembler-with-cpp",
-                *replace_defs,
+                *asm_defs,
                 "-c",
                 str(src),
                 "-o",

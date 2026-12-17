@@ -5,6 +5,7 @@
  *       -DTK5_HOST_TEST -Iinclude \
  *       tests/c/test_tk5_units.c \
  *       src/ycbt/crc16.c src/ycbt/frame.c src/ycbt/deviceinfo.c \
+ *       src/ycbt/settime.c src/ycbt/getdevicelog.c \
  *       src/power/fuel_lut.c src/sleep/sleep_form.c \
  *       src/storage/userlog_geom.c src/ota/rcsp_auth_core.c -o test_tk5_units
  */
@@ -277,7 +278,125 @@ static void test_deviceinfo_magic_and_reply_parity(void)
 }
 
 /* =========================================================================
- * 4. Power / Fuel Gauge LUT, EMA, Hysteresis (src/power/fuel_lut.c)
+ * 4. setTime 0x0100 (src/ycbt/settime.c)
+ * ========================================================================= */
+static void test_settime_pack_unpack_and_day_jump(void)
+{
+    /* Known CRC vector payload: 2026-12-16 22:49:00 weekday=2 */
+    const uint8_t known[TK5_SETTIME_PAYLOAD_LEN] = {
+        0xEA, 0x07, 0x0C, 0x10, 0x16, 0x31, 0x00, 0x02
+    };
+    tk5_settime_t dt;
+    uint8_t packed[TK5_SETTIME_PAYLOAD_LEN];
+
+    EXPECT_EQ_INT(tk5_settime_unpack(known, &dt), 0);
+    EXPECT_EQ_U32(dt.year, 2026u);
+    EXPECT_EQ_U32(dt.month, 12u);
+    EXPECT_EQ_U32(dt.day, 16u);
+    EXPECT_EQ_U32(dt.hour, 22u);
+    EXPECT_EQ_U32(dt.minute, 49u);
+    EXPECT_EQ_U32(dt.second, 0u);
+    EXPECT_EQ_U32(dt.weekday, 2u);
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 1);
+    EXPECT_EQ_INT(tk5_settime_payload_ok(known, sizeof(known)), 1);
+
+    EXPECT_EQ_INT(tk5_settime_pack(packed, &dt), 8);
+    EXPECT_TRUE(memcmp(packed, known, TK5_SETTIME_PAYLOAD_LEN) == 0);
+
+    /* Bounds: year / month / day / time / weekday */
+    dt.year = 1999u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.year = 2100u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.year = 2026u;
+    dt.month = 0u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.month = 13u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.month = 12u;
+    dt.day = 0u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.day = 32u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.day = 16u;
+    dt.hour = 24u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.hour = 22u;
+    dt.minute = 60u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.minute = 49u;
+    dt.second = 60u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.second = 0u;
+    dt.weekday = 7u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 0);
+    dt.weekday = 2u;
+    EXPECT_EQ_INT(tk5_settime_fields_ok(&dt), 1);
+    EXPECT_EQ_INT(tk5_settime_pack(packed, &dt), 8);
+
+    /* Day-jump gate: > 3600 s */
+    EXPECT_EQ_INT(tk5_settime_is_day_jump(0u), 0);
+    EXPECT_EQ_INT(tk5_settime_is_day_jump(3600u), 0);
+    EXPECT_EQ_INT(tk5_settime_is_day_jump(3601u), 1);
+    EXPECT_EQ_INT(tk5_settime_is_day_jump(86400u), 1);
+
+    /* ACK: 0 = ok */
+    EXPECT_EQ_INT(tk5_settime_ack_ok(0u), 1);
+    EXPECT_EQ_INT(tk5_settime_ack_ok(1u), 0);
+    EXPECT_EQ_INT(tk5_settime_ack_ok(0xFCu), 0);
+
+    /* NULL / short guards */
+    EXPECT_EQ_INT(tk5_settime_fields_ok(NULL), 0);
+    EXPECT_EQ_INT(tk5_settime_pack(NULL, &dt), -1);
+    EXPECT_EQ_INT(tk5_settime_pack(packed, NULL), -1);
+    EXPECT_EQ_INT(tk5_settime_unpack(NULL, &dt), -1);
+    EXPECT_EQ_INT(tk5_settime_unpack(known, NULL), -1);
+    EXPECT_EQ_INT(tk5_settime_payload_ok(NULL, 8u), 0);
+    EXPECT_EQ_INT(tk5_settime_payload_ok(known, 7u), 0);
+}
+
+/* =========================================================================
+ * 5. GetDeviceLog 0x0208 (src/ycbt/getdevicelog.c)
+ * ========================================================================= */
+static void test_getdevicelog_phase_and_framing(void)
+{
+    uint8_t req[TK5_GDL_REQ_PAYLOAD_LEN];
+    const uint8_t mid[] = { 0x02, 'S', ':', '2' };
+    const uint8_t fin[] = { 0xFF, 'S', ':', '6' };
+    const uint8_t plain[] = { 'S', ':', '3' };
+    const uint8_t ack1[] = { 0x00 };
+    const uint8_t ack2[] = { 0x00, 0x00 };
+
+    EXPECT_EQ_INT(tk5_getdevicelog_phase(0u, 0u), TK5_GDL_PHASE_FIRST);
+    EXPECT_EQ_INT(tk5_getdevicelog_phase(0u, 3u), TK5_GDL_PHASE_MID);
+    EXPECT_EQ_INT(tk5_getdevicelog_phase(1u, 3u), TK5_GDL_PHASE_MID);
+    EXPECT_EQ_INT(tk5_getdevicelog_phase(2u, 3u), TK5_GDL_PHASE_LAST);
+    EXPECT_EQ_INT(tk5_getdevicelog_phase(0u, 1u), TK5_GDL_PHASE_LAST);
+
+    EXPECT_EQ_INT(tk5_getdevicelog_build_request(req), 1);
+    EXPECT_EQ_U32(req[0], 0u);
+    EXPECT_EQ_INT(tk5_getdevicelog_build_request(NULL), -1);
+
+    EXPECT_EQ_INT(tk5_getdevicelog_is_final_payload(fin, sizeof(fin)), 1);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_final_payload(mid, sizeof(mid)), 0);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_final_payload(NULL, 1u), 0);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_final_payload(fin, 0u), 0);
+
+    EXPECT_EQ_INT(tk5_getdevicelog_is_status_ack(ack1, sizeof(ack1)), 1);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_status_ack(ack2, sizeof(ack2)), 1);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_status_ack(mid, sizeof(mid)), 0);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_status_ack(NULL, 1u), 0);
+    EXPECT_EQ_INT(tk5_getdevicelog_is_status_ack(ack1, 0u), 0);
+
+    EXPECT_EQ_U32(tk5_getdevicelog_text_offset(mid, sizeof(mid)), 1u);
+    EXPECT_EQ_U32(tk5_getdevicelog_text_offset(fin, sizeof(fin)), 1u);
+    EXPECT_EQ_U32(tk5_getdevicelog_text_offset(plain, sizeof(plain)), 0u);
+    EXPECT_EQ_U32(tk5_getdevicelog_text_offset(NULL, 4u), 0u);
+    EXPECT_EQ_U32(tk5_getdevicelog_text_offset(mid, 0u), 0u);
+}
+
+/* =========================================================================
+ * 6. Power / Fuel Gauge LUT, EMA, Hysteresis (src/power/fuel_lut.c)
  * ========================================================================= */
 static void test_power_fuel_lut_and_filters(void)
 {
@@ -358,7 +477,7 @@ static void test_power_fuel_lut_and_filters(void)
 }
 
 /* =========================================================================
- * 5. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
+ * 7. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
  * ========================================================================= */
 static void test_sleep_tags_records_and_midsleep(void)
 {
@@ -482,7 +601,7 @@ static void test_sleep_tags_records_and_midsleep(void)
 }
 
 /* =========================================================================
- * 6. USERLOG Geometry (src/storage/userlog_geom.c)
+ * 8. USERLOG Geometry (src/storage/userlog_geom.c)
  * ========================================================================= */
 static void test_userlog_geometry(void)
 {
@@ -521,7 +640,7 @@ static void test_userlog_geometry(void)
 }
 
 /* =========================================================================
- * 7. RCSP Mutual Auth (src/ota/rcsp_auth_core.c)
+ * 9. RCSP Mutual Auth (src/ota/rcsp_auth_core.c)
  * ========================================================================= */
 static void test_rcsp_auth_core(void)
 {
@@ -595,6 +714,8 @@ int main(void)
     RUN_TEST(test_ycbt_frame_roundtrip_and_errors);
     RUN_TEST(test_ycbt_history_delete_guard);
     RUN_TEST(test_deviceinfo_magic_and_reply_parity);
+    RUN_TEST(test_settime_pack_unpack_and_day_jump);
+    RUN_TEST(test_getdevicelog_phase_and_framing);
     RUN_TEST(test_power_fuel_lut_and_filters);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);

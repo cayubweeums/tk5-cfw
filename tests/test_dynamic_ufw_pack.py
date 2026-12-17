@@ -41,14 +41,14 @@ def test_sfc_crypt_matches_xor_keystream(tip_ufw: Path) -> None:
     assert bytes(d ^ k for d, k in zip(dec, keystream)) == re_enc
 
 
-def test_exact_stock_size_is_byte_identical_to_template(tip_ufw: Path) -> None:
+def test_exact_stock_size_is_byte_identical_to_template(stock_size_ufw: Path) -> None:
     """Exact stock-size app.bin (291,632 B) must reseal byte-identically to template."""
     pytest.importorskip("crcmod")
     from dress_rehearsal_ufw import APP_OFF, APP_SIZE, patch_flash, validate_appfs_dir_crcs
     from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash
     from ufw_cdn_shape import seal_ufw
 
-    parsed, flash, dec, _ = _load_template(tip_ufw)
+    parsed, flash, dec, _ = _load_template(stock_size_ufw)
     app = dec[APP_OFF : APP_OFF + APP_SIZE]
     assert len(app) == APP_SIZE
 

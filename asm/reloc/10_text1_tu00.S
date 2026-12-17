@@ -30543,7 +30543,11 @@ fn_01e10ab8:
     b[sp+204] = r0
     r0 = 0
     b[sp+205] = r0
+#if defined(CONFIG_TK5_FW_MINOR)
+    r1 = CONFIG_TK5_FW_MINOR
+#else
     r1 = 20
+#endif
     r2 = b[r4 + 272] (u)
     b[sp+206] = r1
     r1 = 1
@@ -31528,7 +31532,11 @@ fn_01e10ab8:
     r2 = [r4 + 4]
     r1 = [r4 + 0]
     r0 = ro_01e37701
+#if defined(CONFIG_TK5_MIDSLEEP_USERLOG) && CONFIG_TK5_MIDSLEEP_USERLOG
+    call tk5_midsleep_userlog_wrap
+#else
     call fn_01e041a0
+#endif
     r0 = [r4 + 4]
     r1 = [r4 + 0]
     if (r1 <= r0) goto .L_01e10f76

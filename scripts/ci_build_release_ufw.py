@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""CI/desk: rebuild mid_sleep tip UFW from tip template + asm + intent patch.
+"""CI/desk: rebuild mid_sleep tip UFW from tip template + relocatable C wrap.
 
-Flow (no flash):
+Default flow (no flash):
   1) resolve tip-shaped template UFW
   2) SFC-decrypt type-0 flash (base 0x2000 / key 0x2F1B)
-  3) stitch asm/*.s onto tip app slot → restore stock units; clear wrap/fmt caves
-  4) patch_intent_midsleep → tip intent app
-  5) reseal via dress_rehearsal keystream into template → dist/tk5-cfw-{ver}.ufw
+  3) build app.bin via tools/build_app_elf.py (asm/reloc + midsleep_userlog.c)
+  4) reseal via dress_rehearsal keystream into template → dist/tk5-cfw-{ver}.ufw
 
+Legacy cave path remains behind --legacy-cave-intent (stitch + patch_intent).
 Proves tip rebuild when output sha == TIP_UFW_SHA256.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ from stitch_from_asm import stitch  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "2aee949b554b543f8dd46d1cae5300f25f09f1821dab84a5f5858bd954ae3efc"
+    "a4a6a53d80e4ebde3dd9eda0a62a5ef434a5d11571dd38d1d3002d9547af5871"
 )
 TIP_UFW_SIZE = 534784
 
@@ -104,11 +104,31 @@ def main() -> int:
         help="pack a prebuilt/compiled app.bin directly (supports dynamic size)",
     )
     ap.add_argument(
+        "--from-reloc",
+        action="store_true",
+        default=True,
+        help=(
+            "build app.bin from asm/reloc + Phase 3 C mid-sleep wrap "
+            "(default; CONFIG_TK5_MIDSLEEP_USERLOG=1, CONFIG_TK5_FW_MINOR=23)"
+        ),
+    )
+    ap.add_argument(
+        "--legacy-cave-intent",
+        action="store_true",
+        help="use stitch + patch_intent_midsleep cave path instead of --from-reloc",
+    )
+    ap.add_argument(
         "--require-tip-match",
         action="store_true",
         help="exit 1 unless rebuilt UFW sha == TIP_UFW_SHA256",
     )
     args = ap.parse_args()
+    if args.legacy_cave_intent:
+        args.from_reloc = False
+    if args.from_reloc and args.app_bin is not None:
+        raise SystemExit("--from-reloc and --app-bin are mutually exclusive")
+    if args.legacy_cave_intent and args.app_bin is not None:
+        raise SystemExit("--legacy-cave-intent and --app-bin are mutually exclusive")
 
     ver = args.version
     if ver is None:
@@ -125,6 +145,27 @@ def main() -> int:
     if args.app_bin is not None:
         intent_b = args.app_bin.read_bytes()
         print(f"app_bin={args.app_bin} size={len(intent_b)} sha256={sha256(intent_b)}")
+    elif args.from_reloc:
+        from build_app_elf import build_app, resolve_q32s_bin
+
+        q32s_bin = resolve_q32s_bin(None)
+        reloc_app = out.parent / f"tk5-cfw-{ver}-reloc-app.bin"
+        info = build_app(
+            q32s_bin=q32s_bin,
+            out_bin=reloc_app,
+            c_sources=[ROOT / "src" / "ycbt" / "midsleep_userlog.c"],
+            c_flags=["-std=c11", "-Werror"],
+            defines=[
+                "CONFIG_TK5_MIDSLEEP_USERLOG=1",
+                "CONFIG_TK5_FW_MINOR=23",
+                "CONFIG_TK5_FW_MAJOR=1",
+            ],
+        )
+        intent_b = reloc_app.read_bytes()
+        print(
+            f"from_reloc size={info['size']} sha256={info['sha256']} "
+            f"replaced={info['replaced_syms']}"
+        )
     else:
         tip_app = extract_app(decrypted)
         print(f"template_app_sha256={sha256(tip_app)}")

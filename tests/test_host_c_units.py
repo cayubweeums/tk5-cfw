@@ -14,6 +14,8 @@ C_SOURCES = [
     ROOT / "src" / "ycbt" / "crc16.c",
     ROOT / "src" / "ycbt" / "frame.c",
     ROOT / "src" / "ycbt" / "deviceinfo.c",
+    ROOT / "src" / "ycbt" / "settime.c",
+    ROOT / "src" / "ycbt" / "getdevicelog.c",
     ROOT / "src" / "power" / "fuel_lut.c",
     ROOT / "src" / "sleep" / "sleep_form.c",
     ROOT / "src" / "storage" / "userlog_geom.c",
@@ -43,7 +45,7 @@ def _python_orbit_crc16(data: bytes, seed: int = 0xFFFF) -> int:
 
 
 def test_host_c_units_asan_ubsan(tmp_path: Path) -> None:
-    """Compile and execute tests/c/test_tk5_units.c + all 7 C modules under ASan/UBSan."""
+    """Compile and execute tests/c/test_tk5_units.c + all Phase-2/3.1 C modules under ASan/UBSan."""
     cc = _find_host_cc()
     exe = tmp_path / "test_tk5_units"
     cmd = [
@@ -67,7 +69,7 @@ def test_host_c_units_asan_ubsan(tmp_path: Path) -> None:
 
     res = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     assert res.returncode == 0, f"C unit tests failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
-    assert "SUMMARY: 8/8 passed" in res.stdout, f"unexpected summary:\n{res.stdout}"
+    assert "SUMMARY: 10/10 passed" in res.stdout, f"unexpected summary:\n{res.stdout}"
 
 
 def test_deviceinfo_version_override_via_defines(tmp_path: Path) -> None:
@@ -97,7 +99,7 @@ def test_deviceinfo_version_override_via_defines(tmp_path: Path) -> None:
 
     res = subprocess.run([str(exe)], capture_output=True, text=True, check=False)
     assert res.returncode == 0, f"C unit tests (v1.23) failed:\n{res.stdout}\n{res.stderr}"
-    assert "SUMMARY: 8/8 passed" in res.stdout
+    assert "SUMMARY: 10/10 passed" in res.stdout
 
 
 @pytest.mark.parametrize(

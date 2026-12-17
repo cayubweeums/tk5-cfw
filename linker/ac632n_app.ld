@@ -83,6 +83,7 @@ SECTIONS
         *(.rodata.dsp_gatt_and_sdk_tables)
         *(.rodata)
         *(.rodata.*)
+        . = ALIGN(4);
         __rodata_end = .;
     } > FLASH
 

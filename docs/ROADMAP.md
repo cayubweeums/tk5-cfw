@@ -154,9 +154,14 @@ Safety invariants across all phases:
 
 ### Slice Order (High CFW Value & Lowest Recovery Risk First)
 
-1. **Slice 3.1 — YCBT Core & Logging (`src/ycbt/`, `src/storage/userlog.c`)**
+1. **Slice 3.1 — YCBT Core & Logging (`src/ycbt/`, `src/storage/userlog.c`)** — In progress
    - Lift `crc16`, `frame`, `rx_dispatch`, `deviceinfo`, `settime`, `getdevicelog`, and `userlog`.
-   - **Immediate milestone:** Replace `tools/patch_intent_midsleep.py` (68-byte hex blob + cave patch + `VA_MINOR` byte edit) with normal C guarded by `#ifdef CONFIG_TK5_MIDSLEEP_USERLOG` and a C version macro, then retire the cave patcher.
+   - **Done so far:**
+     - `crc16.c` stock ABI `fn_01e092f0` / `fn_01e09324` hybrid `REPLACE_*` (tests green).
+     - `midsleep_userlog.c` + asm `.L_01e1179c` / `CONFIG_TK5_FW_MINOR` ifdefs; `ci_build_release_ufw.py --from-reloc` builds mid-sleep CFW without cave bytes.
+     - Host-safe `settime.c` / `getdevicelog.c` + ASan unit coverage.
+   - **Done (tip path):** default `ci_build_release_ufw.py` uses `--from-reloc` (cave packer only via `--legacy-cave-intent`).
+   - **Immediate remaining:** REPLACE-lift `frame` / `rx_dispatch` / `deviceinfo` / `userlog` stock call sites; delete cave packer once Release has shipped a reloc tip.
 2. **Slice 3.2 — Power, Battery & Low-Level Peripherals (`src/power/`, `src/sensors/adc.c`, `src/sensors/i2c.c`)**
    - Lift ADC sampling/VBAT ratio, fuel gauge LUT/EMA/hysteresis, charge detection, LED PWM wrapper, delay/soft-timers, and power/soft-off events.
 3. **Slice 3.3 — Sensors, PPG & Live Streaming (`src/sensors/`)**
