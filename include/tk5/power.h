@@ -79,8 +79,12 @@ uint32_t tk5_power_delay_coarse_units(uint32_t param_ms);
 int      tk5_power_delay_use_os(uint32_t param_ms);
 
 #if !defined(TK5_HOST_TEST)
-/* Stock ABI: sample via fn_01e07678 then LUT (REPLACE fn_01e0774a). */
-uint8_t fn_01e0774a(void);
+/* Stock ABI REPLACE exports (device builds only). */
+uint8_t fn_01e0774a(void);          /* sample + LUT */
+uint8_t fn_01e075ea(void);          /* g_ram_0b10[1] batt % */
+uint8_t tk5_fuel_pct_ram(void);     /* alias of fn_01e075ea */
+uint8_t fn_01e0779a(void);          /* scaled bar from g_ram_0b10[1] */
+uint8_t tk5_fuel_b10_scaled_div(void); /* alias of fn_01e0779a */
 #endif
 
 #ifdef __cplusplus

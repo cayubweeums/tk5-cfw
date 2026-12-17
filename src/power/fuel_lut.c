@@ -123,11 +123,35 @@ int tk5_power_charge_from_status(uint8_t status_byte)
 }
 
 #if !defined(TK5_HOST_TEST)
+#include "tk5/ram_layout.h"
+
 /* Stock ABI: sample via fn_01e07678 then LUT (ignores any caller-prepared r0). */
 uint32_t fn_01e07678(void);
 
 uint8_t fn_01e0774a(void)
 {
     return tk5_power_pct_from_mv(fn_01e07678());
+}
+
+/* Stock ABI: return batt % at g_ram_0b10+1 (alias tk5_fuel_pct_ram). */
+uint8_t fn_01e075ea(void)
+{
+    return g_ram_0b10[1];
+}
+
+uint8_t tk5_fuel_pct_ram(void)
+{
+    return fn_01e075ea();
+}
+
+/* Stock ABI: scaled bar from g_ram_0b10+1 (alias tk5_fuel_b10_scaled_div). */
+uint8_t fn_01e0779a(void)
+{
+    return tk5_power_scaled_level(g_ram_0b10[1]);
+}
+
+uint8_t tk5_fuel_b10_scaled_div(void)
+{
+    return fn_01e0779a();
 }
 #endif /* !TK5_HOST_TEST */
