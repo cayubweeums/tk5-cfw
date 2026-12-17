@@ -592,6 +592,7 @@ uint32_t fn_01e07678(void); /* REPLACE: fuel sample raw */
 uint32_t fn_01e0049e(uint32_t key); /* asm: leave untipped (goto 004b6) */
 uint32_t fn_01e1761c(uint32_t *obj, uint32_t sample, uint32_t *out); /* REPLACE: BLE float window gate */
 uint32_t fn_01e298c8(uint32_t x, uint32_t y, uint32_t mode); /* REPLACE: softfloat atan-like poly */
+uint32_t fn_01e17996(uint32_t *obj, uint32_t v); /* REPLACE: BLE float gate via 178dc */
 #endif
 
 #ifdef __cplusplus

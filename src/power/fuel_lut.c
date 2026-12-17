@@ -5876,4 +5876,184 @@ uint32_t fn_01e298c8(uint32_t x, uint32_t y, uint32_t mode)
         return fn_01e2ad0c(hi, n);
     }
 }
+
+/* Stock fn_01e17996: BLE float gate via tip 178dc + softfloat. */
+uint32_t fn_01e17996(uint32_t *obj, uint32_t v)
+{
+    uint8_t *base = (uint8_t *)(void *)obj;
+    uint8_t *r14 = base + 8;
+    uint8_t *r11;
+    uint8_t *ctx;
+    uint32_t r10;
+    uint32_t r7;
+    uint32_t r6;
+    uint32_t r8;
+    uint32_t r9 = 0u;
+    uint32_t ctr;
+    uint32_t t;
+    uint32_t t2;
+    uint32_t t3;
+    uint32_t t4;
+    uint32_t t5;
+    uint32_t t6;
+    uint32_t t7;
+    uint8_t *outp;
+    uint16_t h16;
+    uint16_t lim;
+    uint8_t b8;
+    uint8_t b10;
+    uint8_t b14;
+    uint8_t b15;
+
+    r10 = fn_01e178dc((uint32_t *)(void *)(r14 + 44),
+                      (uint32_t *)(void *)(r14 + 12),
+                      (uint32_t *)(void *)(r14 + 28), v);
+    ctx = (uint8_t *)(void *)*(volatile uint32_t *)(void *)(g_ram_3ab0 + 184);
+    r11 = base + 136;
+    lim = *(volatile uint16_t *)(void *)(ctx + 192);
+    lim = (uint16_t)((uint32_t)lim << 2);
+    h16 = *(volatile uint16_t *)(void *)(r11 + 16);
+    if (h16 < lim) {
+        *(volatile uint16_t *)(void *)(r11 + 16) = (uint16_t)(h16 + 1u);
+        return 0u;
+    }
+
+    ctr = (uint32_t)*(volatile uint8_t *)(void *)(r11 + 11) + 1u;
+    *(volatile uint8_t *)(void *)(r11 + 11) = (uint8_t)ctr;
+    r7 = *(volatile uint32_t *)(void *)(r14 + 120);
+    if (fn_01e2b092(r10, r7) >= 1) {
+        *(volatile uint32_t *)(void *)(r14 + 120) = r10;
+        r7 = r10;
+    }
+    r6 = *(volatile uint32_t *)(void *)(r14 + 116);
+    if (!(fn_01e2b08e(r10, r6) > -1)) {
+        *(volatile uint32_t *)(void *)(r14 + 116) = r10;
+        r6 = r10;
+    }
+    r9 = 0u;
+    if (fn_01e2b08e(r10, 0u) > -1)
+        goto store_r10;
+    r8 = *(volatile uint32_t *)(void *)(r14 + 0);
+    if (fn_01e2b032(r8, 0u) < 0)
+        goto store_r10;
+
+    t = fn_01e2baa6(r7, r6);
+    t = fn_01e2b95c(
+        t, fn_01e2bd84(
+               (uint32_t)*(volatile uint16_t *)(void *)(ctx + 236)));
+    r9 = 1u;
+    t = fn_01e2b3c2(
+        t, fn_01e2bd84(r9 << *(volatile uint8_t *)(void *)(ctx + 238)));
+    t = fn_01e2b95c(t, 1148846080u);
+    *(volatile uint32_t *)(void *)(r14 + 124) = t;
+    *(volatile uint32_t *)(void *)(r14 + 120) = 3472883712u;
+    *(volatile uint32_t *)(void *)(r14 + 116) = 1325400064u;
+
+    t2 = fn_01e2b3c2(0x3f800000u,
+                     *(volatile uint32_t *)(void *)(ctx + 124));
+    t3 = fn_01e2baa6(2147483648u, fn_01e2b95c(r10, t2));
+    t4 = fn_01e2b3c2(t3, fn_01e2baa6(r8, r10));
+    *(volatile uint32_t *)(void *)(r14 + 8) = t4;
+
+    b14 = *(volatile uint8_t *)(void *)(r11 + 14);
+    if (b14 == 0u) {
+        *(volatile uint8_t *)(void *)(r11 + 14) = (uint8_t)r9;
+        outp = r14 + 4;
+        r9 = 0u;
+        goto clear_b11;
+    }
+
+    t5 = fn_01e2b3c2(
+        1114636288u,
+        fn_01e2ad0c(*(volatile uint32_t *)(void *)(r14 + 4),
+                    fn_01e2baa6(fn_01e2b95c(fn_01e2bd84((uint32_t)(uint8_t)ctr),
+                                           t2),
+                               t4)));
+    outp = r14 + 4;
+    b15 = *(volatile uint8_t *)(void *)(r11 + 15);
+    if (b15 == 0u) {
+        *(volatile uint8_t *)(void *)(r11 + 15) = 1u;
+        r9 = 0u;
+        goto clear_b11;
+    }
+
+    {
+        uint16_t h4 = *(volatile uint16_t *)(void *)(r11 + 4);
+
+        *(volatile uint16_t *)(void *)(r11 + 4) = (uint16_t)(h4 + 1u);
+    }
+    *(volatile uint8_t *)(void *)(r11 + 13) =
+        (uint8_t)(*(volatile uint8_t *)(void *)(r11 + 13) + 1u);
+    t6 = fn_01e2ad0c(*(volatile uint32_t *)(void *)(r14 + 100), t5);
+    *(volatile uint32_t *)(void *)(r14 + 100) = t6;
+
+    b8 = *(volatile uint8_t *)(void *)(r11 + 8);
+    if (b8 <= 3u) {
+        *(volatile uint8_t *)(void *)(r11 + 8) = (uint8_t)(b8 + 1u);
+        *(volatile uint32_t *)(void *)(base + 92 + ((uint32_t)b8 << 2)) = t5;
+    } else {
+        b10 = *(volatile uint8_t *)(void *)(r11 + 10);
+        {
+            uint32_t *slot =
+                (uint32_t *)(void *)(base + 92 + ((uint32_t)b10 << 2));
+
+            t6 = fn_01e2baa6(t6, slot[0]);
+            *(volatile uint32_t *)(void *)(r14 + 100) = t6;
+            *(volatile uint8_t *)(void *)(r11 + 10) = (uint8_t)(b10 + 1u);
+            slot[0] = t5;
+            if (*(volatile uint8_t *)(void *)(r11 + 10) == 4u)
+                *(volatile uint8_t *)(void *)(r11 + 10) = 0u;
+        }
+    }
+
+    b8 = *(volatile uint8_t *)(void *)(r11 + 8);
+    t7 = fn_01e2bd84((uint32_t)b8);
+    {
+        uint32_t mean = fn_01e2b3c2(
+            *(volatile uint32_t *)(void *)(r14 + 100), t7);
+        uint32_t var = 0u;
+        uint32_t *p = (uint32_t *)(void *)(r14 + 84);
+        uint32_t n = b8;
+
+        *(volatile uint32_t *)(void *)(r14 + 104) = mean;
+        *(volatile uint32_t *)(void *)(r14 + 108) = 0u;
+        while (n != 0u) {
+            uint32_t d = fn_01e2baa6(*p++, mean);
+
+            d = fn_01e2b95c(d, d);
+            var = fn_01e2ad0c(var, d);
+            *(volatile uint32_t *)(void *)(r14 + 108) = var;
+            n -= 1u;
+        }
+        var = fn_01e27410(fn_01e2b3c2(var, t7));
+        *(volatile uint32_t *)(void *)(r14 + 108) = var;
+        if (b8 > 1u) {
+            if (fn_01e2b092(
+                    var, *(volatile uint32_t *)(void *)(r14 + 112)) >= 1) {
+                *(volatile uint16_t *)(void *)(r11 + 2) = 0u;
+                *(volatile uint8_t *)(void *)(r11 + 12) = 0u;
+                {
+                    uint16_t h0 = *(volatile uint16_t *)(void *)(r11 + 0);
+
+                    *(volatile uint16_t *)(void *)(r11 + 0) =
+                        (uint16_t)(h0 + 1u);
+                }
+            } else {
+                uint16_t h2 = *(volatile uint16_t *)(void *)(r11 + 2);
+
+                *(volatile uint16_t *)(void *)(r11 + 2) = (uint16_t)(h2 + 1u);
+                *(volatile uint16_t *)(void *)(r11 + 0) = 0u;
+            }
+        }
+    }
+
+clear_b11:
+    *(volatile uint8_t *)(void *)(r11 + 11) = 0u;
+    *(volatile uint32_t *)(void *)outp =
+        *(volatile uint32_t *)(void *)(r14 + 8);
+
+store_r10:
+    *(volatile uint32_t *)(void *)(r14 + 0) = r10;
+    return r9;
+}
 #endif /* !TK5_HOST_TEST */
