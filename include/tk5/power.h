@@ -540,6 +540,8 @@ int32_t fn_01e2afec(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi);
 int32_t fn_01e2afee(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2ae9c */
 int32_t fn_01e2af24(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 cmp NaN→−1 */
 int32_t fn_01e2aff0(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2af24 */
+uint32_t fn_01e03d44(uint8_t *out, uint32_t ts); /* REPLACE: epoch→civil 8B window */
+void fn_01e03e54(uint8_t *out); /* REPLACE: rtc buf→03d44 via asm 03cf6 */
 #endif
 
 #ifdef __cplusplus

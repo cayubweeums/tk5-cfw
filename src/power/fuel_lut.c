@@ -4122,4 +4122,98 @@ int32_t fn_01e2af24(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
 }
 int32_t fn_01e2aff0(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
     __attribute__((alias("fn_01e2af24")));
+
+/* Asm rtc→epoch helper kept until rom_memcpy path is tip-safe. */
+uint32_t fn_01e03cf6(void);
+
+/* Stock fn_01e03d44 / tk5_fmt_log_a: unix ts → 8B calendar window at out. */
+uint32_t fn_01e03d44(uint8_t *out, uint32_t ts)
+{
+    uint32_t days = ts / 86400u;
+    uint32_t rem = ts % 86400u;
+    uint32_t hour = rem / 3600u;
+    uint32_t sec = rem % 60u;
+    uint32_t min = (rem % 3600u) / 60u;
+    uint32_t year = 2000u;
+    uint32_t leap;
+    uint32_t mon = 13u;
+    uint32_t mdays;
+    uint32_t mon_idx;
+    uint32_t day;
+    uint32_t mon_store;
+    uint32_t y_adj;
+    uint32_t mon_adj;
+    uint32_t wday;
+
+    for (;;) {
+        uint32_t y = year;
+        uint32_t diy;
+
+        if ((y % 400u) == 0u)
+            diy = 366u;
+        else if ((y % 100u) == 0u)
+            diy = 365u;
+        else if ((y & 3u) != 0u)
+            diy = 365u;
+        else
+            diy = 366u;
+        if ((days & 0xffffu) < diy)
+            break;
+        days = (days & 0xffffu) - diy;
+        year++;
+    }
+
+    {
+        uint32_t r0 = ((year % 400u) == 0u) ? 1u : 0u;
+        uint32_t r1 = ((year % 100u) != 0u) ? 1u : 0u;
+        uint32_t r2 = ((year & 3u) == 0u) ? 1u : 0u;
+
+        leap = r0 | (r1 & r2);
+    }
+
+    for (;;) {
+        mon_idx = (mon - 13u) & 0xffu;
+        mdays = fn_01e03c38(leap, mon_idx);
+        if ((days & 0xffffu) < mdays)
+            break;
+        days = (days & 0xffffu) - mdays;
+        mon++;
+    }
+
+    mon_store = mon - 12u;
+    day = days + 1u;
+    mon_adj = mon_store;
+    y_adj = year;
+    if (mon_idx <= 1u) {
+        y_adj = year - 1u;
+        mon_adj = mon;
+    }
+
+    out[0] = (uint8_t)(year & 0xffu);
+    out[1] = (uint8_t)((year >> 8) & 0xffu);
+    out[2] = (uint8_t)mon_store;
+    out[3] = (uint8_t)day;
+    out[4] = (uint8_t)hour;
+    out[5] = (uint8_t)min;
+    out[6] = (uint8_t)sec;
+
+    wday = (uint32_t)(int32_t)(
+        (int32_t)((day & 0xffu) + (mon_adj & 0xffu) * 2u + y_adj
+                  + (y_adj >> 2) - (y_adj / 100u) + (y_adj / 400u)
+                  + ((mon_adj & 0xffu) * 3u + 3u) / 5u)
+        % 7);
+    out[7] = (uint8_t)wday;
+    return wday;
+}
+uint32_t tk5_fmt_log_a(uint8_t *out, uint32_t ts)
+    __attribute__((alias("fn_01e03d44")));
+
+/* Stock fn_01e03e54: store rtc epoch @g_ram_38b0+268 then tip 03d44 (dissolves goto). */
+void fn_01e03e54(uint8_t *out)
+{
+    uint32_t ts = fn_01e03cf6();
+
+    *(volatile uint32_t *)(void *)(g_ram_38b0 + 268) = ts;
+    fn_01e03d44(out, ts);
+}
 #endif /* !TK5_HOST_TEST */
