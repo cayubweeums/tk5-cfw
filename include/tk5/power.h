@@ -625,6 +625,10 @@ tk5_u32x2 fn_01e2b662(uint32_t lo, uint32_t hi, uint32_t count); /* REPLACE: lsh
 uint32_t fn_01e2acd4(uint32_t *obj); /* REPLACE: obj renorm12 via 2acfc+2ae76 */
 uint32_t fn_01e2b396(uint32_t *obj); /* REPLACE: alias → 2acd4 (inline-clz twin) */
 uint32_t fn_01e2b8fa(uint32_t *obj); /* REPLACE: alias → 2acd4 (soft clz_normalize_b) */
+tk5_u32x2 fn_01e2bd58(uint32_t v); /* REPLACE: u32→IEEE64 pair */
+tk5_u32x2 fn_01e2bd7e(void); /* REPLACE: zero pair epilogue for 2bd58 */
+tk5_u32x2 fn_01e2b5c8(int32_t v); /* REPLACE: i32→IEEE64 pair */
+tk5_u32x2 fn_01e2b5fc(void); /* REPLACE: zero pair epilogue for 2b5c8 */
 #endif
 
 #ifdef __cplusplus

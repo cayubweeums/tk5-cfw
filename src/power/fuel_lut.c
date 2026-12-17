@@ -6667,4 +6667,60 @@ uint32_t tk5_fatfs_clz_normalize(uint32_t *obj)
     __attribute__((alias("fn_01e2acd4")));
 uint32_t tk5_fatfs_clz_normalize_b(uint32_t *obj)
     __attribute__((alias("fn_01e2acd4")));
+
+/* Stock fn_01e2bd7e: zero pair epilogue (gate tu11.S:109). Same-TU with 2bd58. */
+tk5_u32x2 fn_01e2bd7e(void)
+{
+    return tip_u32x2(0u, 0u);
+}
+
+/* Stock fn_01e2bd58: u32→IEEE64 mant/exp pair via tip 2ae76 (gate tu11.S:89).
+ * Soft tk5_fatfs_u32_to_ieee_hi; zero path ≡ 2bd7e. */
+tk5_u32x2 fn_01e2bd58(uint32_t v)
+{
+    uint32_t nz;
+    uint32_t msb;
+    tk5_u32x2 sh;
+
+    if (v == 0u)
+        return fn_01e2bd7e();
+    nz = tip_clz32(v);
+    msb = nz ^ 31u;
+    sh = fn_01e2ae76(v, 0u, 52u - msb);
+    sh.hi ^= 1048576u;
+    sh.hi += msb << 20;
+    sh.hi += 0x3FF00000u;
+    return tip_u32x2(sh.lo, sh.hi);
+}
+
+/* Stock fn_01e2b5fc: zero pair epilogue (gate tu05.S:588). Same-TU with 2b5c8. */
+tk5_u32x2 fn_01e2b5fc(void)
+{
+    return tip_u32x2(0u, 0u);
+}
+
+/* Stock fn_01e2b5c8: signed i32→IEEE64 pair via tip 2ae76 (gate tu05.S:562).
+ * Soft tk5_fatfs_i32_to_ieee64; zero path ≡ 2b5fc. */
+tk5_u32x2 fn_01e2b5c8(int32_t v)
+{
+    uint32_t r4 = (uint32_t)v;
+    uint32_t sign;
+    uint32_t absv;
+    uint32_t nz;
+    uint32_t msb;
+    tk5_u32x2 sh;
+
+    if (r4 == 0u)
+        return fn_01e2b5fc();
+    sign = (uint32_t)((int32_t)r4 >> 31);
+    absv = (r4 + sign) ^ sign;
+    nz = tip_clz32(absv);
+    msb = nz ^ 31u;
+    sh = fn_01e2ae76(absv, 0u, 52u - msb);
+    sh.hi ^= 1048576u;
+    sh.hi += msb << 20;
+    sh.hi += 0x3FF00000u;
+    sh.hi |= r4 & 0x80000000u;
+    return tip_u32x2(sh.lo, sh.hi);
+}
 #endif /* !TK5_HOST_TEST */
