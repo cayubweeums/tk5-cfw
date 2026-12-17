@@ -4216,4 +4216,116 @@ void fn_01e03e54(uint8_t *out)
     *(volatile uint32_t *)(void *)(g_ram_38b0 + 268) = ts;
     fn_01e03d44(out, ts);
 }
+
+/* Stock fn_01e2ba9a: epilogue — return packed result in r4. */
+uint32_t fn_01e2ba9a(uint32_t v)
+{
+    return v;
+}
+
+/* Stock fn_01e2b95c: IEEE float32 multiply (softfloat); co-ships 2ba9a. */
+uint32_t fn_01e2b95c(uint32_t a, uint32_t b)
+{
+    const uint32_t mant_mask = 0x7fffffu;
+    uint32_t mant_b = b & mant_mask;
+    uint32_t mant_a = a & mant_mask;
+    uint32_t sign = (b ^ a) & 0x80000000u;
+    uint32_t exp_a = (a >> 23) & 0xffu;
+    uint32_t exp_b = (b >> 23) & 0xffu;
+    int32_t exp;
+    uint32_t denorm_adj = 0;
+    uint32_t lo;
+    uint32_t hi;
+    uint32_t abs_a;
+    uint32_t abs_b;
+
+    if ((exp_a - 1u) > 253u || (exp_b - 1u) >= 254u)
+        goto special;
+
+normal:
+    mant_a |= 0x800000u;
+    {
+        uint32_t mul_a = (mant_b << 8) | 0x80000000u;
+
+        tk5_cross_mul_dual(mul_a, 0u, mant_a, 0u, &lo, &hi);
+    }
+    exp = (int32_t)(exp_a + exp_b + denorm_adj) - 127;
+    if ((hi & 0x800000u) != 0u) {
+        exp += 1;
+        if (exp >= 255)
+            return sign | 0x7f800000u;
+    } else {
+        uint32_t t = (lo >> 31) | (hi << 1);
+
+        lo <<= 1;
+        hi = t;
+        if (exp >= 255)
+            return sign | 0x7f800000u;
+    }
+    if (exp <= 0) {
+        uint32_t sh = (uint32_t)(1 - exp);
+
+        if (sh > 31u)
+            return sign;
+        {
+            uint32_t sticky_src = lo << (32u - sh);
+            uint32_t sticky = sticky_src != 0u ? 1u : 0u;
+            uint32_t frac = (lo >> sh) | (hi << (32u - sh));
+
+            hi >>= sh;
+            lo = frac | sticky;
+        }
+    } else {
+        hi = (hi & mant_mask) | ((uint32_t)exp << 23);
+    }
+    {
+        uint32_t result = sign | hi;
+
+        if (lo < 0x80000001u)
+            return result;
+        if (lo != 0x80000000u)
+            return result + 1u;
+        return result + (hi & 1u);
+    }
+
+special:
+    abs_a = a & 0x7fffffffu;
+    if (abs_a >= 0x7f800001u)
+        return a | 0x400000u;
+    abs_b = b & 0x7fffffffu;
+    if (abs_b >= 0x7f800001u)
+        return b | 0x400000u;
+    if (abs_a == 0x7f800000u) {
+        if (abs_b == 0u)
+            return 0x7fc00000u;
+        return (b & 0x80000000u) ^ a;
+    }
+    if (abs_b == 0x7f800000u) {
+        if (abs_a == 0u)
+            return 0x7fc00000u;
+        return (a & 0x80000000u) ^ b;
+    }
+    if (abs_a == 0u || abs_b == 0u)
+        return sign;
+    /* denorm path: normalize then rejoin normal mul */
+    if ((abs_a >> 23) == 0u) {
+        uint32_t lz = (uint32_t)__builtin_clz(mant_a);
+        uint32_t sh = lz - 8u;
+
+        mant_a <<= sh;
+        denorm_adj = 9u - lz;
+    }
+    if ((abs_b >> 23) == 0u) {
+        uint32_t lz = (uint32_t)__builtin_clz(mant_b);
+        uint32_t sh = lz - 8u;
+
+        denorm_adj += 9u - lz;
+        mant_b <<= sh;
+    }
+    exp_a = (a >> 23) & 0xffu;
+    exp_b = (b >> 23) & 0xffu;
+    goto normal;
+}
+uint32_t tk5_algo_f60_op_7226(uint32_t a, uint32_t b)
+    __attribute__((alias("fn_01e2b95c")));
 #endif /* !TK5_HOST_TEST */

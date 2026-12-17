@@ -542,6 +542,9 @@ int32_t fn_01e2af24(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi);
 int32_t fn_01e2aff0(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* alias → 2af24 */
 uint32_t fn_01e03d44(uint8_t *out, uint32_t ts); /* REPLACE: epoch→civil 8B window */
 void fn_01e03e54(uint8_t *out); /* REPLACE: rtc buf→03d44 via asm 03cf6 */
+uint32_t fn_01e2b95c(uint32_t a, uint32_t b); /* REPLACE: IEEE float32 mul */
+uint32_t fn_01e2ba9a(uint32_t v); /* REPLACE: softfloat mul epilogue return */
+uint32_t tk5_algo_f60_op_7226(uint32_t a, uint32_t b); /* alias of 2b95c */
 #endif
 
 #ifdef __cplusplus
