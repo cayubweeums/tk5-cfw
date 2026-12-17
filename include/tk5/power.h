@@ -619,6 +619,7 @@ uint32_t fn_01e12fe8(uint32_t arg); /* REPLACE: ceil(cross_mul(slot,arg)/1e6) */
 void fn_01e2fbce(void *buf, uint32_t n); /* asm: leave (call-rN sink) */
 void fn_01e2fc0a(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6); /* REPLACE: pkt14→2fbce */
 void fn_01e2ffd0(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6, uint32_t word11); /* REPLACE: pkt14+u32→2fbce */
+void fn_01e3000a(uint8_t *pkt); /* REPLACE: FatFS pkt state demux→2fc0a/2ffd0 */
 #endif
 
 #ifdef __cplusplus

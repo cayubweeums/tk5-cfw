@@ -6552,4 +6552,57 @@ void fn_01e2ffd0(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6, uint32_t wo
     fn_01e2c590(pkt, 11u, word11);
     fn_01e2fbce(pkt, 16u);
 }
+
+/* Stock fn_01e3000a: *g_ram_1104 state demux → tip 2fc0a/2ffd0 (gate tu12.S:546).
+ * Asm uses tbb; tip C is an equivalent switch (no emb .byte table). */
+void fn_01e3000a(uint8_t *pkt)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+    uint32_t st = *(volatile uint32_t *)(void *)(obj + 28);
+    uint32_t b5;
+    uint32_t h0;
+    uint32_t b2;
+    uint32_t word;
+
+    obj[21] = 0u;
+    if (st > 4u)
+        return;
+
+    switch (st) {
+    case 0u:
+        obj[21] = 1u;
+        fn_01e2fc0a(208u,
+                    (uint32_t)pkt[6] | ((uint32_t)pkt[7] << 8),
+                    pkt[5], pkt + 6);
+        break;
+    case 1u:
+    case 2u:
+        b5 = pkt[5];
+        b2 = pkt[2];
+        h0 = (uint32_t)pkt[0] | ((uint32_t)pkt[1] << 8);
+        if ((st == 1u && b2 != 0u) || (st == 2u && b2 == 0u)) {
+            obj[21] = 1u;
+            fn_01e2fc0a(212u, h0, b5, pkt + 6);
+        } else {
+            word = fn_01e2eaf0(obj + 32, 12u);
+            fn_01e2ffd0(210u, h0, b5, pkt + 6, word);
+        }
+        break;
+    case 3u:
+        obj[21] = 1u;
+        fn_01e2fc0a(212u,
+                    (uint32_t)pkt[6] | ((uint32_t)pkt[7] << 8),
+                    pkt[5], pkt + 6);
+        break;
+    case 4u:
+        obj[21] = 1u;
+        word = fn_01e2eaf0(obj + 32, 12u);
+        fn_01e2ffd0(214u,
+                    (uint32_t)pkt[6] | ((uint32_t)pkt[7] << 8),
+                    pkt[5], pkt + 6, word);
+        break;
+    default:
+        break;
+    }
+}
 #endif /* !TK5_HOST_TEST */
