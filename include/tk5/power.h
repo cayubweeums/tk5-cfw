@@ -264,6 +264,8 @@ uint32_t fn_01e0c4ee(void); /* REPLACE: return g_ram_0b10[1] */
 uint32_t fn_01e0a56e(void); /* REPLACE: return [g_ram_3ab0+4] */
 uint32_t fn_01e015ce(void); /* REPLACE: return g_ram_3ab0[80] */
 uint32_t fn_01e185b8(void); /* REPLACE: return g_ram_3ab0[192] */
+uint32_t fn_01e092b8(void); /* REPLACE: return g_ram_3ab0[248] */
+uint32_t fn_01e13e62(void); /* REPLACE: return g_ram_4400[258] */
 #endif
 
 #ifdef __cplusplus
