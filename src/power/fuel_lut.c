@@ -1445,4 +1445,53 @@ uint32_t fn_01e2c8dc(uint32_t v)
 }
 void tk5_settime_half_clamp_store_c8dc(uint32_t v)
     __attribute__((alias("fn_01e2c8dc")));
+
+/* Stock fn_01e2e68a: bit18 of LE u32 at g_ram_10d0[+17]. */
+uint32_t fn_01e2e68a(void)
+{
+    const uint8_t *p = g_ram_10d0;
+    uint32_t w = (uint32_t)p[17] | ((uint32_t)p[18] << 8) |
+                 ((uint32_t)p[19] << 16) | ((uint32_t)p[20] << 24);
+
+    return (w >> 18) & 1u;
+}
+
+/* Stock fn_01e2f992: RMW low byte of *g_ram_1104[+314] from v. */
+void fn_01e2f992(uint32_t v)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+    volatile uint16_t *p = (volatile uint16_t *)(void *)(obj + 314);
+    uint16_t old = *p;
+
+    *p = (uint16_t)((old & 0xff00u) | (v & 15u) | ((v << 4) & 0xffu));
+}
+
+/* Stock fn_01e3e840: scale -h(g_ram_1148+10)<<20 / 24000 into *[obj]+292. */
+void fn_01e3e840(void *obj)
+{
+    uint8_t *inner = *(uint8_t *volatile *)obj;
+    int32_t h =
+        (int32_t)*(const volatile uint16_t *)(void *)(g_ram_1148 + 10);
+    int32_t scaled = ((-h) << 20) / 24000;
+
+    *(volatile int32_t *)(void *)(inner + 292) = scaled;
+}
+void tk5_algo_obj_scale_e840(void *obj) __attribute__((alias("fn_01e3e840")));
+
+/* Stock fn_01e10228: clear g_ram_4240 half+232 and select bytes @+274. */
+void fn_01e10228(void)
+{
+    uint8_t *b = g_ram_4240 + 274;
+
+    *(volatile uint16_t *)(void *)(g_ram_4240 + 232) = 0u;
+    b[0] = 0u;
+    b[1] = 0u;
+    b[5] = 0u;
+    b[6] = 0u;
+    b[7] = 0u;
+    b[10] = 0u;
+    b[11] = 0u;
+    b[12] = 0u;
+    b[15] = 0u;
+}
 #endif /* !TK5_HOST_TEST */

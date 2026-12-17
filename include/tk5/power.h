@@ -359,6 +359,11 @@ void tk5_fatfs_head1104_half_rmw(uint32_t v); /* alias */
 void fn_01e2fb18(uint32_t v); /* REPLACE: bits8-11 RMW via *g_ram_1104+314 */
 uint32_t fn_01e2c8dc(uint32_t v); /* REPLACE: clamp [23,517] → g_ram_10cc */
 void tk5_settime_half_clamp_store_c8dc(uint32_t v); /* alias */
+uint32_t fn_01e2e68a(void); /* REPLACE: bit18 of g_ram_10d0[+17] LE word */
+void fn_01e2f992(uint32_t v); /* REPLACE: RMW *g_ram_1104[+314] low byte */
+void fn_01e3e840(void *obj); /* REPLACE: scale half1148 into *[obj]+292 */
+void tk5_algo_obj_scale_e840(void *obj); /* alias */
+void fn_01e10228(void); /* REPLACE: clear g_ram_4240 fields */
 #endif
 
 #ifdef __cplusplus

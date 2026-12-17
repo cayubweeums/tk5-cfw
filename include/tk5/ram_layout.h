@@ -256,6 +256,7 @@ extern uint8_t g_ram_0c90[]; /* FatFS obj ptr slot (fn_01e2a98a) */
 extern uint8_t g_ram_10c0[]; /* FatFS flag byte (fn_01e2cab4) */
 extern uint8_t g_ram_1fc0[]; /* btstack/FatFS BSS1 base (fn_01e2f438 +533) */
 extern uint8_t g_ram_10cc[]; /* FatFS halfword slot (fn_01e2f40e) */
+extern uint8_t g_ram_10d0[]; /* FatFS byte bank (fn_01e2e68a +17) */
 extern uint8_t g_ram_1104[]; /* object pointer slot (fn_01e2f984) */
 extern uint8_t g_ram_1148[]; /* algo table1148 gate/half (fn_01e3c904) */
 extern uint8_t g_ram_1548[]; /* algo slot cb word (fn_01e3ca18) */
