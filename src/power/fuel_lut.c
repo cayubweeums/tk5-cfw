@@ -1857,4 +1857,47 @@ uint32_t fn_01e327ac(void)
 
     return (cur == (uint32_t)(uintptr_t)slot) ? 1u : 0u;
 }
+
+/* Stock fn_01e34d48: mode0/1/2 update *[obj+12]+0 cursor. */
+uint32_t fn_01e34d48(uint32_t *obj, uint32_t val, uint32_t mode)
+{
+    uint32_t *inner;
+
+    if (obj == 0)
+        return 0u;
+    inner = *(uint32_t *volatile *)(void *)(obj + 3);
+    if (inner == 0)
+        return 0u;
+    if (mode == 2u) {
+        uint32_t base = *(const uint32_t *)(const void *)(inner + 3);
+
+        *(volatile uint32_t *)(void *)inner = base - val;
+    } else if (mode == 1u) {
+        uint32_t cur = *(const uint32_t *)(const void *)inner;
+
+        *(volatile uint32_t *)(void *)inner = cur + val;
+    } else if (mode == 0u) {
+        *(volatile uint32_t *)(void *)inner = val;
+    }
+    return 0u;
+}
+
+/* Stock fn_01e34e12: copy vfs inner fields into out; maybe OR flag. */
+uint32_t fn_01e34e12(uint32_t *obj, uint8_t *out)
+{
+    uint8_t *inner;
+
+    if (obj == 0)
+        return 0u;
+    inner = *(uint8_t *volatile *)(void *)(obj + 3);
+    if (inner == 0)
+        return 0u;
+    if ((((uint32_t)inner[16]) & 15u) == 3u)
+        out[0] = (uint8_t)(out[0] | 4u);
+    *(volatile uint32_t *)(void *)(out + 4) =
+        *(const uint32_t *)(const void *)(inner + 12);
+    *(volatile uint32_t *)(void *)(out + 8) =
+        *(const uint32_t *)(const void *)(inner + 8);
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */

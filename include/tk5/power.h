@@ -391,6 +391,8 @@ void *tk5_fuel_slot_thresh_gt(void); /* alias */
 uint32_t fn_01e300ec(uint32_t mode); /* REPLACE: fatfs flag compare */
 uint32_t fn_01e43faa(uint32_t unused, uint32_t mode, uint32_t val); /* REPLACE: 3ab0[+108] */
 uint32_t fn_01e327ac(void); /* REPLACE: empty-list probe @3cb0+172 */
+uint32_t fn_01e34d48(uint32_t *obj, uint32_t val, uint32_t mode); /* REPLACE: vfs cursor */
+uint32_t fn_01e34e12(uint32_t *obj, uint8_t *out); /* REPLACE: vfs field copy */
 #endif
 
 #ifdef __cplusplus
