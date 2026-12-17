@@ -324,6 +324,12 @@ extern uint8_t g_ram_4640[]; /* history-live slot table (fn_01e13e8a) */
 extern uint8_t g_ram_464c[]; /* PPG measure-time slot cursor (fn_01e0b0c4) */
 extern uint8_t g_ram_46f0[]; /* HRV clear base (fn_01e1dac6 +173) */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
+extern uint8_t g_ram_4e3c[]; /* BT RF IQ/DC cal blob (24 B, syscfg ID 93) */
+extern uint8_t g_ram_4e54[]; /* BT RF AGC mode flag byte (fn_01e3b2fa) */
+extern uint8_t g_ram_4e55[]; /* BT RF 8-rail LDO trim blob (15 B, syscfg ID 93) */
+extern uint8_t g_ram_4e64[]; /* BT RF sleep save ptr (1020 B ANA/WL/RF regs) */
+extern uint8_t g_ram_4e68[]; /* BT RF sleep save ptr (352 B BLE baseband regs) */
+extern uint8_t g_ram_4e70[]; /* active HCI H4 transport ops vtable ptr */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_536d[]; /* crypto slot table (fn_01e426aa) */
