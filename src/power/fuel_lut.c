@@ -5054,4 +5054,82 @@ void fn_01e23f70(uint32_t *obj, uint8_t *opt, uint32_t v)
         }
     }
 }
+
+/* Stock fn_01e2a7e4: libgcc-like float scale (ldexp); folds mid-entry frags. */
+uint32_t fn_01e2a7e4(uint32_t f, int32_t scale)
+{
+    uint32_t absf = f & 0x7fffffffu;
+    int32_t exp;
+    uint32_t bits = f;
+
+    if (absf == 0u)
+        return f;
+
+    if (absf >= 2139095040u) /* 0x7f800000 */
+        return fn_01e2ad0c(f, f);
+
+    exp = (int32_t)(absf >> 23);
+    if (exp == 0) {
+        bits = fn_01e2b95c(f, 1275068416u);
+        if (scale <= -50001) /* signed compare vs 0xFFFEFCAF */
+            return fn_01e2b95c(bits, 228737632u);
+        exp = (int32_t)((bits >> 23) & 0xffu) - 25;
+    }
+
+    exp += scale;
+    if (exp < 255) {
+        if (exp < 1) {
+            if (exp > -23) {
+                uint32_t mant = bits & 2155872255u;
+                uint32_t packed = ((uint32_t)exp << 23) + 209715200u;
+
+                return fn_01e2b95c(packed | mant, 855638016u);
+            }
+            if (scale >= 0xc351) {
+                uint32_t magic = 1900671690u;
+
+                return fn_01e2b95c(fn_01e2a97a(magic, bits), magic);
+            }
+            {
+                uint32_t tiny = 228737632u;
+
+                return fn_01e2b95c(fn_01e2a97a(tiny, bits), tiny);
+            }
+        }
+        {
+            uint32_t mant = bits & 2155872255u;
+
+            return ((uint32_t)exp << 23) | mant;
+        }
+    }
+
+    {
+        uint32_t magic = 1900671690u;
+
+        return fn_01e2b95c(fn_01e2a97a(magic, bits), magic);
+    }
+}
+
+/* Mid-entry frags: only reached via short goto from 2a7e4 (now inlined). */
+uint32_t fn_01e2a856(uint32_t exp, uint32_t f)
+{
+    (void)exp;
+    (void)f;
+    return 0u;
+}
+
+uint32_t fn_01e2a866(int32_t exp, uint32_t f, int32_t scale)
+{
+    (void)exp;
+    (void)f;
+    (void)scale;
+    return 0u;
+}
+
+uint32_t fn_01e2a87c(int32_t exp, uint32_t f)
+{
+    (void)exp;
+    (void)f;
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */
