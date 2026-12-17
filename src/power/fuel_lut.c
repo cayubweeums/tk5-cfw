@@ -5412,4 +5412,68 @@ uint32_t fn_01e280c8(uint32_t f)
 }
 
 uint32_t fn_01e27410(uint32_t f) __attribute__((alias("fn_01e2803e")));
+
+/* Stock fn_01e24110: blend float slots @obj via tip softfloat. */
+uint32_t fn_01e24110(uint32_t *obj, uint32_t x)
+{
+    uint32_t s8 = obj[2];
+    uint32_t t = fn_01e2ad0c(s8, obj[1]);
+    uint32_t q = fn_01e2b3c2(s8, t);
+    uint32_t s12;
+    uint32_t one_m;
+
+    obj[4] = q;
+    s12 = obj[3];
+    s12 = fn_01e2ad0c(s12, fn_01e2b95c(q, fn_01e2baa6(x, s12)));
+    obj[3] = s12;
+    one_m = fn_01e2baa6(1065353216u, q); /* 1.0f - q */
+    obj[2] = fn_01e2ad0c(fn_01e2b95c(one_m, s8), obj[0]);
+    return s12;
+}
+
+/* Stock fn_01e08124: PPG poly then tip-trunc 2bd22. */
+uint32_t fn_01e08124(uint32_t n)
+{
+    uint32_t f = fn_01e2bd84(n);
+    uint32_t a = fn_01e2b95c(f, 1117893427u);
+    uint32_t num = fn_01e2b95c(f, a);
+    uint32_t t = fn_01e2b602(n * 4799u);
+    uint32_t acc = fn_01e2ad0c(fn_01e2baa6(num, t), 1211231744u);
+    uint32_t ns = fn_01e2b602(n * n);
+    uint32_t den = fn_01e2ad0c(fn_01e2ad0c(ns, fn_01e2b95c(f, 3264844923u)),
+                               1161261056u);
+
+    return fn_01e2bd22(fn_01e2b3c2(acc, den));
+}
+
+/* Stock fn_01e24166: mean then mean-square via tip softfloat. */
+void fn_01e24166(uint32_t *arr, uint32_t n, uint32_t *out_var, uint32_t *out_mean)
+{
+    uint32_t sum = 0u;
+    uint32_t i;
+    uint32_t nf;
+    uint32_t mean;
+    uint32_t *p;
+    uint32_t acc;
+
+    p = arr;
+    for (i = 0u; i < n; i++) {
+        sum = fn_01e2ad0c(sum, *p);
+        p += 1;
+    }
+    nf = fn_01e2b602(n);
+    mean = fn_01e2b3c2(sum, nf);
+    *out_mean = mean;
+    *out_var = 0u;
+    acc = 0u;
+    p = arr;
+    for (i = 0u; i < n; i++) {
+        uint32_t d = fn_01e2baa6(mean, *p);
+
+        acc = fn_01e2ad0c(acc, fn_01e2b95c(d, d));
+        *out_var = acc;
+        p += 1;
+    }
+    *out_var = fn_01e2b3c2(acc, nf);
+}
 #endif /* !TK5_HOST_TEST */

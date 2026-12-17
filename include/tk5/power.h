@@ -583,6 +583,9 @@ uint32_t fn_01e280c8(uint32_t f); /* REPLACE: mid-entry stub (neg path) */
 uint32_t fn_01e27410(uint32_t f); /* REPLACE: trampoline → 2803e */
 uint32_t fn_01e2b3c2(uint32_t a, uint32_t b); /* REPLACE: softfloat float32 div */
 uint32_t fn_01e2b534(uint32_t a, uint32_t b); /* REPLACE: mid-entry stub (0/x) */
+uint32_t fn_01e24110(uint32_t *obj, uint32_t x); /* REPLACE: IMU float slot blend */
+uint32_t fn_01e08124(uint32_t n); /* REPLACE: PPG measure poly → i32 */
+void fn_01e24166(uint32_t *arr, uint32_t n, uint32_t *out_var, uint32_t *out_mean); /* REPLACE: mean/var */
 #endif
 
 #ifdef __cplusplus
