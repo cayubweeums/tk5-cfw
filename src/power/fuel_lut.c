@@ -958,4 +958,6 @@ uint32_t fn_01e015ce(void) { return (uint32_t)g_ram_3ab0[80]; }
 uint32_t fn_01e185b8(void) { return (uint32_t)g_ram_3ab0[192]; }
 uint32_t fn_01e092b8(void) { return (uint32_t)g_ram_3ab0[248]; }
 uint32_t fn_01e13e62(void) { return (uint32_t)g_ram_4400[258]; }
+uint32_t fn_01e02f82(void) { return (uint32_t)g_ram_38b0[136]; }
+uint32_t fn_01e13e56(void) { return (uint32_t)g_ram_4400[259]; }
 #endif /* !TK5_HOST_TEST */
