@@ -403,6 +403,13 @@ void tk5_fatfs_head1104_byte_clear_fad6(uint32_t v); /* alias */
 uint32_t fn_01e34d6a(uint32_t *obj); /* REPLACE: vfs load inner+12 */
 uint32_t fn_01e34d78(uint32_t *obj); /* REPLACE: vfs load inner+0 */
 uint32_t fn_01e3fd84(uint32_t *obj); /* REPLACE: claim word@+116 */
+void fn_01e2fb60(void); /* REPLACE: install &fn_01e00c8c @*1104+408 */
+void fn_01e00304(uint16_t *tbl, uint32_t v); /* REPLACE: halfword ring store */
+uint32_t fn_01e32ca8(const uint8_t *p); /* REPLACE: magic HDLE/IDLE pack */
+uint32_t tk5_boot_magic_hdle_32ca8(const uint8_t *p); /* alias */
+void fn_01e2c590(uint8_t *base, uint32_t off, uint32_t v); /* REPLACE: LE u32 store */
+void tk5_fatfs_pkt_tail_fbce(uint8_t *base, uint32_t off, uint32_t v); /* alias */
+void fn_01e11dfc(uint8_t *base, int32_t bit); /* REPLACE: clear bit in half bank */
 #endif
 
 #ifdef __cplusplus

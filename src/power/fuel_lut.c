@@ -1983,4 +1983,69 @@ uint32_t fn_01e3fd84(uint32_t *obj)
     *(volatile uint32_t *)(void *)(obj + 29) = 1u;
     return 1u;
 }
+
+/* Stock fn_01e2fb60: *[g_ram_1104]+408 = &fn_01e00c8c when head non-null. */
+extern void fn_01e00c8c(void);
+
+void fn_01e2fb60(void)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+
+    if (obj == 0)
+        return;
+    *(volatile uint32_t *)(void *)(obj + 408) =
+        (uint32_t)(uintptr_t)&fn_01e00c8c;
+}
+
+/* Stock fn_01e00304: store v at tbl[count]; clamp count to 16 then reset to 1. */
+void fn_01e00304(uint16_t *tbl, uint32_t v)
+{
+    uint32_t n = tbl[0];
+    uint32_t next = n + 1u;
+    uint32_t count = (next > 16u) ? 1u : next;
+
+    tbl[count] = (uint16_t)v;
+    tbl[0] = (uint16_t)count;
+}
+
+/* Stock fn_01e32ca8: pack b[0..3] LE; return 1 iff == 0x454C4449. */
+uint32_t fn_01e32ca8(const uint8_t *p)
+{
+    uint32_t b3 = p[3];
+    uint32_t b2 = p[2];
+    uint32_t b1 = p[1];
+    uint32_t b0 = p[0];
+    uint32_t packed = b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
+
+    return (packed == 0x454C4449u) ? 1u : 0u;
+}
+uint32_t tk5_boot_magic_hdle_32ca8(const uint8_t *p)
+    __attribute__((alias("fn_01e32ca8")));
+
+/* Stock fn_01e2c590: store LE u32 v at base[off..off+3] (16-bit offs). */
+void fn_01e2c590(uint8_t *base, uint32_t off, uint32_t v)
+{
+    base[(uint16_t)off] = (uint8_t)v;
+    base[(uint16_t)(off + 1u)] = (uint8_t)(v >> 8);
+    base[(uint16_t)(off + 2u)] = (uint8_t)(v >> 16);
+    base[(uint16_t)(off + 3u)] = (uint8_t)(v >> 24);
+}
+void tk5_fatfs_pkt_tail_fbce(uint8_t *base, uint32_t off, uint32_t v)
+    __attribute__((alias("fn_01e2c590")));
+
+/* Stock fn_01e11dfc: clear bit in halfword bank (no-op if bit==-1). */
+void fn_01e11dfc(uint8_t *base, int32_t bit)
+{
+    uint32_t off;
+    uint16_t cur;
+    uint32_t shift;
+
+    if (bit == -1)
+        return;
+    off = ((uint32_t)bit >> 3) & 0x1ffffffeU;
+    cur = *(volatile uint16_t *)(void *)(base + off);
+    shift = (uint32_t)bit & 15u;
+    *(volatile uint16_t *)(void *)(base + off) =
+        (uint16_t)(cur & (uint16_t)~(1u << shift));
+}
 #endif /* !TK5_HOST_TEST */
