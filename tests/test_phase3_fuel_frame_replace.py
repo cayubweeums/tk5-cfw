@@ -81,6 +81,23 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_live_store_u16" in replaced, (
         f"missing tk5_live_store_u16 in {info['replaced_syms']}"
     )
+    assert "fn_01e05d82" in replaced, f"missing fn_01e05d82 in {info['replaced_syms']}"
+    assert "tk5_led_ready_05d82" in replaced, (
+        f"missing tk5_led_ready_05d82 in {info['replaced_syms']}"
+    )
+    assert "fn_01e09c84" in replaced, f"missing fn_01e09c84 in {info['replaced_syms']}"
+    assert "tk5_settime_slot_bump" in replaced, (
+        f"missing tk5_settime_slot_bump in {info['replaced_syms']}"
+    )
+    assert "fn_01e04d88" in replaced, f"missing fn_01e04d88 in {info['replaced_syms']}"
+    assert "tk5_led_clear_bytes_04d88" in replaced, (
+        f"missing tk5_led_clear_bytes_04d88 in {info['replaced_syms']}"
+    )
+    assert "fn_01e0cbfa" in replaced, f"missing fn_01e0cbfa in {info['replaced_syms']}"
+    assert "fn_01e03782" in replaced, f"missing fn_01e03782 in {info['replaced_syms']}"
+    assert "tk5_delay_mode_probe_5a02" in replaced, (
+        f"missing tk5_delay_mode_probe_5a02 in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

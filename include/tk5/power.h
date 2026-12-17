@@ -118,6 +118,15 @@ void    fn_01e0f898(uint32_t v, uint8_t *dst); /* REPLACE: LE u32 store */
 void    tk5_live_store_u32(uint32_t v, uint8_t *dst); /* alias of fn_01e0f898 */
 void    fn_01e0f8a8(uint32_t v, uint8_t *dst); /* REPLACE: LE u16 store */
 void    tk5_live_store_u16(uint32_t v, uint8_t *dst); /* alias of fn_01e0f8a8 */
+uint32_t fn_01e05d82(void); /* REPLACE: LED ready @g_ram_4400+335 */
+uint32_t tk5_led_ready_05d82(void); /* alias of fn_01e05d82 */
+uint32_t fn_01e09c84(uint32_t cur); /* REPLACE: settime slot bump */
+uint32_t tk5_settime_slot_bump(uint32_t cur); /* alias of fn_01e09c84 */
+void    fn_01e04d88(void); /* REPLACE: clear g_ram_4a70[33]/[113] */
+void    tk5_led_clear_bytes_04d88(void); /* alias of fn_01e04d88 */
+void    fn_01e0cbfa(void); /* REPLACE: set g_ram_4a70[33]/[113]=1 */
+uint32_t fn_01e03782(void); /* REPLACE: mode probe h[+152]==0x5A02 */
+uint32_t tk5_delay_mode_probe_5a02(void); /* alias of fn_01e03782 */
 #endif
 
 #ifdef __cplusplus

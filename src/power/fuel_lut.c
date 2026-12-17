@@ -341,4 +341,61 @@ void tk5_live_store_u16(uint32_t v, uint8_t *dst)
 {
     fn_01e0f8a8(v, dst);
 }
+
+/* Stock fn_01e05d82: return g_ram_4400[335]. */
+uint32_t fn_01e05d82(void)
+{
+    return (uint32_t)g_ram_4400[335];
+}
+
+uint32_t tk5_led_ready_05d82(void)
+{
+    return fn_01e05d82();
+}
+
+/* Stock fn_01e09c84: bump cur+1 if cur<20 else 0. */
+uint32_t fn_01e09c84(uint32_t cur)
+{
+    if (cur < 20u)
+        return cur + 1u;
+    return 0u;
+}
+
+uint32_t tk5_settime_slot_bump(uint32_t cur)
+{
+    return fn_01e09c84(cur);
+}
+
+/* Stock fn_01e04d88: clear g_ram_4a70[33] and [113]. */
+void fn_01e04d88(void)
+{
+    g_ram_4a70[33] = 0u;
+    g_ram_4a70[113] = 0u;
+}
+
+void tk5_led_clear_bytes_04d88(void)
+{
+    fn_01e04d88();
+}
+
+/* Stock fn_01e0cbfa: set g_ram_4a70[33] and [113] to 1. */
+void fn_01e0cbfa(void)
+{
+    g_ram_4a70[33] = 1u;
+    g_ram_4a70[113] = 1u;
+}
+
+/* Stock fn_01e03782: return 1 iff h[g_ram_38b0+152]==0x5A02. */
+uint32_t fn_01e03782(void)
+{
+    volatile uint16_t *half =
+        (volatile uint16_t *)(void *)(g_ram_38b0 + 152);
+
+    return (*half == 0x5A02u) ? 1u : 0u;
+}
+
+uint32_t tk5_delay_mode_probe_5a02(void)
+{
+    return fn_01e03782();
+}
 #endif /* !TK5_HOST_TEST */
