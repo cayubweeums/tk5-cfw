@@ -110,6 +110,7 @@ void    fn_01e42710(void); /* REPLACE: [g_ram_16e0]=&fn_01e440fe */
 void    fn_01e2cd1e(void); /* REPLACE: [g_ram_21fc]=&fn_01e0109c */
 void    tk5_delay_slot_store_cd1e(void); /* alias of fn_01e2cd1e */
 void    fn_01e31ba0(void); /* REPLACE: [g_ram_248c+52]=&fn_01e0109c */
+void    fn_01e1584c(uint8_t *dst, uint32_t n); /* REPLACE: fill from TRNG */
 #endif
 
 #ifdef __cplusplus

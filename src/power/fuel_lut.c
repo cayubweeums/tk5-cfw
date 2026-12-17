@@ -278,4 +278,18 @@ void fn_01e31ba0(void)
     *(volatile uint32_t *)(void *)(g_ram_248c + 52) =
         (uint32_t)(uintptr_t)fn_01e0109c;
 }
+
+/* Stock fn_01e1584c: fill n bytes from TRNG word @AC632N_MMIO_RAND_BASE. */
+void fn_01e1584c(uint8_t *dst, uint32_t n)
+{
+    volatile uint32_t *src =
+        (volatile uint32_t *)(uintptr_t)AC632N_MMIO_RAND_BASE;
+
+    if (n == 0u)
+        return;
+    do {
+        *dst++ = (uint8_t)*src;
+        n--;
+    } while (n != 0u);
+}
 #endif /* !TK5_HOST_TEST */
