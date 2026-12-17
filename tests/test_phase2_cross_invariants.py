@@ -192,7 +192,9 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "hrm_filter.c",
         "hrv_fft.c",
         "spo2_algo_core.c",
+        "spo2_algo_mid.c",
         "spo2_algo_tail.c",
+        "sleep_fsm.c",
     }
     c_srcs = [p for p in discovered if p.name in tip_names]
     assert {p.name for p in c_srcs} == tip_names, f"tip REPLACE set missing: {c_srcs}"
