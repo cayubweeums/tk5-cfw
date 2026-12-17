@@ -4639,4 +4639,16 @@ uint32_t fn_01e164e6(uint32_t seed, uint32_t *vals, uint32_t n)
     }
     return 0u;
 }
+
+/* Stock fn_01e07650 / tk5_fuel_f_from_u: *slot = a*b + (1-b)*(*slot). */
+void fn_01e07650(uint32_t a, uint32_t b, uint32_t *slot)
+{
+    uint32_t ab = fn_01e2b95c(a, b);
+    uint32_t one_minus_b = fn_01e2baa6(0x3f800000u, b);
+    uint32_t rest = fn_01e2b95c(one_minus_b, *slot);
+
+    *slot = fn_01e2ad0c(ab, rest);
+}
+void tk5_fuel_f_from_u(uint32_t a, uint32_t b, uint32_t *slot)
+    __attribute__((alias("fn_01e07650")));
 #endif /* !TK5_HOST_TEST */

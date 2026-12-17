@@ -562,6 +562,7 @@ uint32_t fn_01e2baa6(uint32_t a, uint32_t b); /* REPLACE: float32 sub via 2ad0c 
 uint32_t fn_01e2ae64(uint32_t a, uint32_t b); /* REPLACE stub: mid-entry folded */
 uint32_t fn_01e2ae6c(uint32_t a, uint32_t b); /* REPLACE stub: mid-entry folded */
 uint32_t fn_01e164e6(uint32_t seed, uint32_t *vals, uint32_t n); /* REPLACE: walk sub+abs+cmp */
+void fn_01e07650(uint32_t a, uint32_t b, uint32_t *slot); /* REPLACE: EMA blend a*b+(1-b)*slot */
 #endif
 
 #ifdef __cplusplus
