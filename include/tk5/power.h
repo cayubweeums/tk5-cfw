@@ -435,6 +435,8 @@ uint32_t fn_01e240d0(void *table, int32_t idx_in); /* REPLACE: wear table index 
 uint32_t tk5_wear_table_index_40d0(void *table, int32_t idx_in); /* alias */
 uint32_t fn_01e079f0(uint32_t year, uint32_t month, uint32_t day); /* REPLACE: weekday 1..7 */
 void fn_01e01e18(uint32_t seed, uint8_t *buf, uint32_t len, uint32_t flag); /* REPLACE: XOR stream */
+void fn_01e3402e(uint8_t *base, uint32_t size); /* REPLACE: userlog obj arena align/init */
+void tk5_userlog_obj_arena_init_402e(uint8_t *base, uint32_t size); /* alias */
 #endif
 
 #ifdef __cplusplus

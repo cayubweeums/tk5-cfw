@@ -2576,4 +2576,50 @@ void fn_01e01e18(uint32_t seed, uint8_t *buf, uint32_t len, uint32_t flag)
         *r1++ = (uint8_t)r4;
     } while (r2 != 0u);
 }
+
+/* Stock fn_01e3402e: align base, init arena header + free list. */
+void fn_01e3402e(uint8_t *base, uint32_t size)
+{
+    uint32_t r2 = (uint32_t)(uintptr_t)base;
+    uint32_t r0;
+    uint32_t r1 = size;
+    uint32_t r3 = 0;
+    uint32_t r4;
+    uint32_t r5;
+    uint32_t r6;
+    uint8_t *obj;
+    uint8_t *blk;
+
+    r0 = r2 & 3u;
+    r0 = 4u - r0;
+    if ((r2 & 3u) == 0u)
+        r0 = 0;
+    r0 += r2;
+    r4 = r0 + 36u;
+    r5 = r4 & 3u;
+    r6 = 4u - r5;
+    r5 = 0;
+    if ((r4 & 3u) != 0u)
+        r5 = r6;
+    r4 += r5;
+    r2 += r1;
+    r2 = r2 - r4;
+
+    obj = (uint8_t *)(uintptr_t)r0;
+    blk = (uint8_t *)(uintptr_t)r4;
+    *(uint32_t *)(blk + 8) = r2;
+    obj[20] = 4;
+    *(uint16_t *)(obj + 22) = (uint16_t)r3;
+    *(uint32_t *)(obj + 28) = r3;
+    *(uint32_t *)(obj + 24) = r1;
+    *(uint32_t *)(obj + 16) = r3;
+    *(uint32_t *)(obj + 0) = r0;
+    *(uint32_t *)(obj + 4) = r0;
+    *(uint32_t *)(obj + 12) = r4;
+    *(uint32_t *)(blk + 0) = r0 + 8u;
+    *(uint32_t *)(blk + 4) = r0 + 8u;
+    *(uint32_t *)(obj + 8) = r4;
+}
+void tk5_userlog_obj_arena_init_402e(uint8_t *base, uint32_t size)
+    __attribute__((alias("fn_01e3402e")));
 #endif /* !TK5_HOST_TEST */
