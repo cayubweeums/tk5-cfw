@@ -203,6 +203,24 @@ void    fn_01e33b7e(void); /* REPLACE: empty rts */
 void    fn_01e3cd18(void); /* REPLACE: empty rts */
 void    fn_01e40dd4(void); /* REPLACE: empty rts */
 void    fn_01e426f6(void); /* REPLACE: empty rts */
+uint32_t fn_01e00434(void); /* REPLACE: return 1 */
+uint32_t fn_01e00b76(void); /* REPLACE: return 1 */
+uint32_t fn_01e00b7a(void); /* REPLACE: return 1 */
+uint32_t fn_01e015ba(void); /* REPLACE: return 0 */
+uint32_t fn_01e015ca(void); /* REPLACE: return 0 */
+uint32_t fn_01e07c58(void); /* REPLACE: return 0 */
+uint32_t fn_01e07c5c(void); /* REPLACE: return 0 */
+uint32_t fn_01e092dc(void); /* REPLACE: return 0 */
+uint32_t fn_01e092e0(void); /* REPLACE: return 0 */
+uint32_t fn_01e095d2(void); /* REPLACE: return 9 */
+uint32_t fn_01e0cbde(void); /* REPLACE: return 0 */
+uint32_t fn_01e0cbe2(void); /* REPLACE: return 0 */
+uint32_t fn_01e0e4c0(void); /* REPLACE: return 0 */
+uint32_t fn_01e0e4c4(void); /* REPLACE: return 1 */
+uint32_t fn_01e12ae0(void); /* REPLACE: return 1 */
+uint32_t fn_01e12b4c(void); /* REPLACE: return 1 */
+uint32_t fn_01e12fb6(void); /* REPLACE: return 0 */
+uint32_t fn_01e21f7e(void); /* REPLACE: return 0 */
 #endif
 
 #ifdef __cplusplus

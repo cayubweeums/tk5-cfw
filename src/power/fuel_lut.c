@@ -862,4 +862,24 @@ void fn_01e33b7e(void) {}
 void fn_01e3cd18(void) {}
 void fn_01e40dd4(void) {}
 void fn_01e426f6(void) {}
+
+/* Return-imm stubs — only tip-wire when asm has no nearby short goto fn_*. */
+uint32_t fn_01e00434(void) { return 1u; }
+uint32_t fn_01e00b76(void) { return 1u; }
+uint32_t fn_01e00b7a(void) { return 1u; }
+uint32_t fn_01e015ba(void) { return 0u; }
+uint32_t fn_01e015ca(void) { return 0u; }
+uint32_t fn_01e07c58(void) { return 0u; }
+uint32_t fn_01e07c5c(void) { return 0u; }
+uint32_t fn_01e092dc(void) { return 0u; }
+uint32_t fn_01e092e0(void) { return 0u; }
+uint32_t fn_01e095d2(void) { return 9u; }
+uint32_t fn_01e0cbde(void) { return 0u; }
+uint32_t fn_01e0cbe2(void) { return 0u; }
+uint32_t fn_01e0e4c0(void) { return 0u; }
+uint32_t fn_01e0e4c4(void) { return 1u; }
+uint32_t fn_01e12ae0(void) { return 1u; }
+uint32_t fn_01e12b4c(void) { return 1u; }
+uint32_t fn_01e12fb6(void) { return 0u; }
+uint32_t fn_01e21f7e(void) { return 0u; }
 #endif /* !TK5_HOST_TEST */
