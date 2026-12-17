@@ -1275,4 +1275,38 @@ void fn_01e2e9aa(void *obj, void *buf)
 }
 void tk5_fatfs_obj_pack_e9aa(void *obj, void *buf)
     __attribute__((alias("fn_01e2e9aa")));
+
+/* Stock fn_01e2e9bc: reverse-copy 6 bytes obj→buf[5..0]. */
+void fn_01e2e9bc(void *obj, void *buf)
+{
+    uint8_t *o = (uint8_t *)obj;
+    uint8_t *b = (uint8_t *)buf;
+    uint32_t i = 5u;
+
+    do {
+        b[i] = *o++;
+        i += (uint32_t)-1;
+    } while (i != (uint32_t)-1);
+}
+void tk5_fatfs_obj_pack_e9bc(void *obj, void *buf)
+    __attribute__((alias("fn_01e2e9bc")));
+
+/* Stock fn_01e2e9ce: return 1 if arg==0 else 0. */
+uint32_t fn_01e2e9ce(uint32_t arg)
+{
+    return arg == 0u ? 1u : 0u;
+}
+
+/* Stock fn_01e2ea54: reverse-copy 6 bytes twin of fn_01e2e9bc. */
+void fn_01e2ea54(void *obj, void *buf)
+{
+    uint8_t *o = (uint8_t *)obj;
+    uint8_t *b = (uint8_t *)buf;
+    uint32_t i = 5u;
+
+    do {
+        b[i] = *o++;
+        i += (uint32_t)-1;
+    } while (i != (uint32_t)-1);
+}
 #endif /* !TK5_HOST_TEST */

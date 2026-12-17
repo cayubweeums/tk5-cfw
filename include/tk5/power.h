@@ -340,6 +340,10 @@ uint32_t fn_01e2e4e0(void); /* REPLACE: OR bit8 g_ram_2220+274; return 0 */
 uint32_t fn_01e2e4f6(void); /* REPLACE: clear bit8 g_ram_2220+274; return 0 */
 void fn_01e2e9aa(void *obj, void *buf); /* REPLACE: reverse-copy 16B */
 void tk5_fatfs_obj_pack_e9aa(void *obj, void *buf); /* alias */
+void fn_01e2e9bc(void *obj, void *buf); /* REPLACE: reverse-copy 6B */
+void tk5_fatfs_obj_pack_e9bc(void *obj, void *buf); /* alias */
+uint32_t fn_01e2e9ce(uint32_t arg); /* REPLACE: return !arg */
+void fn_01e2ea54(void *obj, void *buf); /* REPLACE: reverse-copy 6B twin */
 #endif
 
 #ifdef __cplusplus
