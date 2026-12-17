@@ -162,6 +162,13 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "btstack_hci.c",
         "btstack_l2cap.c",
         "btstack_rfcomm.c",
+        "hci_task.c",
+        "ble_bb_fifo.c",
+        "ble_bb_ctrl.c",
+        "ble_bb_isr.c",
+        "ll_conn.c",
+        "ll_hci_task.c",
+        "ble_crypto.c",
     }
     c_srcs = [p for p in discovered if p.name in tip_names]
     assert {p.name for p in c_srcs} == tip_names, f"tip REPLACE set missing: {c_srcs}"

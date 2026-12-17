@@ -393,6 +393,32 @@ extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
 extern uint8_t g_ram_8850[]; /* algo half packing base addr (fn_01e3a614) */
 extern uint8_t g_ram_eb60[]; /* OTA reboot BT link-state SRAM handoff (0xEB60) */
 extern uint8_t g_ram_fb60[]; /* OTA reboot status SRAM handoff (0xFB60) */
+/* BLE Link Layer & Crypto 30_text2_tu01.S .data & .bss globals */
+extern uint8_t g_ram_154c[]; /* btctrler init/task state */
+extern uint8_t g_ram_160c[]; /* LL connection/adv state ptr */
+extern uint8_t g_ram_1610[]; /* LL config field 0 */
+extern uint8_t g_ram_1614[]; /* LL config field 1 */
+extern uint8_t g_ram_1618[]; /* LL config field 2 */
+extern uint8_t g_ram_1624[]; /* LL local device address / white-list data */
+extern uint8_t g_ram_162a[]; /* LL peer/random address data */
+extern uint8_t g_ram_163e[]; /* LL link_layer version/feature data */
+extern uint8_t g_ram_1665[]; /* LL event mask / flags */
+extern uint8_t g_ram_16cc[]; /* BLE baseband ioctl table/state */
+extern uint8_t g_ram_16d0[]; /* BLE baseband ISR state */
+extern uint8_t g_ram_16d4[]; /* BLE baseband sleep save/PHY state */
+extern uint8_t g_ram_16d8[]; /* BLE crypto AES state */
+extern uint8_t g_ram_16e4[]; /* BLE crypto key/buffer state */
+extern uint8_t g_ram_4e78[]; /* btctrler RX queue / buffer */
+extern uint8_t g_ram_4ea8[]; /* LL HCI event buffer */
+extern uint8_t g_ram_4f30[]; /* LL connection scheduler queue */
+extern uint8_t g_ram_4f48[]; /* LL OS mutex */
+extern uint8_t g_ram_4f98[]; /* LL timer/event pool */
+extern uint8_t g_ram_4fb0[]; /* LL link_layer control block */
+extern uint8_t g_ram_51b0[]; /* LL adv/scan active ptr */
+extern uint8_t g_ram_51b4[]; /* LL adv params block */
+extern uint8_t g_ram_51c3[]; /* LL adv data buffer */
+extern uint8_t g_ram_51e3[]; /* LL scan rsp data buffer */
+extern uint8_t g_ram_5208[]; /* BLE baseband ISR pending flags */
 
 #ifdef __cplusplus
 }
