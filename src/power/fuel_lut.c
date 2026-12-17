@@ -882,4 +882,36 @@ uint32_t fn_01e12ae0(void) { return 1u; }
 uint32_t fn_01e12b4c(void) { return 1u; }
 uint32_t fn_01e12fb6(void) { return 0u; }
 uint32_t fn_01e21f7e(void) { return 0u; }
+
+uint32_t fn_01e2f532(void) { return 0u; }
+uint32_t fn_01e2f536(void) { return 0u; }
+uint32_t fn_01e2f53a(void) { return 0u; }
+uint32_t fn_01e2f5f8(void) { return 0u; }
+uint32_t fn_01e2f5fc(void) { return 0u; }
+uint32_t fn_01e2f600(void) { return 0u; }
+uint32_t fn_01e2f606(void) { return 0u; }
+uint32_t fn_01e2f60a(void) { return 0u; }
+uint32_t fn_01e2f60e(void) { return 0u; }
+uint32_t fn_01e2f612(void) { return 0u; }
+uint32_t fn_01e2f616(void) { return 0u; }
+uint32_t fn_01e2f61a(void) { return 0u; }
+uint32_t fn_01e2f61e(void) { return 0u; }
+uint32_t fn_01e2f622(void) { return 0u; }
+uint32_t fn_01e2f626(void) { return 0u; }
+uint32_t fn_01e2f62a(void) { return 0u; }
+uint32_t fn_01e2f62e(void) { return 0u; }
+uint32_t fn_01e2f632(void) { return 0u; }
+uint32_t fn_01e2f636(void) { return 0u; }
+uint32_t fn_01e2f63a(void) { return 0u; }
+uint32_t fn_01e2f63e(void) { return 0u; }
+uint32_t fn_01e32d5a(void) { return 0u; }
+uint32_t fn_01e3426e(void) { return 0u; }
+uint32_t fn_01e3531c(void) { return 0u; }
+uint32_t fn_01e3ccf6(void) { return 0u; }
+uint32_t fn_01e3ccfa(void) { return 0u; }
+uint32_t fn_01e3ccfe(void) { return 0u; }
+uint32_t fn_01e3cd1a(void) { return 0u; }
+uint32_t fn_01e3cd1e(void) { return 0u; }
+uint32_t fn_01e3cd2c(void) { return 0u; }
+uint32_t fn_01e42c90(void) { return 0u; }
 #endif /* !TK5_HOST_TEST */

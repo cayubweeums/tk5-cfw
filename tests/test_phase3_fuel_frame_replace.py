@@ -243,6 +243,13 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
         "fn_01e12b4c",
         "fn_01e12fb6",
         "fn_01e21f7e",
+        "fn_01e2f53a",
+        "fn_01e3426e",
+        "fn_01e42c90",
+        "fn_01e2f532",
+        "fn_01e3531c",
+        "fn_01e3ccf6",
+        "fn_01e3cd2c",
     ):
         assert sym in replaced, f"missing {sym} in {info['replaced_syms']}"
 
