@@ -48,6 +48,8 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "fn_01e0774a" in replaced, f"missing fn_01e0774a in {info['replaced_syms']}"
     assert "fn_01e075ea" in replaced, f"missing fn_01e075ea in {info['replaced_syms']}"
     assert "fn_01e0779a" in replaced, f"missing fn_01e0779a in {info['replaced_syms']}"
+    assert "fn_01e09590" in replaced, f"missing fn_01e09590 in {info['replaced_syms']}"
+    assert "tk5_charge_flag" in replaced, f"missing tk5_charge_flag in {info['replaced_syms']}"
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"
     assert info["size"] <= MAX_APP_SIZE

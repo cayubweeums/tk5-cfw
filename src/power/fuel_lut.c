@@ -142,6 +142,7 @@ uint8_t tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim)
 
 #if !defined(TK5_HOST_TEST)
 #include "tk5/ram_layout.h"
+#include "ac632n/mmio.h"
 
 /* Stock ABI: sample via fn_01e07678 then LUT (ignores any caller-prepared r0). */
 uint32_t fn_01e07678(void);
@@ -171,5 +172,19 @@ uint8_t fn_01e0779a(void)
 uint8_t tk5_fuel_b10_scaled_div(void)
 {
     return fn_01e0779a();
+}
+
+/* Stock fn_01e09590: (b[0x1A1819] >> 3) & 1. Asm .set tk5_charge_flag drops under REPLACE. */
+int fn_01e09590(void)
+{
+    const uint8_t status =
+        *(const volatile uint8_t *)(uintptr_t)AC632N_MMIO_P33_CHG_STATUS;
+
+    return tk5_power_charge_from_status(status);
+}
+
+int tk5_charge_flag(void)
+{
+    return fn_01e09590();
 }
 #endif /* !TK5_HOST_TEST */

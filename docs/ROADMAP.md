@@ -161,7 +161,7 @@ Safety invariants across all phases:
      - `frame.c` stock TX ABI `fn_01e0f07c` hybrid `REPLACE_*` (alloc + CRC + queue; tests green).
      - `midsleep_userlog.c` + asm `.L_01e1179c` / `CONFIG_TK5_FW_MINOR` ifdefs; `ci_build_release_ufw.py --from-reloc` builds mid-sleep CFW without cave bytes.
      - Host-safe `settime.c` / `getdevicelog.c` + ASan unit coverage.
-   - **Done (tip path):** default `ci_build_release_ufw.py` uses `--from-reloc` with mid-sleep + crc/frame/fuel + `userlog_geom` (`fn_01e343ac` / `fn_01e023ae` / `fn_01e040ae` / `fn_01e352e4` trampoline→asm `fn_01e35084`) REPLACE TUs (app 292528 ≤ 293600; cave packer only via `--legacy-cave-intent`).
+   - **Done (tip path):** default `ci_build_release_ufw.py` uses `--from-reloc` with mid-sleep + crc/frame/fuel + `userlog_geom` (`fn_01e343ac` / `fn_01e023ae` / `fn_01e040ae` / `fn_01e352e4` trampoline→asm `fn_01e35084`) + charge flag `fn_01e09590`/`tk5_charge_flag` REPLACE TUs (app 292544 ≤ 293600; cave packer only via `--legacy-cave-intent`).
    - **Immediate remaining:** carve `fn_01e10cea` (deviceInfo); hold vararg `fn_01e352c6` / whole `fn_01e35084`; do **not** REPLACE whole `fn_01e10ab8` / `fn_01e041a0` yet; delete cave packer once Release has shipped a reloc tip.
 2. **Slice 3.2 — Power, Battery & Low-Level Peripherals (`src/power/`, `src/sensors/adc.c`, `src/sensors/i2c.c`)**
    - Lift ADC sampling/VBAT ratio, fuel gauge LUT/EMA/hysteresis, charge detection, LED PWM wrapper, delay/soft-timers, and power/soft-off events.
