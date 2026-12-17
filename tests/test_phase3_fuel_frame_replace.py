@@ -172,6 +172,18 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_boot_half_store_00cc8" in replaced, (
         f"missing tk5_boot_half_store_00cc8 in {info['replaced_syms']}"
     )
+    assert "fn_01e15e8c" in replaced, f"missing fn_01e15e8c in {info['replaced_syms']}"
+    assert "tk5_wear_obj_byte228_probe" in replaced, (
+        f"missing tk5_wear_obj_byte228_probe in {info['replaced_syms']}"
+    )
+    assert "fn_01e33b00" in replaced, f"missing fn_01e33b00 in {info['replaced_syms']}"
+    assert "tk5_algo_slot_fill256" in replaced, (
+        f"missing tk5_algo_slot_fill256 in {info['replaced_syms']}"
+    )
+    assert "fn_01e0a33e" in replaced, f"missing fn_01e0a33e in {info['replaced_syms']}"
+    assert "tk5_settime_slot_store_a33e" in replaced, (
+        f"missing tk5_settime_slot_store_a33e in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

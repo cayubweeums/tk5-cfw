@@ -165,6 +165,12 @@ uint32_t fn_01e1024c(const uint8_t *obj); /* REPLACE: LE pack b0|b1<<8|b2<<16|b3
 uint32_t tk5_history_be_pack_1024c(const uint8_t *obj); /* soft-name alias */
 void    fn_01e00cc8(uint16_t value, uint32_t mode, uint32_t index); /* REPLACE: half store @g_ram_38b0 */
 void    tk5_boot_half_store_00cc8(uint16_t value, uint32_t mode, uint32_t index); /* soft-name alias */
+uint32_t fn_01e15e8c(void); /* REPLACE: nonzero b[obj+228] via g_ram_3ab0[300] */
+uint32_t tk5_wear_obj_byte228_probe(void); /* stock .set alias */
+void    fn_01e33b00(void *obj, uint32_t v, uint32_t add); /* REPLACE: slot field fill */
+void    tk5_algo_slot_fill256(void *obj, uint32_t v, uint32_t add); /* soft-name alias */
+uint32_t fn_01e0a33e(uint32_t idx, uint32_t val); /* REPLACE: slot store @g_ram_3cb0 */
+uint32_t tk5_settime_slot_store_a33e(uint32_t idx, uint32_t val); /* stock .set alias */
 #endif
 
 #ifdef __cplusplus

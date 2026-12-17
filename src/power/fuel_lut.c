@@ -698,4 +698,57 @@ void tk5_boot_half_store_00cc8(uint16_t value, uint32_t mode, uint32_t index)
 {
     fn_01e00cc8(value, mode, index);
 }
+
+/* Stock fn_01e15e8c: 1 iff b[obj+228]!=0 via g_ram_3ab0[300]. */
+uint32_t fn_01e15e8c(void)
+{
+    uint32_t obj =
+        *(volatile uint32_t *)(void *)(g_ram_3ab0 + 300);
+
+    if (obj == 0u)
+        return 0u;
+    if (*(volatile uint8_t *)(uintptr_t)(obj + 228u) != 0u)
+        return 1u;
+    return 0u;
+}
+
+uint32_t tk5_wear_obj_byte228_probe(void)
+{
+    return fn_01e15e8c();
+}
+
+/* Stock fn_01e33b00: fill slot fields from (v, add). */
+void fn_01e33b00(void *obj, uint32_t v, uint32_t add)
+{
+    uint8_t *b = (uint8_t *)obj;
+
+    *(uint32_t *)(void *)(b + 24) = 0u;
+    *(uint32_t *)(void *)(b + 20) = 0u;
+    *(uint32_t *)(void *)(b + 0) = v;
+    *(uint32_t *)(void *)(b + 8) = v;
+    *(uint32_t *)(void *)(b + 12) = v;
+    *(uint32_t *)(void *)(b + 16) = v;
+    *(uint32_t *)(void *)(b + 4) = v + add;
+    *(uint32_t *)(void *)(b + 28) = add;
+    *(uint32_t *)(void *)(b + 32) = 0u;
+}
+
+void tk5_algo_slot_fill256(void *obj, uint32_t v, uint32_t add)
+{
+    fn_01e33b00(obj, v, add);
+}
+
+/* Stock fn_01e0a33e: if idx>7 return 7 else store val @g_ram_3cb0+idx*4+288. */
+uint32_t fn_01e0a33e(uint32_t idx, uint32_t val)
+{
+    if (idx > 7u)
+        return 7u;
+    *(volatile uint32_t *)(void *)(g_ram_3cb0 + (idx << 2) + 288) = val;
+    return 0u;
+}
+
+uint32_t tk5_settime_slot_store_a33e(uint32_t idx, uint32_t val)
+{
+    return fn_01e0a33e(idx, val);
+}
 #endif /* !TK5_HOST_TEST */
