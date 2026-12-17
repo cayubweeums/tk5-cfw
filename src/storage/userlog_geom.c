@@ -6,6 +6,8 @@
  */
 #include "tk5/storage.h"
 
+#if defined(TK5_HOST_TEST)
+/* Host-only geometry helpers — tip-dead; tip uses fn_* REPLACE bodies below. */
 uint32_t tk5_userlog_seek_off(uint32_t index)
 {
     return index << TK5_USERLOG_RECORD_SHIFT;
@@ -49,6 +51,7 @@ int tk5_userlog_hdr_valid(const tk5_userlog_hdr_t *hdr)
                ? 1
                : 0;
 }
+#endif /* TK5_HOST_TEST */
 
 /* Stock fn_01e343ac: v - [g_ram_3cb0+264] + [g_ram_3cb0+260]. */
 uint32_t tk5_userlog_flash_remap(uint32_t v, uint32_t slot260, uint32_t slot264)
