@@ -603,6 +603,8 @@ uint32_t fn_01e26fc8(uint32_t x); /* REPLACE: softfloat range dispatch twin */
 uint32_t fn_01e271b6(uint32_t x); /* REPLACE: softfloat range dispatch twin */
 uint32_t fn_01e1ad62(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* asm: leave (ro-lit) */
 uint32_t fn_01e27d7a(uint32_t x, uint32_t *out); /* asm: leave (ro-lit) */
+uint32_t fn_01e2741c(uint32_t x); /* REPLACE: softfloat log-like poly */
+uint32_t fn_01e27408(uint32_t x); /* REPLACE: trampoline → 2741c */
 #endif
 
 #ifdef __cplusplus
