@@ -228,4 +228,16 @@ void fn_01e0f068(uint32_t mask)
 
     *slot = tk5_power_mask_clear(*slot, mask);
 }
+
+/* Stock fn_01e44612: bump q while dividend/(q+1) > thresh and q<=lim. */
+uint8_t fn_01e44612(uint32_t dividend, uint32_t thresh, uint32_t lim)
+{
+    return tk5_power_u8_quot_loop(dividend, thresh, lim);
+}
+
+uint8_t tk5_fuel_u8_quot_loop_4612(uint32_t dividend, uint32_t thresh,
+                                   uint32_t lim)
+{
+    return fn_01e44612(dividend, thresh, lim);
+}
 #endif /* !TK5_HOST_TEST */

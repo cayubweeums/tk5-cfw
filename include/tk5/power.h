@@ -102,6 +102,9 @@ void    fn_01e00abc(void);          /* REPLACE: [g_ram_24d0]=[g_ram_5610] */
 void    tk5_pwr_word_mirror_00abc(void); /* alias of fn_01e00abc */
 void    fn_01e0f01c(uint32_t mask); /* REPLACE: [g_ram_38b0+312] |= mask */
 void    fn_01e0f068(uint32_t mask); /* REPLACE: [g_ram_38b0+312] &= ~mask */
+uint8_t fn_01e44612(uint32_t dividend, uint32_t thresh, uint32_t lim);
+uint8_t tk5_fuel_u8_quot_loop_4612(uint32_t dividend, uint32_t thresh,
+                                   uint32_t lim); /* alias of fn_01e44612 */
 #endif
 
 #ifdef __cplusplus
