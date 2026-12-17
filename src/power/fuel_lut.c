@@ -840,4 +840,66 @@ uint32_t fn_01e0e4b4(void)
 
 /* Stock fn_01e0ed6e: return b[g_ram_32cc]. */
 uint32_t fn_01e0ed6e(void) { return (uint32_t)g_ram_32cc[0]; }
+
+/* Stock fn_01e01994: rev8 then >>16 (byteswap low half). */
+uint32_t fn_01e01994(uint32_t v)
+{
+    return (uint32_t)__builtin_bswap16((uint16_t)v);
+}
+
+/* Stock fn_01e043a6: LE u24 store (r0=v, r1=dst). */
+void fn_01e043a6(uint32_t v, uint8_t *dst)
+{
+    dst[0] = (uint8_t)v;
+    dst[1] = (uint8_t)(v >> 8);
+    dst[2] = (uint8_t)(v >> 16);
+}
+
+/* Stock fn_01e043b2: LE u32 store (r0=v, r1=dst). */
+void fn_01e043b2(uint32_t v, uint8_t *dst)
+{
+    dst[0] = (uint8_t)v;
+    dst[1] = (uint8_t)(v >> 8);
+    dst[2] = (uint8_t)(v >> 16);
+    dst[3] = (uint8_t)(v >> 24);
+}
+
+/* Stock fn_01e06c1a: return 1 & ~b[g_ram_38b0+172]. */
+uint32_t fn_01e06c1a(void)
+{
+    return 1u & ~(uint32_t)g_ram_38b0[172];
+}
+
+/* Stock fn_01e09b7a: return [r0+8] - [r0+4]. */
+uint32_t fn_01e09b7a(uint32_t *obj)
+{
+    return obj[2] - obj[1];
+}
+
+/* Stock fn_01e09a12: h[g_ram_38b0+72] |= r0. */
+void fn_01e09a12(uint32_t bits)
+{
+    volatile uint16_t *p = (volatile uint16_t *)(void *)(g_ram_38b0 + 72);
+    *p = (uint16_t)((uint32_t)*p | bits);
+}
+
+/* Stock fn_01e09a24: h[g_ram_38b0+72] &= ~r0. */
+void fn_01e09a24(uint32_t bits)
+{
+    volatile uint16_t *p = (volatile uint16_t *)(void *)(g_ram_38b0 + 72);
+    *p = (uint16_t)((uint32_t)*p & ~bits);
+}
+
+/* Stock fn_01e0c574: clear b[g_ram_38b0+22]. */
+void fn_01e0c574(void) { g_ram_38b0[22] = 0; }
+
+/* Stock fn_01e137c8: clear b[g_ram_7020+52]. */
+void fn_01e137c8(void) { g_ram_7020[52] = 0; }
+
+/* Stock fn_01e02d9a: clear [g_ram_38b0+104]; return 1. */
+uint32_t fn_01e02d9a(void)
+{
+    *(volatile uint32_t *)(void *)(g_ram_38b0 + 104) = 0;
+    return 1u;
+}
 #endif /* !TK5_HOST_TEST */

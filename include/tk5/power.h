@@ -278,6 +278,16 @@ uint32_t fn_01e0a332(void); /* REPLACE: return g_ram_38b0[304] */
 uint32_t fn_01e0a562(void); /* REPLACE: return h[g_ram_38b0+80] */
 uint32_t fn_01e0e4b4(void); /* REPLACE: return [g_ram_29d8+248] */
 uint32_t fn_01e0ed6e(void); /* REPLACE: return g_ram_32cc[0] */
+uint32_t fn_01e01994(uint32_t v); /* REPLACE: bswap16 low half */
+void fn_01e043a6(uint32_t v, uint8_t *dst); /* REPLACE: LE u24 store */
+void fn_01e043b2(uint32_t v, uint8_t *dst); /* REPLACE: LE u32 store */
+uint32_t fn_01e06c1a(void); /* REPLACE: 1 & ~g_ram_38b0[172] */
+uint32_t fn_01e09b7a(uint32_t *obj); /* REPLACE: obj[2]-obj[1] */
+void fn_01e09a12(uint32_t bits); /* REPLACE: OR into h[g_ram_38b0+72] */
+void fn_01e09a24(uint32_t bits); /* REPLACE: AND-NOT into h[g_ram_38b0+72] */
+void fn_01e0c574(void); /* REPLACE: clear g_ram_38b0[22] */
+void fn_01e137c8(void); /* REPLACE: clear g_ram_7020[52] */
+uint32_t fn_01e02d9a(void); /* REPLACE: clear [g_ram_38b0+104]; return 1 */
 #endif
 
 #ifdef __cplusplus
