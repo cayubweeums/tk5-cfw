@@ -1,0 +1,1100 @@
+{
+  "total_unique_addrs": 102,
+  "total_refs": 269,
+  "pages": [
+    {
+      "page": "0x1a0f00",
+      "reg_count": 5,
+      "total_refs": 10,
+      "registers": [
+        {
+          "addr": "0x1a0f6f",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e12970"
+          ]
+        },
+        {
+          "addr": "0x1a0fac",
+          "refs": 2,
+          "sample_callers": [
+            "0x2006102",
+            "0x2006216"
+          ]
+        },
+        {
+          "addr": "0x1a0fad",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e13f5e"
+          ]
+        },
+        {
+          "addr": "0x1a0fb1",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e0ee9a"
+          ]
+        },
+        {
+          "addr": "0x1a0fb3",
+          "refs": 5,
+          "sample_callers": [
+            "0x1e039a4",
+            "0x1e03a4a",
+            "0x1e03b3e",
+            "0x1e12aec",
+            "0x1e13ef8"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1a1800",
+      "reg_count": 23,
+      "total_refs": 37,
+      "registers": [
+        {
+          "addr": "0x1a1811",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e134e0",
+            "0x200625e"
+          ]
+        },
+        {
+          "addr": "0x1a1817",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e13eca",
+            "0x1e32eb6",
+            "0x1e44b04"
+          ]
+        },
+        {
+          "addr": "0x1a1819",
+          "refs": 4,
+          "sample_callers": [
+            "0x1e0067a",
+            "0x1e00806",
+            "0x1e0099a",
+            "0x1e09590"
+          ]
+        },
+        {
+          "addr": "0x1a181a",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e06a88",
+            "0x1e06bae"
+          ]
+        },
+        {
+          "addr": "0x1a181b",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e004d6"
+          ]
+        },
+        {
+          "addr": "0x1a1830",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e122a6"
+          ]
+        },
+        {
+          "addr": "0x1a1845",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e0ed8e"
+          ]
+        },
+        {
+          "addr": "0x1a1848",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e12116",
+            "0x1e1378e",
+            "0x1e13c14"
+          ]
+        },
+        {
+          "addr": "0x1a184a",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e00b92",
+            "0x1e1249a"
+          ]
+        },
+        {
+          "addr": "0x1a1850",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e05bfc",
+            "0x1e0e390"
+          ]
+        },
+        {
+          "addr": "0x1a1852",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e0e330"
+          ]
+        },
+        {
+          "addr": "0x1a1861",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e13ad6",
+            "0x1e13aec"
+          ]
+        },
+        {
+          "addr": "0x1a1862",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e13ac6"
+          ]
+        },
+        {
+          "addr": "0x1a1890",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e005ca"
+          ]
+        },
+        {
+          "addr": "0x1a1892",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e12102",
+            "0x1e1379a"
+          ]
+        },
+        {
+          "addr": "0x1a1894",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e0025c",
+            "0x1e13d80"
+          ]
+        },
+        {
+          "addr": "0x1a1895",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e33370"
+          ]
+        },
+        {
+          "addr": "0x1a1896",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e446f4"
+          ]
+        },
+        {
+          "addr": "0x1a1897",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e00522"
+          ]
+        },
+        {
+          "addr": "0x1a18a0",
+          "refs": 1,
+          "sample_callers": [
+            "0x200587e"
+          ]
+        },
+        {
+          "addr": "0x1a18b0",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e13e2c"
+          ]
+        },
+        {
+          "addr": "0x1a18c0",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e12122"
+          ]
+        },
+        {
+          "addr": "0x1a18d0",
+          "refs": 1,
+          "sample_callers": [
+            "0x2006226"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1a1f00",
+      "reg_count": 9,
+      "total_refs": 19,
+      "registers": [
+        {
+          "addr": "0x1a1f80",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e130d2"
+          ]
+        },
+        {
+          "addr": "0x1a1f88",
+          "refs": 5,
+          "sample_callers": [
+            "0x1e023ae",
+            "0x1e1302e",
+            "0x1e1303c",
+            "0x1e130f4",
+            "0x1e32f1c"
+          ]
+        },
+        {
+          "addr": "0x1a1fd1",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e12ecc",
+            "0x1e32f66"
+          ]
+        },
+        {
+          "addr": "0x1a1fd2",
+          "refs": 1,
+          "sample_callers": [
+            "0x2006dd6"
+          ]
+        },
+        {
+          "addr": "0x1a1fd3",
+          "refs": 5,
+          "sample_callers": [
+            "0x1e12c92",
+            "0x1e12d7c",
+            "0x1e12e78",
+            "0x1e12e86",
+            "0x1e12fba"
+          ]
+        },
+        {
+          "addr": "0x1a1fd4",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e12f1a"
+          ]
+        },
+        {
+          "addr": "0x1a1fe1",
+          "refs": 1,
+          "sample_callers": [
+            "0x2006118"
+          ]
+        },
+        {
+          "addr": "0x1a1ff3",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e129ca",
+            "0x1e1354c"
+          ]
+        },
+        {
+          "addr": "0x1a1ff4",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e1310e"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1b0300",
+      "reg_count": 1,
+      "total_refs": 2,
+      "registers": [
+        {
+          "addr": "0x1b03fc",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e03644",
+            "0x1e132a2"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1b0500",
+      "reg_count": 1,
+      "total_refs": 4,
+      "registers": [
+        {
+          "addr": "0x1b0500",
+          "refs": 4,
+          "sample_callers": [
+            "0x20058bc",
+            "0x20060aa",
+            "0x2006150",
+            "0x2006db6"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1be000",
+      "reg_count": 2,
+      "total_refs": 7,
+      "registers": [
+        {
+          "addr": "0x1be0ec",
+          "refs": 5,
+          "sample_callers": [
+            "0x1e32d7c",
+            "0x1e32d88",
+            "0x1e3388c",
+            "0x1e33906",
+            "0x1e33ac8"
+          ]
+        },
+        {
+          "addr": "0x1be0f0",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e3384a",
+            "0x200564a"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1be100",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1be1c0",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e13394"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1be200",
+      "reg_count": 1,
+      "total_refs": 3,
+      "registers": [
+        {
+          "addr": "0x1be200",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e03630",
+            "0x2005794",
+            "0x20057e6"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1be400",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1be400",
+          "refs": 1,
+          "sample_callers": [
+            "0x20058ae"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1c0000",
+      "reg_count": 3,
+      "total_refs": 4,
+      "registers": [
+        {
+          "addr": "0x1c0004",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e42c3a",
+            "0x1e42c6c"
+          ]
+        },
+        {
+          "addr": "0x1c00b4",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3a91c"
+          ]
+        },
+        {
+          "addr": "0x1c00c0",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e42ce6"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1c0100",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1c0120",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3a9c6"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1c8000",
+      "reg_count": 4,
+      "total_refs": 18,
+      "registers": [
+        {
+          "addr": "0x1c800c",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3eb1a"
+          ]
+        },
+        {
+          "addr": "0x1c801c",
+          "refs": 10,
+          "sample_callers": [
+            "0x1e3ce56",
+            "0x1e3cf16",
+            "0x1e3cfac",
+            "0x1e3d218",
+            "0x1e3d256"
+          ]
+        },
+        {
+          "addr": "0x1c8028",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e3cdda",
+            "0x1e3e862",
+            "0x1e3f48e"
+          ]
+        },
+        {
+          "addr": "0x1c8038",
+          "refs": 4,
+          "sample_callers": [
+            "0x1e3f604",
+            "0x1e3f710",
+            "0x1e3f82e",
+            "0x1e3f94e"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1cc400",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1cc472",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e27846"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1cfc00",
+      "reg_count": 8,
+      "total_refs": 10,
+      "registers": [
+        {
+          "addr": "0x1cfc00",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e3a90e",
+            "0x1e3aa10",
+            "0x1e3b36c"
+          ]
+        },
+        {
+          "addr": "0x1cfc08",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3abae"
+          ]
+        },
+        {
+          "addr": "0x1cfc44",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e42cde"
+          ]
+        },
+        {
+          "addr": "0x1cfc6c",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3c9d4"
+          ]
+        },
+        {
+          "addr": "0x1cfc70",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3f6d2"
+          ]
+        },
+        {
+          "addr": "0x1cfc7c",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3a9bc"
+          ]
+        },
+        {
+          "addr": "0x1cfc80",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3d31e"
+          ]
+        },
+        {
+          "addr": "0x1cfcac",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3b284"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1cfd00",
+      "reg_count": 2,
+      "total_refs": 2,
+      "registers": [
+        {
+          "addr": "0x1cfd80",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3a646"
+          ]
+        },
+        {
+          "addr": "0x1cfdc0",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3ad46"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e0000",
+      "reg_count": 3,
+      "total_refs": 7,
+      "registers": [
+        {
+          "addr": "0x1e0008",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e4481a"
+          ]
+        },
+        {
+          "addr": "0x1e000c",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e0edd8",
+            "0x1e448b6",
+            "0x1e44982"
+          ]
+        },
+        {
+          "addr": "0x1e0010",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e3a96a",
+            "0x1e3b326",
+            "0x1e3c8d8"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e0400",
+      "reg_count": 1,
+      "total_refs": 3,
+      "registers": [
+        {
+          "addr": "0x1e0400",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e00a42",
+            "0x1e095dc",
+            "0x2006328"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e0500",
+      "reg_count": 1,
+      "total_refs": 8,
+      "registers": [
+        {
+          "addr": "0x1e0500",
+          "refs": 8,
+          "sample_callers": [
+            "0x1e0093a",
+            "0x1e00960",
+            "0x1e123d6",
+            "0x1e123f6",
+            "0x1e1243e"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e1100",
+      "reg_count": 2,
+      "total_refs": 4,
+      "registers": [
+        {
+          "addr": "0x1e1100",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e12f70"
+          ]
+        },
+        {
+          "addr": "0x1e1104",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e3308c",
+            "0x1e33108",
+            "0x1e331d6"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e1800",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1e1800",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e121c8"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e1900",
+      "reg_count": 3,
+      "total_refs": 20,
+      "registers": [
+        {
+          "addr": "0x1e1900",
+          "refs": 13,
+          "sample_callers": [
+            "0x1e3a8ec",
+            "0x1e3a9da",
+            "0x1e3aa66",
+            "0x1e3ac9c",
+            "0x1e3ad1c"
+          ]
+        },
+        {
+          "addr": "0x1e1908",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e3ac32"
+          ]
+        },
+        {
+          "addr": "0x1e1920",
+          "refs": 6,
+          "sample_callers": [
+            "0x1e33442",
+            "0x1e33474",
+            "0x1e33550",
+            "0x1e33568",
+            "0x2006c12"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e1c00",
+      "reg_count": 1,
+      "total_refs": 11,
+      "registers": [
+        {
+          "addr": "0x1e1c00",
+          "refs": 11,
+          "sample_callers": [
+            "0x1e1305a",
+            "0x2005940",
+            "0x200597e",
+            "0x20059a6",
+            "0x20059fa"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e3100",
+      "reg_count": 1,
+      "total_refs": 5,
+      "registers": [
+        {
+          "addr": "0x1e3100",
+          "refs": 5,
+          "sample_callers": [
+            "0x1e002c8",
+            "0x1e00330",
+            "0x1e00408",
+            "0x1e0b0fa",
+            "0x1e14058"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e3500",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1e3500",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e01e78"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e3600",
+      "reg_count": 1,
+      "total_refs": 4,
+      "registers": [
+        {
+          "addr": "0x1e3600",
+          "refs": 4,
+          "sample_callers": [
+            "0x1e12b5a",
+            "0x1e12b76",
+            "0x1e12b94",
+            "0x1e13682"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e3b00",
+      "reg_count": 1,
+      "total_refs": 6,
+      "registers": [
+        {
+          "addr": "0x1e3b00",
+          "refs": 6,
+          "sample_callers": [
+            "0x1e1584e",
+            "0x1e15a7a",
+            "0x1e2fa22",
+            "0x1e3fc38",
+            "0x1e40480"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e3e00",
+      "reg_count": 2,
+      "total_refs": 3,
+      "registers": [
+        {
+          "addr": "0x1e3e00",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e32fa8",
+            "0x20060f8"
+          ]
+        },
+        {
+          "addr": "0x1e3e04",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e130be"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e4100",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1e4104",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e42cf8"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e4300",
+      "reg_count": 1,
+      "total_refs": 2,
+      "registers": [
+        {
+          "addr": "0x1e4300",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e145ce",
+            "0x1e158f4"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e4700",
+      "reg_count": 2,
+      "total_refs": 2,
+      "registers": [
+        {
+          "addr": "0x1e4700",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e33484"
+          ]
+        },
+        {
+          "addr": "0x1e470c",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e44768"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e5000",
+      "reg_count": 3,
+      "total_refs": 9,
+      "registers": [
+        {
+          "addr": "0x1e5000",
+          "refs": 5,
+          "sample_callers": [
+            "0x1e07d2a",
+            "0x1e07d78",
+            "0x1e07e38",
+            "0x1e07e9a",
+            "0x1e09de0"
+          ]
+        },
+        {
+          "addr": "0x1e5008",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e06fe2",
+            "0x1e0e404",
+            "0x1e123ae"
+          ]
+        },
+        {
+          "addr": "0x1e500c",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e13bb6"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e5100",
+      "reg_count": 3,
+      "total_refs": 4,
+      "registers": [
+        {
+          "addr": "0x1e5100",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e05cde"
+          ]
+        },
+        {
+          "addr": "0x1e5104",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e08082"
+          ]
+        },
+        {
+          "addr": "0x1e5108",
+          "refs": 2,
+          "sample_callers": [
+            "0x1e0d708",
+            "0x1e335da"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e5300",
+      "reg_count": 1,
+      "total_refs": 25,
+      "registers": [
+        {
+          "addr": "0x1e5300",
+          "refs": 25,
+          "sample_callers": [
+            "0x1e139fc",
+            "0x20058d4",
+            "0x2005d20",
+            "0x2005d84",
+            "0x2005e5e"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e5400",
+      "reg_count": 2,
+      "total_refs": 7,
+      "registers": [
+        {
+          "addr": "0x1e5400",
+          "refs": 6,
+          "sample_callers": [
+            "0x1e11e26",
+            "0x1e11ec8",
+            "0x1e11f50",
+            "0x1e11fd8",
+            "0x1e12060"
+          ]
+        },
+        {
+          "addr": "0x1e5414",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e122c8"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e5600",
+      "reg_count": 2,
+      "total_refs": 6,
+      "registers": [
+        {
+          "addr": "0x1e5614",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e12386"
+          ]
+        },
+        {
+          "addr": "0x1e5650",
+          "refs": 5,
+          "sample_callers": [
+            "0x2005920",
+            "0x2005ce2",
+            "0x2005f88",
+            "0x2005fdc",
+            "0x200672e"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1e8400",
+      "reg_count": 1,
+      "total_refs": 1,
+      "registers": [
+        {
+          "addr": "0x1e8480",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e09f52"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1f0200",
+      "reg_count": 4,
+      "total_refs": 16,
+      "registers": [
+        {
+          "addr": "0x1f0200",
+          "refs": 13,
+          "sample_callers": [
+            "0x1e44934",
+            "0x20058c8",
+            "0x2005918",
+            "0x200599e",
+            "0x2005a28"
+          ]
+        },
+        {
+          "addr": "0x1f0204",
+          "refs": 1,
+          "sample_callers": [
+            "0x20062f4"
+          ]
+        },
+        {
+          "addr": "0x1f0214",
+          "refs": 1,
+          "sample_callers": [
+            "0x1e02000"
+          ]
+        },
+        {
+          "addr": "0x1f021c",
+          "refs": 1,
+          "sample_callers": [
+            "0x2006bf4"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "0x1f2100",
+      "reg_count": 1,
+      "total_refs": 3,
+      "registers": [
+        {
+          "addr": "0x1f2100",
+          "refs": 3,
+          "sample_callers": [
+            "0x1e3a960",
+            "0x1e3b304",
+            "0x1e3c8b8"
+          ]
+        }
+      ]
+    }
+  ]
+}
