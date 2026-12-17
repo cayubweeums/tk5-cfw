@@ -166,6 +166,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "ble_bb_fifo.c",
         "ble_bb_ctrl.c",
         "ble_bb_isr.c",
+        "ll_pdu.c",
         "ll_conn.c",
         "ll_hci_task.c",
         "ble_crypto.c",
