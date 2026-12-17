@@ -569,6 +569,7 @@ uint32_t fn_01e178dc(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v); /* RE
 uint32_t fn_01e17566(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v); /* REPLACE: twin mul/add walk */
 uint32_t fn_01e297e0(uint32_t x, uint32_t y, uint32_t mode); /* REPLACE: softfloat poly mul/add/sub */
 uint32_t fn_01e29154(uint32_t x, uint32_t y); /* REPLACE: softfloat poly twin of 297e0 */
+void fn_01e23f70(uint32_t *obj, uint8_t *opt, uint32_t v); /* REPLACE: IMU sleep SpO2 float walk */
 #endif
 
 #ifdef __cplusplus

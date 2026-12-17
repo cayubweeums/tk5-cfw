@@ -4939,4 +4939,119 @@ uint32_t fn_01e29154(uint32_t x, uint32_t y)
         }
     }
 }
+
+/* Stock fn_01e23f70: IMU/sleep SpO2 float rings + g_ram_3ab0 table walk. */
+void fn_01e23f70(uint32_t *obj, uint8_t *opt, uint32_t v)
+{
+    uint8_t *base = (uint8_t *)(void *)obj;
+    int16_t idx;
+    uint16_t uidx;
+    uint32_t *slot;
+    uint32_t t;
+    uint32_t prev64;
+    uint32_t old68;
+    uint32_t old72;
+    uint32_t *p;
+    int k;
+    uint32_t *tbl;
+    uint32_t *hdr;
+    uint32_t off;
+    uint32_t acc;
+    uint32_t rhs;
+
+    idx = *(volatile int16_t *)(void *)(base + 20);
+    slot = (uint32_t *)(void *)(base + ((uint32_t)idx << 2));
+    t = fn_01e2baa6(v, slot[1]);
+    obj[0] = fn_01e2ad0c(obj[0], t);
+    slot[1] = v;
+    uidx = *(volatile uint16_t *)(void *)(base + 20);
+    {
+        uint32_t next = (uint32_t)uidx + 1u;
+        uint32_t wrap = (uint32_t)uidx + (uint32_t)-3;
+
+        if ((int16_t)(uint16_t)next > 3)
+            *(volatile uint16_t *)(void *)(base + 20) = (uint16_t)wrap;
+        else
+            *(volatile uint16_t *)(void *)(base + 20) = (uint16_t)next;
+    }
+
+    idx = *(volatile int16_t *)(void *)(base + 60);
+    slot = (uint32_t *)(void *)(base + ((uint32_t)idx << 2));
+    t = fn_01e2baa6(obj[0],
+                    *(uint32_t *)(void *)((uint8_t *)(void *)slot + 28));
+    obj[6] = fn_01e2ad0c(obj[6], t);
+    t = fn_01e2b95c(obj[6], 1023410176u);
+    t = fn_01e2ad0c(t, 925353388u);
+    obj[16] = t;
+    *(uint32_t *)(void *)((uint8_t *)(void *)slot + 28) = obj[0];
+    uidx = *(volatile uint16_t *)(void *)(base + 60);
+    {
+        uint32_t next = (uint32_t)uidx + 1u;
+        uint32_t wrap = (uint32_t)uidx + (uint32_t)-7;
+
+        if ((int16_t)(uint16_t)next > 7)
+            *(volatile uint16_t *)(void *)(base + 60) = (uint16_t)wrap;
+        else
+            *(volatile uint16_t *)(void *)(base + 60) = (uint16_t)next;
+    }
+
+    prev64 = obj[16];
+    old72 = obj[18];
+    old68 = obj[17];
+    obj[17] = prev64;
+    p = (uint32_t *)(void *)(base + 92);
+    for (k = 2; k > 0; k--) {
+        p = (uint32_t *)(void *)((uint8_t *)(void *)p - 16);
+        p[1] = p[0];
+        p[4] = p[3];
+        p = (uint32_t *)(void *)((uint8_t *)(void *)p + 12);
+    }
+    t = fn_01e2b95c(old72, 1064834800u);
+    t = fn_01e2ad0c(fn_01e2baa6(prev64, old68), t);
+    obj[18] = t;
+
+    hdr = *(uint32_t **)(void *)(g_ram_3ab0 + 280);
+    tbl = *(uint32_t **)(void *)((uint8_t *)(void *)hdr + 4);
+    obj[21] = 0u;
+    acc = 0u;
+    /* Mid-entry first mul uses leftover obj[18] as r1 (just stored). */
+    rhs = obj[18];
+    off = 0u;
+    for (;;) {
+        t = fn_01e2b95c(*(uint32_t *)(void *)((uint8_t *)(void *)tbl + off), rhs);
+        acc = fn_01e2ad0c(acc, t);
+        obj[21] = acc;
+        if (off == 8u)
+            break;
+        rhs = *(uint32_t *)(void *)(base + 76 + off);
+        off += 4u;
+    }
+
+    tbl = (uint32_t *)(void *)((uint8_t *)(void *)tbl + 12);
+    for (off = 0u; off != 8u; ) {
+        t = fn_01e2b95c(*(uint32_t *)(void *)((uint8_t *)(void *)tbl + off),
+                        *(uint32_t *)(void *)(base + 88 + off));
+        acc = fn_01e2baa6(acc, t);
+        off += 4u;
+        obj[21] = acc;
+    }
+
+    if (opt != 0) {
+        int16_t oi = *(volatile int16_t *)(void *)(opt + 100);
+        uint16_t ou;
+
+        *(uint32_t *)(void *)(opt + ((uint32_t)oi << 2)) = acc;
+        ou = *(volatile uint16_t *)(void *)(opt + 100);
+        {
+            uint32_t next = (uint32_t)ou + 1u;
+
+            *(volatile uint16_t *)(void *)(opt + 100) = (uint16_t)next;
+            if ((int16_t)(uint16_t)next >= 25) {
+                uint32_t wrap = (uint32_t)ou + (uint32_t)-24;
+
+                *(volatile uint16_t *)(void *)(opt + 100) = (uint16_t)wrap;
+            }
+        }
+    }
+}
 #endif /* !TK5_HOST_TEST */
