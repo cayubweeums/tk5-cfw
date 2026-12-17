@@ -34,6 +34,33 @@ typedef struct {
     uint8_t           mounted;
 } tk5_fatfs_ctx_t;
 
+/* History stream bank ids (FUN_01e1095e) + hi=5 ftypes. */
+#define TK5_STREAM_SPORT       0x00u
+#define TK5_STREAM_SLEEP       0x01u
+#define TK5_STREAM_HEART       0x02u
+#define TK5_STREAM_BLOOD       0x03u
+#define TK5_STREAM_ALL         0x15u
+#define TK5_STREAM_BODY        0x18u
+
+#define TK5_HIST_FTYPE_SPORT   0x0502u
+#define TK5_HIST_FTYPE_SLEEP   0x0504u
+#define TK5_HIST_FTYPE_HEART   0x0506u
+#define TK5_HIST_FTYPE_BLOOD   0x0508u
+#define TK5_HIST_FTYPE_ALL     0x0509u
+#define TK5_HIST_FTYPE_BODY    0x0533u
+
+#define TK5_HIST_SPORT_REC     14u
+#define TK5_HIST_HEART_REC     6u
+#define TK5_HIST_BLOOD_REC     8u
+#define TK5_HIST_ALL_REC       0x14u
+#define TK5_HIST_BODY_REC      0x1cu
+
+uint16_t    tk5_stream_record_bytes(uint8_t stream_id);
+const char *tk5_stream_name(uint8_t stream_id);
+const char *tk5_history_name(uint16_t ftype);
+int         tk5_history_stream_id(uint16_t ftype); /* -1 if unknown */
+uint32_t    tk5_orbit_day_total(uint32_t sport_bucket_sum, uint32_t all_steps_day);
+
 /* Record byte offset in USERLOG file: index << 6 (64B records). */
 uint32_t tk5_userlog_seek_off(uint32_t index);
 

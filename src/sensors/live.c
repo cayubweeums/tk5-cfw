@@ -3,6 +3,8 @@
  * Soft: src/ycbt/live_tx_fw.c / live_tx_hr_fw.c. Header layout
  * [0]=6 [1]=lo [2]=len [3]=0; value @4. No BLE alloc/TX — no tip REPLACE.
  */
+#include <stddef.h>
+
 #include "tk5/sensors.h"
 
 const char *tk5_live_ftype_name(uint16_t ftype)

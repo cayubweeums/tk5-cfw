@@ -795,6 +795,33 @@ static void test_sleep_tags_records_and_midsleep(void)
 }
 
 /* =========================================================================
+ * 7b. History stream / ftype map (src/storage/history.c — Slice 3.4)
+ * ========================================================================= */
+static void test_history_stream_host(void)
+{
+    EXPECT_EQ_U32(tk5_stream_record_bytes(TK5_STREAM_SPORT), TK5_HIST_SPORT_REC);
+    EXPECT_EQ_U32(tk5_stream_record_bytes(TK5_STREAM_HEART), TK5_HIST_HEART_REC);
+    EXPECT_EQ_U32(tk5_stream_record_bytes(TK5_STREAM_BLOOD), TK5_HIST_BLOOD_REC);
+    EXPECT_EQ_U32(tk5_stream_record_bytes(TK5_STREAM_ALL), TK5_HIST_ALL_REC);
+    EXPECT_EQ_U32(tk5_stream_record_bytes(TK5_STREAM_BODY), TK5_HIST_BODY_REC);
+    EXPECT_EQ_U32(tk5_stream_record_bytes(TK5_STREAM_SLEEP), 0u);
+    EXPECT_EQ_U32(tk5_stream_record_bytes(0xffu), 0u);
+
+    EXPECT_TRUE(tk5_stream_name(TK5_STREAM_SPORT) != NULL);
+    EXPECT_TRUE(tk5_stream_name(0xffu) == NULL);
+
+    EXPECT_TRUE(tk5_history_name(TK5_HIST_FTYPE_SPORT) != NULL);
+    EXPECT_TRUE(tk5_history_name(0u) == NULL);
+    EXPECT_EQ_INT(tk5_history_stream_id(TK5_HIST_FTYPE_HEART), (int)TK5_STREAM_HEART);
+    EXPECT_EQ_INT(tk5_history_stream_id(TK5_HIST_FTYPE_BODY), (int)TK5_STREAM_BODY);
+    EXPECT_EQ_INT(tk5_history_stream_id(0u), -1);
+
+    EXPECT_EQ_U32(tk5_orbit_day_total(100u, 200u), 200u);
+    EXPECT_EQ_U32(tk5_orbit_day_total(300u, 200u), 300u);
+    EXPECT_EQ_U32(tk5_orbit_day_total(150u, 150u), 150u);
+}
+
+/* =========================================================================
  * 8. USERLOG Geometry (src/storage/userlog_geom.c)
  * ========================================================================= */
 static void test_userlog_geometry(void)
@@ -957,6 +984,7 @@ int main(void)
     RUN_TEST(test_sensors_measure_wear_host);
     RUN_TEST(test_sensors_live_hrmon_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
+    RUN_TEST(test_history_stream_host);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);
 
