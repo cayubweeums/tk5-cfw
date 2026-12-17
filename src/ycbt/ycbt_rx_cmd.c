@@ -32,7 +32,10 @@
 
 #include "ac632n/rom_api.h"
 #include "tk5/config.h"
+#include "tk5/fw_api.h"
 #include "tk5/ram_layout.h"
+#include "tk5/sensors.h"
+#include "tk5/ycbt.h"
 
 #ifndef TK5_HOST_TEST
 
@@ -49,7 +52,7 @@ extern uint32_t fn_01e03c56(const void *dt8);
 extern void     fn_01e03d44(void *dt8_out, uint32_t epoch);
 extern void     fn_01e03e54(void *dt8_out);
 extern uint32_t fn_01e03e6c(void);
-extern void     fn_01e0406a(void);
+extern void     fn_01e0406a(uint32_t ts);
 extern uint32_t fn_01e04076(void);
 extern uint32_t fn_01e040ae(void);
 extern void     fn_01e04164(uint32_t id, const void *buf, uint32_t len);
@@ -84,8 +87,6 @@ extern uint32_t fn_01e07fe0(void *slot, const void *name, uint32_t a2,
 extern void     fn_01e09006(uint32_t epoch);
 extern void     fn_01e09220(void);
 extern uint32_t fn_01e092e4(void);
-extern uint32_t fn_01e092f0(const void *buf, uint32_t len, const void *seed);
-extern void     fn_01e09324(void *pkt, uint32_t len);
 extern void     fn_01e093d4(void *pkt, uint32_t len);
 extern uint32_t fn_01e09590(void);
 extern void     fn_01e099b8(void);
@@ -99,7 +100,7 @@ extern void     fn_01e0a3fa(void);
 extern void     fn_01e0ab1a(void);
 extern void     fn_01e0b20c(void);
 extern void     fn_01e0c5dc(void *out6);
-extern void     fn_01e0c664(void);
+extern void     fn_01e0c664(uint32_t val24);
 extern void     fn_01e0cbea(void *dst, void *src);
 extern void     fn_01e0e27e(void);
 extern void     fn_01e0e5ee(void (*cb)(void), uint32_t ms);
@@ -159,18 +160,7 @@ extern void tk5_midsleep_userlog_wrap(const char *fmt, uint32_t a, uint32_t b);
 /* --------------------------------------------------------------------------
  * External rodata symbols
  * -------------------------------------------------------------------------- */
-extern const char     ro_01e3646d[];
-extern const char     ro_01e3648a[];
-extern const char     ro_01e369ed[];
-extern const char     ro_01e36a28[];
-extern const char     ro_01e36ef7[];
-extern const char     ro_01e3711d[];
 extern const char     ro_01e376cb[];
-extern const char     ro_01e376f8[];
-extern const char     ro_01e376fd[];
-extern const char     ro_01e37701[];
-extern const char     ro_01e3771e[];
-extern const char     ro_01e37741[];
 extern const uint16_t ro_01e38c9c[];
 extern uint32_t *const ro_01e39b08[];
 
@@ -550,7 +540,7 @@ void fn_01e108c4(void)
 {
     uint32_t has = fn_01e042d0();
     if (*(uint32_t *)(void *)(g_ram_253c + 788u) == 0u && has == 1u) {
-        fn_01e041a0(ro_01e369ed);
+        fn_01e041a0("operate_exit_sleep!!!");
         fn_01e09006(fn_01e04076());
     }
 }
@@ -573,7 +563,7 @@ void fn_01e10908(uint32_t ms)
         fn_01e06efc(h, ms);
         return;
     }
-    if (fn_01e07fe0(s42 + 84u, ro_01e3648a, 0u, ms, 0u, fn_01e07c64) != 0u) {
+    if (fn_01e07fe0(s42 + 84u, "BDTO", 0u, ms, 0u, fn_01e07c64) != 0u) {
         fn_01e06ed0(*(uint32_t *)(void *)(s42 + 84u));
     }
 }
@@ -740,35 +730,35 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
         return;
 
     /* ========================= CMD 0x01: SET ========================= */
-    case 1u: {
-        uint8_t st = 0u;
+    case TK5_YCBT_CMD_SET: {
+        uint8_t st = TK5_YCBT_STATUS_OK;
         switch (sub) {
-        case 0u: {
-            uint32_t prev_ep = fn_01e04076();
+        case TK5_YCBT_SUB_SETTIME: {
+            uint32_t prev_ep = tk5_rtc_get_epoch();
             uint32_t prev_dt_w[2];
             uint8_t *prev_dt = (uint8_t *)(void *)prev_dt_w;
-            fn_01e03e54(prev_dt);
+            tk5_rtc_read_datetime(prev_dt);
 
             uint32_t new_dt_w[2];
             uint8_t *new_dt = (uint8_t *)(void *)new_dt_w;
             rom_memcpy(new_dt, pay, 8u);
-            uint32_t new_ep = fn_01e03c56(new_dt);
-            fn_01e0406a();
-            fn_01e0f07c(type2, &st, 1u);
+            uint32_t new_ep = tk5_rtc_civil_to_epoch(new_dt);
+            tk5_rtc_set_epoch(new_ep);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             s42[273] = 1u;
             fn_01e05af2();
             fn_01e0a3fa();
 
             uint32_t cur_dt_w[2];
             uint8_t *cur_dt = (uint8_t *)(void *)cur_dt_w;
-            fn_01e03e54(cur_dt);
+            tk5_rtc_read_datetime(cur_dt);
 
             uint32_t diff = (new_ep < prev_ep) ? (prev_ep - new_ep) : (new_ep - prev_ep);
-            if (diff > 3600u || prev_dt[3] != cur_dt[3]) {
+            if (tk5_settime_is_day_jump(diff) || prev_dt[3] != cur_dt[3]) {
                 fn_01e09220();
                 void *old = *(void **)(void *)(p25 + 788u);
                 if (old != NULL) {
-                    fn_01e32b90(old);
+                    tk5_free(old);
                 }
                 rom_memset(p25 + 788u, 0, 52u);
                 if (p25[784] != 0u) {
@@ -783,14 +773,16 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
             }
             return;
         }
-        case 2u: {
+        case TK5_YCBT_SUB_GOAL: {
             uint8_t ok = 0u;
             switch (frame[4]) {
-            case 0u:
-                *(uint32_t *)(void *)(cfg + 152u) = fn_01e1024c(frame + 5u);
-                fn_01e0c664();
+            case 0u: {
+                uint32_t goal = fn_01e1024c(frame + 5u);
+                *(uint32_t *)(void *)(cfg + 152u) = goal;
+                fn_01e0c664(goal);
                 ok = 1u;
                 break;
+            }
             case 1u:
                 *(uint32_t *)(void *)(cfg + 156u) = fn_01e1024c(frame + 5u);
                 ok = 1u;
@@ -814,16 +806,16 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                 ok = 1u;
                 break;
             default:
-                st = 1u;
+                st = TK5_YCBT_STATUS_ERR;
                 break;
             }
-            fn_01e0f07c(type2, &st, 1u);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             if (ok != 0u) {
                 fn_01e0e27e();
             }
             return;
         }
-        case 3u: {
+        case TK5_YCBT_SUB_USER_INFO: {
             uint8_t ht  = frame[4];
             uint8_t sex = frame[6];
             uint8_t age = frame[7];
@@ -836,9 +828,9 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                 cfg[7] = sex;
                 ok = 1u;
             } else {
-                st = 1u;
+                st = TK5_YCBT_STATUS_ERR;
             }
-            fn_01e0f07c(type2, &st, 1u);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             if (ok != 0u) {
                 fn_01e0e27e();
             }
@@ -849,37 +841,35 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
             *(uint32_t *)(void *)(cfg + 180u) = frame[5];
             *(uint32_t *)(void *)(cfg + 184u) = frame[6];
             *(uint32_t *)(void *)(cfg + 188u) = frame[7];
-            fn_01e0f07c(type2, &st, 1u);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             fn_01e0e27e();
             return;
         case 9u:
             if (frame[4] >= 2u) {
-                st = 1u;
+                st = TK5_YCBT_STATUS_ERR;
             } else {
                 s42[106] = frame[4];
             }
-            fn_01e0f07c(type2, &st, 1u);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             return;
-        case 12u: {
+        case TK5_YCBT_SUB_HR_MONITOR: {
             uint8_t iv = frame[5];
             *(uint16_t *)(void *)(cfg + 270u) = iv;
             *(uint16_t *)(void *)(cfg + 284u) = iv;
-            uint32_t w = *(uint32_t *)(void *)(cfg + 56u);
-            w = (frame[4] != 0u) ? (w | 32u) : (w & ~32u);
-            w = (w & ~(1u << 13)) | (((w >> 5) & 1u) << 13);
-            *(uint32_t *)(void *)(cfg + 56u) = w;
-            fn_01e0f07c(type2, &st, 1u);
+            *(uint32_t *)(void *)(cfg + 56u) =
+                tk5_hrmon_apply_flags(*(uint32_t *)(void *)(cfg + 56u), frame[4]);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             fn_01e0e27e();
             return;
         }
-        case 14u:
-            if (rom_strncmp((const char *)pay, ro_01e376f8, 4u) == 0) {
+        case TK5_YCBT_SUB_FACTORY_RESET:
+            if (rom_strncmp((const char *)pay, "RSYS", 4u) == 0) {
                 s38[452] = 1u;
                 fn_01e10284();
             } else {
-                st = 1u;
+                st = TK5_YCBT_STATUS_ERR;
             }
-            fn_01e0f07c(type2, &st, 1u);
+            tk5_ycbt_send_reply(type2, &st, 1u);
             return;
         case 21u: {
             uint8_t ok = 0u;
@@ -930,7 +920,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                     rem = next_rem;
                 } while (cmp != 0);
                 if (next_rem == -1) {
-                    fn_01e041a0(ro_01e3646d);
+                    fn_01e041a0("set bt name fail");
                 }
                 fn_01e32592(0u, fn_01e07c60, 1500u);
             } else {
@@ -1043,7 +1033,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
             uint32_t name_w[8];
             char *name = (char *)(void *)name_w;
             rom_memset(name, 0, 32u);
-            rom_strcpy(name, ro_01e376fd);
+            rom_strcpy(name, "TK5");
             uint16_t sl = (uint16_t)(rom_strlen(name) + 1u);
             fn_01e0f07c(type2, (const uint8_t *)name, sl);
             return;
@@ -1422,7 +1412,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
         }
         case 250u:
             st = (rom_strcmp(*(const char *const *)(void *)(s3e + 216u),
-                             ro_01e36a28) == 0)
+                             "LSM6DSO") == 0)
                      ? 3u
                      : 1u;
             fn_01e0f07c(type2, &st, 1u);
@@ -1479,9 +1469,9 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                 uint32_t wr_cnt = *(uint32_t *)(void *)(cfg + 1384u);
                 uint32_t rd_cnt = *(uint32_t *)(void *)(cfg + 1388u);
 #if defined(CONFIG_TK5_MIDSLEEP_USERLOG) && CONFIG_TK5_MIDSLEEP_USERLOG
-                tk5_midsleep_userlog_wrap(ro_01e37701, wr_cnt, rd_cnt);
+                tk5_midsleep_userlog_wrap("query sleep record = %d, %d!", wr_cnt, rd_cnt);
 #else
-                fn_01e041a0(ro_01e37701, wr_cnt, rd_cnt);
+                fn_01e041a0("query sleep record = %d, %d!", wr_cnt, rd_cnt);
 #endif
                 wr_cnt = *(uint32_t *)(void *)(cfg + 1384u);
                 rd_cnt = *(uint32_t *)(void *)(cfg + 1388u);
@@ -1502,7 +1492,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                 fn_01e0f07c(type2, rep, 10u);
                 uint32_t cnt2 = *(uint32_t *)(void *)(cfg + 1384u) -
                                 *(uint32_t *)(void *)(cfg + 1388u);
-                fn_01e041a0(ro_01e3771e, bytes, cnt2, npkt);
+                fn_01e041a0("sleep size=%d,items=%d,packets==%d", bytes, cnt2, npkt);
                 fn_01e1095e(1u);
                 return;
             }
@@ -1620,7 +1610,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                         *(uint32_t *)(void *)(cfg + 1340u) =
                             *(uint32_t *)(void *)(cfg + 1336u);
                         fn_01e0480e();
-                        fn_01e041a0(ro_01e3711d);
+                        fn_01e041a0("Delete Sport Record");
                     }
                 }
                 cfg[1607] = 0u;
@@ -1632,7 +1622,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
             if (frame[4] > 2u) {
                 st = 1u;
             } else {
-                fn_01e041a0(ro_01e37741);
+                fn_01e041a0("fatfs_delete_sleep_record");
                 *(uint32_t *)(void *)(cfg + 1388u) =
                     *(uint32_t *)(void *)(cfg + 1384u);
                 *(uint32_t *)(void *)(cfg + 1380u) =
@@ -1673,7 +1663,7 @@ void fn_01e10ab8(uint8_t *frame, uint32_t len)
                         *(uint32_t *)(void *)(cfg + 1320u) =
                             *(uint32_t *)(void *)(cfg + 1316u);
                         fn_01e0478e();
-                        fn_01e041a0(ro_01e36ef7);
+                        fn_01e041a0("Delete BP Record");
                     }
                 }
                 cfg[1607] = 0u;

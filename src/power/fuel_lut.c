@@ -5,6 +5,7 @@
  * (fn_01e0774a, fn_01e0779a, fn_01e077b6, fn_01e07922 / .L_01e07940).
  */
 #include "tk5/power.h"
+#include "tk5/sensors.h"
 
 /* Exact 12-point battery voltage-to-percent table from stock 1.20 app.bin:
  *   0x01E38550..0x01E385AF (fn_01e0774a starts r2 at ro_01e38558 = index 1
@@ -430,7 +431,7 @@ void fn_01e24bf8(void *obj, uint32_t v)
 void tk5_wear_obj_fields_init_24bf8(void *obj, uint32_t v) __attribute__((alias("fn_01e24bf8")));
 
 /* Stock fn_01e3ca18: [g_ram_1548] = &fn_01e033e6 (held asm). */
-extern void fn_01e033e6(void);
+extern void fn_01e033e6(uint32_t msg_type);
 
 void fn_01e3ca18(void)
 {
@@ -3527,27 +3528,13 @@ uint32_t fn_01e0a578(uint32_t mask)
 uint32_t tk5_pwr_delay4096_decl(uint32_t mask)
     __attribute__((alias("fn_01e0a578")));
 
-/* Stock fn_01e00438: mean of up to 16 nonzero halfwords @obj[+2]. */
+/* Stock fn_01e00438: mean of up to 16 nonzero halfwords @obj[+2] (shared with src/sensors/adc.c). */
 uint32_t fn_01e00438(void *obj)
 {
-    const uint16_t *samples = (const uint16_t *)(void *)((uint8_t *)obj + 2);
-    uint32_t sum = 0u;
-    uint32_t n = 0u;
-    uint32_t i;
-
-    for (i = 0u; i < 16u; i++) {
-        uint16_t v = samples[i];
-
-        if (v != 0u) {
-            sum += v;
-            n += 1u;
-        }
-    }
-    if (sum == 0u)
+    if (obj == NULL)
         return 1u;
-    return (sum / n) & 0xffffu;
+    return tk5_adc_mean16((const uint16_t *)(void *)((const uint8_t *)obj + 2u));
 }
-uint32_t tk5_adc_mean16(void *obj) __attribute__((alias("fn_01e00438")));
 
 /* Stock fn_01e182ec: zero buf words then clear/+−1.0f float pair. */
 void fn_01e182ec(void *obj)

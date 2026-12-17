@@ -112,16 +112,26 @@ def discover_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
     return out
 
 
-# Canonical 56 lifted firmware C code translation units (100% of 1,932 functions).
-# Host-only pure-logic libraries (adc.c, settime.c, delay.c, etc.) stay outside this
-# list so they never collide with stock-ABI firmware aliases during q32s linking.
+# Canonical 65 firmware C code translation units (100% of 1,932 functions plus
+# the 9 host-tested pure-logic modules linked and called directly by firmware).
+# Host-client/diagnostic utility TUs (getdevicelog.c, advt.c, history.c, i2c.c,
+# led.c, algo_reg.c) remain host-test-only so unused strings never consume flash.
 FIRMWARE_C_RELPATHS: tuple[str, ...] = (
     "src/ycbt/midsleep_userlog.c",
     "src/ycbt/crc16.c",
     "src/ycbt/frame.c",
     "src/ycbt/deviceinfo.c",
+    "src/ycbt/settime.c",
     "src/power/fuel_lut.c",
+    "src/power/delay.c",
     "src/storage/userlog_geom.c",
+    "src/sensors/adc.c",
+    "src/sensors/measure.c",
+    "src/sensors/wear.c",
+    "src/sensors/live.c",
+    "src/sensors/hrmon.c",
+    "src/sleep/sleep_form.c",
+    "src/ota/rcsp_auth_core.c",
     "src/sdk/vfs.c",
     "src/sdk/device.c",
     "src/sdk/heap_cbuf.c",

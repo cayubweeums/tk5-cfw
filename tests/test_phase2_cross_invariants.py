@@ -129,7 +129,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
     (full discover already overflows MAX_APP_SIZE after Phase 3 tip growth).
     """
     pytest.importorskip("crcmod")
-    from build_app_elf import build_app, discover_c_sources, get_elf_symbols
+    from build_app_elf import build_app, discover_c_sources, discover_firmware_c_sources, get_elf_symbols
     from dress_rehearsal_ufw import MAX_APP_SIZE, extract_flash, patch_flash, validate_appfs_dir_crcs
     from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash
     from ufw_cdn_shape import parse_ufw, seal_ufw
@@ -137,67 +137,9 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
     discovered = discover_c_sources()
     assert len(discovered) >= 7, f"expected >=7 compiled Phase 2 C modules, got {discovered}"
 
-    # Same explicit tip set as scripts/ci_build_release_ufw.py --from-reloc.
-    tip_names = {
-        "midsleep_userlog.c",
-        "crc16.c",
-        "frame.c",
-        "deviceinfo.c",
-        "fuel_lut.c",
-        "userlog_geom.c",
-        "vfs.c",
-        "device.c",
-        "heap_cbuf.c",
-        "lowpower.c",
-        "btctrler_task.c",
-        "bt_rf.c",
-        "clock.c",
-        "update.c",
-        "sys_timer.c",
-        "os_ram_code.c",
-        "ram_sfc_pmu.c",
-        "gatt_server.c",
-        "sm.c",
-        "btstack_pool_sm.c",
-        "btstack_task.c",
-        "btstack_ble_gap.c",
-        "btstack_hci.c",
-        "btstack_l2cap.c",
-        "btstack_rfcomm.c",
-        "hci_task.c",
-        "ble_bb_fifo.c",
-        "ble_bb_ctrl.c",
-        "ble_bb_isr.c",
-        "ll_pdu.c",
-        "ll_conn.c",
-        "ll_hci_task.c",
-        "ble_crypto.c",
-        "ble_glue.c",
-        "board_adc_pwr.c",
-        "board_sys.c",
-        "board_hal_pmu.c",
-        "userlog_fs.c",
-        "rcsp_ota.c",
-        "ycbt_cmd_sys.c",
-        "ycbt_adv_meas.c",
-        "ycbt_rtc_sched.c",
-        "ycbt_misc_task.c",
-        "ycbt_history_tx.c",
-        "ycbt_rx_cmd.c",
-        "imu_sc7a2x.c",
-        "ppg_hal_drv.c",
-        "algo_core.c",
-        "hrm_algo_pre.c",
-        "hrm_algo_core.c",
-        "hrm_filter.c",
-        "hrv_fft.c",
-        "spo2_algo_core.c",
-        "spo2_algo_mid.c",
-        "spo2_algo_tail.c",
-        "sleep_fsm.c",
-    }
-    c_srcs = [p for p in discovered if p.name in tip_names]
-    assert {p.name for p in c_srcs} == tip_names, f"tip REPLACE set missing: {c_srcs}"
+    # Use canonical firmware C TU set (single source of truth in tools/build_app_elf.py).
+    c_srcs = discover_firmware_c_sources()
+    assert {p.resolve() for p in c_srcs} <= {p.resolve() for p in discovered}
 
     out_bin = tmp_path / "phase2_app.bin"
     out_elf = tmp_path / "phase2_app.elf"

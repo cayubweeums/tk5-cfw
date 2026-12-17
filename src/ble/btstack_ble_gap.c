@@ -34,7 +34,7 @@ extern uint8_t *fn_01e2c5fe(const void *addr);
 extern void     fn_01e2c7a8(const void *addr, uint32_t event_id, uint32_t code,
                             uint32_t val);
 extern void     fn_01e2c7da(const void *addr, uint32_t status, uint32_t substate);
-extern void     fn_01e2c8fc(void);
+extern void fn_01e2c8fc(uint32_t v);
 extern uint32_t fn_01e2caf6(void *rec, uint32_t idx);
 extern int32_t  fn_01e2d0d6(uint32_t handle);
 extern uint32_t fn_01e2d0e8(uint32_t handle);
@@ -273,7 +273,7 @@ void fn_01e2e6aa(uint32_t unused0, uint32_t pkt_type, uint32_t unused2,
 
     case 254u:
         if (pkt[2] != 0u) {
-            fn_01e2c8fc();
+            fn_01e2c8fc(pkt[2]);
             fn_01e2c7a8(addr, 1212369152u, pkt[0], pkt[2]);
         } else if (fn_01e2e68a() != 0u) {
             fn_01e2c7a8(addr, 1212369152u, 254u, 0u);

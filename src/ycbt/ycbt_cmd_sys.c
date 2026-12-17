@@ -18,6 +18,7 @@
 #include <stdint.h>
 
 #include "ac632n/rom_api.h"
+#include "tk5/config.h"
 #include "tk5/ram_layout.h"
 
 #ifndef TK5_HOST_TEST
@@ -32,84 +33,8 @@ static inline uint32_t tk5_read_icfg(void)
 }
 
 /* Stock rodata strings & tables (asm/reloc/20_rodata.S) */
-extern const char    ro_01e36042[];
-extern const char    ro_01e3604e[];
-extern const char    ro_01e36057[];
-extern const char    ro_01e36060[];
-extern const char    ro_01e3606b[];
-extern const char    ro_01e36079[];
-extern const char    ro_01e36084[];
-extern const char    ro_01e36092[];
-extern const char    ro_01e360a0[];
-extern const char    ro_01e360b1[];
-extern const char    ro_01e360bc[];
-extern const char    ro_01e360c8[];
-extern const char    ro_01e360d3[];
-extern const char    ro_01e360dd[];
-extern const char    ro_01e360eb[];
-extern const char    ro_01e360fc[];
-extern const char    ro_01e3610c[];
-extern const char    ro_01e36118[];
-extern const char    ro_01e36123[];
-extern const char    ro_01e3612d[];
-extern const char    ro_01e36139[];
-extern const char    ro_01e36141[];
-extern const char    ro_01e3614b[];
-extern const char    ro_01e36156[];
-extern const char    ro_01e36160[];
-extern const char    ro_01e36171[];
-extern const char    ro_01e36182[];
-extern const char    ro_01e36190[];
-extern const char    ro_01e3619e[];
-extern const char    ro_01e361b2[];
-extern const char    ro_01e361cb[];
-extern const char    ro_01e361d3[];
-extern const char    ro_01e361dc[];
-extern const char    ro_01e361ea[];
-extern const char    ro_01e361f6[];
-extern const char    ro_01e36201[];
-extern const char    ro_01e3620d[];
-extern const char    ro_01e36218[];
-extern const char    ro_01e36224[];
-extern const char    ro_01e36243[];
-extern const char    ro_01e36251[];
-extern const char    ro_01e3625d[];
-extern const char    ro_01e3627a[];
-extern const char    ro_01e36297[];
-extern const char    ro_01e362a3[];
-extern const char    ro_01e362b2[];
-extern const char    ro_01e362bf[];
-extern const char    ro_01e362cc[];
-extern const char    ro_01e362df[];
-extern const char    ro_01e362f0[];
-extern const char    ro_01e36301[];
-extern const char    ro_01e36313[];
-extern const char    ro_01e3643b[];
-extern const char    ro_01e36440[];
-extern const char    ro_01e36462[];
-extern const char    ro_01e364a0[];
 extern const char    ro_01e364c1[];
-extern const char    ro_01e364d5[];
-extern const char    ro_01e36937[];
-extern const char    ro_01e3693f[];
-extern const char    ro_01e36954[];
-extern const char    ro_01e36977[];
-extern const char    ro_01e36988[];
-extern const char    ro_01e36a03[];
-extern const char    ro_01e36a1a[];
 extern const char    ro_01e36bb7[];
-extern const char    ro_01e373cb[];
-extern const char    ro_01e373e6[];
-extern const char    ro_01e37408[];
-extern const char    ro_01e3742f[];
-extern const char    ro_01e37454[];
-extern const char    ro_01e37479[];
-extern const char    ro_01e37490[];
-extern const char    ro_01e374a9[];
-extern const char    ro_01e374c9[];
-extern const char    ro_01e3776d[];
-extern const char    ro_01e377f2[];
-extern const char    ro_01e37a00[];
 extern const char    ro_01e38006[];
 extern const uint8_t ro_01e385f4[];
 extern const uint8_t ro_01e38613[];
@@ -369,7 +294,7 @@ void fn_01e057ee(const void *cfg)
     }
 
     if ((base[268] & 4u) == 0u && fn_01e03e6c() == 5u) {
-        fn_01e03886(ro_01e364a0);
+        fn_01e03886("bphr_user_meas_open tp_wear fail");
         *(uint32_t *)(void *)(base + 368u) = 5u;
         return;
     }
@@ -590,7 +515,7 @@ void fn_01e05b9c(int32_t msg)
     int32_t tries = 0;
 
     for (;;) {
-        int ret = rom_os_taskq_post_type(ro_01e36937, 2, 1, &arg);
+        int ret = rom_os_taskq_post_type("gs_task", 2, 1, &arg);
         if ((tk5_read_icfg() & 255u) != 0u) {
             break;
         }
@@ -598,7 +523,7 @@ void fn_01e05b9c(int32_t msg)
         if (ret == 0 || irq_dis != 0u) {
             break;
         }
-        if (rom_strcmp(fn_020056a8(), ro_01e36937) == 0) {
+        if (rom_strcmp(fn_020056a8(), "gs_task") == 0) {
             break;
         }
         if (tries > 20) {
@@ -871,34 +796,34 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
         return;
     }
 
-    if (rom_strncmp(cmd, ro_01e36042, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.about", len) == 0) {
         fn_01e03eba();
         return;
     }
-    if (rom_strncmp(cmd, ro_01e3604e, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.hr", len) == 0) {
         fn_01e03ff4(2u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36057, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.bp", len) == 0) {
         fn_01e03ff4(3u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36060, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.hr", len) == 0) {
         fn_01e04004(2u);
-        fn_01e03886(ro_01e3606b);
+        fn_01e03886("Padding.hr ok");
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36079, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.bp", len) == 0) {
         fn_01e04004(3u);
-        fn_01e03886(ro_01e36084);
+        fn_01e03886("Padding.bp ok");
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36092, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.sleep", len) == 0) {
         fn_01e04004(1u);
-        fn_01e03886(ro_01e360a0);
+        fn_01e03886("Padding.sleep ok");
         return;
     }
-    if (rom_strncmp(cmd, ro_01e360b1, len) == 0) {
+    if (rom_strncmp(cmd, "padd.sleep", len) == 0) {
         fn_01e05726(0u);
         fn_01e05726(1u);
         fn_01e05726(2u);
@@ -910,18 +835,18 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
         fn_01e05726(1u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e360bc, len) == 0) {
+    if (rom_strncmp(cmd, "padd.sleep2", len) == 0) {
         fn_01e05726((uint32_t)g_ram_38b0[21]);
         uint8_t cur = g_ram_38b0[21];
         g_ram_38b0[21] = (cur > 8u) ? 0u : (uint8_t)(cur + 1u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e360c8, len) == 0) {
+    if (rom_strncmp(cmd, "del.sleep2", len) == 0) {
         g_ram_38b0[21] = 0u;
         return;
     }
-    if (rom_strncmp(cmd, ro_01e360d3, len) == 0) {
-        fn_01e03886(ro_01e3693f, (uint32_t)fn_01e040ae());
+    if (rom_strncmp(cmd, "get.sleep", len) == 0) {
+        fn_01e03886("sflash_is_normal= %d", (uint32_t)fn_01e040ae());
         if (fn_01e040ae() == 0u) {
             return;
         }
@@ -951,11 +876,11 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
             uint32_t dt_w[2];
             uint8_t *dt = (uint8_t *)dt_w;
             fn_01e03d44(dt, ts);
-            fn_01e03886(ro_01e36954,
+            fn_01e03886("time:%04d-%02d-%02d %02d:%02d:%02d",
                         (uint32_t)*(uint16_t *)(void *)dt,
                         (uint32_t)dt[2], (uint32_t)dt[3],
                         (uint32_t)dt[4], (uint32_t)dt[5], (uint32_t)dt[6]);
-            fn_01e03886(ro_01e36977, (uint32_t)rec[4], dur);
+            fn_01e03886("tag = %x,dure=%d", (uint32_t)rec[4], dur);
             uint8_t tag = rec[4];
             if (tag == 241u) {
                 sum_241 += dur;
@@ -965,71 +890,72 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
                 sum_242 += dur;
             }
         }
-        fn_01e03886(ro_01e36988, sum_242, sum_241, sum_243);
+        fn_01e03886("sleep = %d,=%d, %d", sum_242, sum_241, sum_243);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e360dd, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.sport", len) == 0) {
         fn_01e04004(0u);
-        fn_01e03886(ro_01e360eb);
+        fn_01e03886("Padding.sport ok");
         return;
     }
-    if (rom_strncmp(cmd, ro_01e360fc, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.history", len) == 0) {
         fn_01e04004(21u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e3610c, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.log", len) == 0) {
         fn_01e04004(255u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36118, len) == 0) {
+    if (rom_strncmp(cmd, "Delete.log", len) == 0) {
         fn_01e057de(255u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36123, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.log", len) == 0) {
         fn_01e03ff4(255u);
-        fn_01e03886(ro_01e3612d);
+        fn_01e03886("Parse.log!!");
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36139, len) == 0) {
+    if (rom_strncmp(cmd, "Open.hr", len) == 0) {
         uint32_t cfg_w[4];
         rom_memset(cfg_w, 0, 16u);
         cfg_w[1] = 1u;
         fn_01e057ee(cfg_w);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36141, len) == 0) {
+    if (rom_strncmp(cmd, "Open.spo2", len) == 0) {
         uint32_t cfg_w[4];
         rom_memset(cfg_w, 0, 16u);
         cfg_w[1] = 4u;
         fn_01e057ee(cfg_w);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e3614b, len) == 0) {
+    if (rom_strncmp(cmd, "Close.spo2", len) == 0) {
         fn_01e0591a();
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36156, len) == 0) {
-        fn_01e03886(ro_01e36160, 1u, 20u, 1u);
-        fn_01e03886(ro_01e36171, fn_01e069a8());
-        fn_01e03886(ro_01e36182, fn_01e03e6c());
+    if (rom_strncmp(cmd, "Parse.ver", len) == 0) {
+        fn_01e03886("ver=%d.%02d.%02d", (uint32_t)CONFIG_TK5_FW_MAJOR,
+                    (uint32_t)CONFIG_TK5_FW_MINOR, 1u);
+        fn_01e03886("tp_wear_get== %d", fn_01e069a8());
+        fn_01e03886("tp_state== %d", fn_01e03e6c());
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36190, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.history", len) == 0) {
         fn_01e03ff4(21u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e3619e, len) == 0) {
-        fn_01e03886(ro_01e361b2);
+    if (rom_strncmp(cmd, "Padding.history_one", len) == 0) {
+        fn_01e03886("Padding.history  one!!!!");
         fn_01e04004(22u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e361cb, len) == 0) {
-        fn_01e03886(ro_01e361d3);
+    if (rom_strncmp(cmd, "P.reset", len) == 0) {
+        fn_01e03886("reset ok");
         fn_0200587e();
         return;
     }
-    if (rom_strncmp(cmd, ro_01e361dc, len) == 0) {
-        fn_01e041a0(ro_01e3776d);
+    if (rom_strncmp(cmd, "Factory.reset", len) == 0) {
+        fn_01e041a0("hand factory reset...");
         fn_01e059fe();
         fn_01e023ae();
         fn_01e05a24();
@@ -1039,30 +965,30 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
         }
         return;
     }
-    if (rom_strncmp(cmd, ro_01e361ea, len) == 0) {
-        fn_01e041a0(ro_01e36462);
+    if (rom_strncmp(cmd, "Recover.off", len) == 0) {
+        fn_01e041a0("yc_cmd_off");
         fn_01e05d08(0u);
         fn_01e05d2c(2u);
         fn_01e3225c((uint32_t)*(uint16_t *)(void *)(g_ram_38b0 + 192u));
         *(uint32_t *)(void *)(g_ram_38b0 + 192u) = 0u;
         return;
     }
-    if (rom_strncmp(cmd, ro_01e361f6, len) == 0) {
+    if (rom_strncmp(cmd, "self_check", len) == 0) {
         fn_01e05e40();
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36201, len) == 0) {
+    if (rom_strncmp(cmd, "noise_check", len) == 0) {
         fn_01e05e9e();
         return;
     }
-    if (rom_strncmp(cmd, ro_01e3620d, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.info", len) == 0) {
         const char *gs = *(const char **)(void *)(g_ram_3ea0 + 216u);
-        if (rom_strcmp(gs, ro_01e37a00) == 0 ||
+        if (rom_strcmp(gs, "SC7A20X") == 0 ||
             rom_strcmp(gs, ro_01e38006) == 0) {
-            fn_01e03886(ro_01e36a03, gs,
+            fn_01e03886("GS Device name: %s, %d", gs,
                         *(uint32_t *)(void *)(g_ram_3ea0 + 240u));
         } else {
-            fn_01e03886(ro_01e36a1a);
+            fn_01e03886("GS not found ");
         }
         if (g_ram_38b0[248] != 0u) {
             fn_01e03886(ro_01e364c1,
@@ -1071,21 +997,22 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
             fn_01e03886(ro_01e364c1,
                         *(uint32_t *)(void *)(g_ram_3ea0 + 128u));
         } else {
-            fn_01e03886(ro_01e364d5);
+            fn_01e03886("PPG not found ");
         }
-        fn_01e03886(ro_01e36218, 1u, 20u);
+        fn_01e03886("ver=%d.%02d", (uint32_t)CONFIG_TK5_FW_MAJOR,
+                    (uint32_t)CONFIG_TK5_FW_MINOR);
         uint32_t dt_w[2];
         uint8_t *dt = (uint8_t *)dt_w;
         fn_01e03d44(dt, fn_01e04076());
-        fn_01e03886(ro_01e36224,
+        fn_01e03886("time:<%d-%d-%d %02d:%02d:%02d>",
                     (uint32_t)*(uint16_t *)(void *)dt,
                     (uint32_t)dt[2], (uint32_t)dt[3],
                     (uint32_t)dt[4], (uint32_t)dt[5], (uint32_t)dt[6]);
         return;
     }
 
-    size_t plen = rom_strlen(ro_01e36243);
-    if (rom_strncmp(cmd, ro_01e36243, plen) == 0) {
+    size_t plen = rom_strlen("Padding.time:");
+    if (rom_strncmp(cmd, "Padding.time:", plen) == 0) {
         int32_t rem = (int32_t)(len - (uint32_t)plen);
         uint32_t mins = 0u;
         if (rem >= 1) {
@@ -1093,7 +1020,7 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
             for (int32_t i = 0; i < rem; i++) {
                 uint8_t d = (uint8_t)(s[i] - 48u);
                 if (d > 9u) {
-                    fn_01e03886(ro_01e36251);
+                    fn_01e03886("padding err");
                     mins = 0u;
                     break;
                 }
@@ -1103,26 +1030,26 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
         uint32_t dt_w[2];
         uint8_t *dt = (uint8_t *)dt_w;
         fn_01e03d44(dt, fn_01e04076());
-        fn_01e03886(ro_01e3625d,
+        fn_01e03886("old<%d-%d-%d %02d:%02d:%02d>",
                     (uint32_t)*(uint16_t *)(void *)dt,
                     (uint32_t)dt[2], (uint32_t)dt[3],
                     (uint32_t)dt[4], (uint32_t)dt[5], (uint32_t)dt[6]);
         fn_01e0406a(fn_01e04076() + (mins & 0xFFFFu) * 60u);
         fn_01e03d44(dt, fn_01e04076());
-        fn_01e03886(ro_01e3627a,
+        fn_01e03886("new<%d-%d-%d %02d:%02d:%02d>",
                     (uint32_t)*(uint16_t *)(void *)dt,
                     (uint32_t)dt[2], (uint32_t)dt[3],
                     (uint32_t)dt[4], (uint32_t)dt[5], (uint32_t)dt[6]);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36297, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.power", len) == 0) {
         fn_01e03ff4(26u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e362a3, len) == 0) {
+    if (rom_strncmp(cmd, "Recover.record", len) == 0) {
         uint8_t *st = g_ram_29d8;
         uint32_t *s1 = (uint32_t *)(void *)(st + 1304u);
-        fn_01e03886(ro_01e373cb, s1[0], s1[1]);
+        fn_01e03886("recover hr total=%d,cur=%d", s1[0], s1[1]);
         if (s1[0] != 0u && s1[1] != 0u) {
             s1[1] = 0u;
             fn_01e04836(1u);
@@ -1130,7 +1057,7 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
 
         uint32_t *s2 = (uint32_t *)(void *)(st + 1324u);
         int32_t sz2 = fn_01e05ed0(*(uint8_t **)(void *)(g_ram_38b0 + 340u));
-        fn_01e03886(ro_01e373e6, s2[0], s2[1], sz2);
+        fn_01e03886("recover bp total=%d,cur=%d,[%dkb]", s2[0], s2[1], sz2);
         if (s2[1] != 0u) {
             s2[1] = 0u;
             fn_01e04836(2u);
@@ -1138,7 +1065,7 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
 
         uint32_t *s3 = (uint32_t *)(void *)(st + 1452u);
         int32_t sz3 = fn_01e05ed0(*(uint8_t **)(void *)(g_ram_38b0 + 332u));
-        fn_01e03886(ro_01e37408, s3[0], s3[1], sz3);
+        fn_01e03886("recover history total=%d,cur=%d,[%dkb]", s3[0], s3[1], sz3);
         if (s3[1] != 0u) {
             s3[1] = 0u;
             fn_01e04836(3u);
@@ -1146,7 +1073,7 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
 
         uint32_t *s4 = (uint32_t *)(void *)(st + 1344u);
         int32_t sz4 = fn_01e05ed0(*(uint8_t **)(void *)(g_ram_38b0 + 344u));
-        fn_01e03886(ro_01e3742f, s4[0], s4[1], sz4);
+        fn_01e03886("recover sport total=%d,cur=%d,[%dkb]", s4[0], s4[1], sz4);
         if (s4[1] != 0u) {
             s4[1] = 0u;
             fn_01e04836(4u);
@@ -1154,46 +1081,46 @@ void fn_01e05ef6(uint32_t type, const char *cmd, uint32_t len)
 
         uint32_t *s5 = (uint32_t *)(void *)(st + 1384u);
         int32_t sz5 = fn_01e05ed0(*(uint8_t **)(void *)(g_ram_38b0 + 336u));
-        fn_01e03886(ro_01e37454, s5[0], s5[1], sz5);
+        fn_01e03886("recover sleep total=%d,cur=%d,[%dkb]", s5[0], s5[1], sz5);
         if (s5[1] != 0u) {
             s5[1] = 0u;
             *(uint32_t *)(void *)(st + 1380u) = 20u;
             fn_01e04836(5u);
         }
 
-        fn_01e03886(ro_01e37479);
+        fn_01e03886("record_recover success");
         return;
     }
-    if (rom_strncmp(cmd, ro_01e362b2, len) == 0) {
-        fn_01e03886(ro_01e37490);
+    if (rom_strncmp(cmd, "Padding.auto", len) == 0) {
+        fn_01e03886("fatfs_padding_auto_start");
         *(uint32_t *)(void *)(g_ram_3ab0 + 360u) = 95047680u;
         fn_01e04004(0u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e362bf, len) == 0) {
-        fn_01e03886(ro_01e374a9, *(uint32_t *)(void *)(g_ram_3ab0 + 360u));
+    if (rom_strncmp(cmd, "Padding.stop", len) == 0) {
+        fn_01e03886("fatfs_padding_auto_stop %X", *(uint32_t *)(void *)(g_ram_3ab0 + 360u));
         *(uint32_t *)(void *)(g_ram_3ab0 + 360u) = 0u;
         return;
     }
-    if (rom_strncmp(cmd, ro_01e362cc, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.body_index", len) == 0) {
         fn_01e04004(24u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e362df, len) == 0) {
+    if (rom_strncmp(cmd, "Padding.body_one", len) == 0) {
         fn_01e04004(25u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e362f0, len) == 0) {
+    if (rom_strncmp(cmd, "Parse.body_index", len) == 0) {
         fn_01e03ff4(24u);
         return;
     }
-    if (rom_strncmp(cmd, ro_01e36301, len) == 0) {
+    if (rom_strncmp(cmd, "Delete.body_index", len) == 0) {
         /* Absorbed C17 fragment fn_01e0671a */
         fn_01e057de(24u);
         return;
     }
 
-    fn_01e03886(ro_01e36313, len, cmd);
+    fn_01e03886("cmd null %d,%s", len, cmd);
 }
 
 /* Inert gate stub for absorbed Cluster C17 fragment fn_01e0671a */
@@ -1300,7 +1227,7 @@ void fn_01e06858(void *priv)
 void fn_01e068dc(uint32_t idx, uint32_t on)
 {
     uint32_t *st = (uint32_t *)(void *)g_ram_08b4;
-    fn_01e03886(ro_01e374c9, idx, on, st[0]);
+    fn_01e03886("app_led_set %d,%d,%x", idx, on, st[0]);
 
     if (idx > 10u) {
         return;
@@ -1385,7 +1312,7 @@ uint32_t fn_01e069c6(uint32_t arg0, uint32_t ev, const uint32_t *info)
         return 0u;
     }
 
-    fn_01e4484a(ro_01e377f2);
+    fn_01e4484a("sys");
     if ((int32_t)fn_01e075ea() < 100) {
         fn_01e068dc(3u, 1u);
         base[8] = 0u;
@@ -1490,8 +1417,8 @@ void fn_01e06b0a(uint32_t sub)
         }
         fn_01e0063a(0u);
         const char **cur = (const char **)fn_01e359a0();
-        if (cur != NULL && rom_strcmp(cur[3], ro_01e3643b) != 0) {
-            fn_01e06ad2((uint32_t)(uintptr_t)ro_01e3643b, 2u);
+        if (cur != NULL && rom_strcmp(cur[3], "idle") != 0) {
+            fn_01e06ad2((uint32_t)(uintptr_t)"idle", 2u);
         }
         break;
     }
@@ -1499,8 +1426,8 @@ void fn_01e06b0a(uint32_t sub)
         fn_01e06a7a();
         fn_01e005a8(3u);
         const char **cur = (const char **)fn_01e359a0();
-        if (cur != NULL && rom_strcmp(cur[3], ro_01e3643b) == 0) {
-            fn_01e06ad2((uint32_t)(uintptr_t)ro_01e36440, 1u);
+        if (cur != NULL && rom_strcmp(cur[3], "idle") == 0) {
+            fn_01e06ad2((uint32_t)(uintptr_t)"spp_le", 1u);
         }
         break;
     }
@@ -1542,7 +1469,7 @@ uint32_t fn_01e06c2c(uint32_t arg0, uint32_t ev, const uint32_t *info)
     if (ev == 1u && info != NULL && info[1] == 1u) {
         if (g_ram_38b0[176] == 0u) {
             g_ram_38b0[176] = 1u;
-            fn_01e4484a(ro_01e377f2);
+            fn_01e4484a("sys");
             fn_01e3a5f8(*(uint32_t *)(void *)g_ram_560c);
 
             uint32_t mac_w[2];

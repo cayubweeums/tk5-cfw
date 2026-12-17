@@ -9,9 +9,54 @@
 #include <stdint.h>
 
 #include "ac632n/rom_api.h"
+#include "tk5/config.h"
+#include "tk5/fw_api.h"
 #include "tk5/ram_layout.h"
+#include "tk5/sleep.h"
 
 #ifndef TK5_HOST_TEST
+
+/* Typed RAM layout for the live sleep-session context at g_ram_253c + 788. */
+typedef struct {
+    uint8_t *segments;          /* +0  (788): heap array of 8-byte sleep segments */
+    uint32_t capacity;          /* +4  (792): allocated segment capacity */
+    uint32_t count;             /* +8  (796): active segment count */
+    uint32_t deep_sec;          /* +12 (800): accumulated DEEP (0xF1) seconds */
+    uint32_t light_sec;         /* +16 (804): accumulated LIGHT (0xF2) seconds */
+    uint32_t rem_sec;           /* +20 (808): accumulated REM (0xF3) seconds */
+    uint32_t steps_at_event;    /* +24 (812): step counter snapshot */
+    uint32_t summary_hdr_pad;   /* +28 (816): 20-byte flash summary header start */
+    uint32_t start_ts;          /* +32 (820): session start epoch */
+    uint32_t end_ts;            /* +36 (824): session end epoch */
+    uint16_t summary_flags;     /* +40 (828): summary flags (init 0xFFFF) */
+    uint16_t summary_rem_sec;   /* +42 (830): summary REM seconds */
+    uint16_t summary_deep_sec;  /* +44 (832): summary DEEP seconds */
+    uint16_t summary_light_sec; /* +46 (834): summary LIGHT seconds */
+    uint8_t  active_flag;       /* +48 (836): sleep session active marker */
+} tk5_sleep_ram_ctx_t;
+
+#if defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 4)
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, segments)          == 0u,  "segments");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, capacity)          == 4u,  "capacity");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, count)             == 8u,  "count");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, deep_sec)          == 12u, "deep_sec");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, light_sec)         == 16u, "light_sec");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, rem_sec)           == 20u, "rem_sec");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, steps_at_event)    == 24u, "steps_at_event");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, summary_hdr_pad)   == 28u, "summary_hdr_pad");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, start_ts)          == 32u, "start_ts");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, end_ts)            == 36u, "end_ts");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, summary_flags)     == 40u, "summary_flags");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, summary_rem_sec)   == 42u, "summary_rem_sec");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, summary_deep_sec)  == 44u, "summary_deep_sec");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, summary_light_sec) == 46u, "summary_light_sec");
+_Static_assert(offsetof(tk5_sleep_ram_ctx_t, active_flag)       == 48u, "active_flag");
+#endif
+
+static inline volatile tk5_sleep_ram_ctx_t *tk5_sleep_ctx(void)
+{
+    return (volatile tk5_sleep_ram_ctx_t *)(void *)(g_ram_253c + 788u);
+}
 
 #define TK5_CSYNC() __asm__ volatile("csync" ::: "memory")
 
@@ -21,57 +66,7 @@
 #define TK5_P11_RTC_ACK    0x001A0F6Fu /* ctrl - 4228 */
 
 /* Stock rodata strings & tables (asm/reloc/20_rodata.S) */
-extern const char ro_01e36322[];
-extern const char ro_01e36339[];
-extern const char ro_01e36366[];
-extern const char ro_01e3637d[];
-extern const char ro_01e36392[];
 extern const char ro_01e363b7[];
-extern const char ro_01e363c6[];
-extern const char ro_01e363ca[];
-extern const char ro_01e363da[];
-extern const char ro_01e363df[];
-extern const char ro_01e363e4[];
-extern const char ro_01e363e9[];
-extern const char ro_01e364d2[];
-extern const char ro_01e364e4[];
-extern const char ro_01e364e7[];
-extern const char ro_01e364ec[];
-extern const char ro_01e36638[];
-extern const char ro_01e36662[];
-extern const char ro_01e3667e[];
-extern const char ro_01e366b0[];
-extern const char ro_01e366e0[];
-extern const char ro_01e36711[];
-extern const char ro_01e36740[];
-extern const char ro_01e36770[];
-extern const char ro_01e3679e[];
-extern const char ro_01e367d0[];
-extern const char ro_01e36800[];
-extern const char ro_01e36825[];
-extern const char ro_01e3683b[];
-extern const char ro_01e36856[];
-extern const char ro_01e36860[];
-extern const char ro_01e36879[];
-extern const char ro_01e368a9[];
-extern const char ro_01e368ca[];
-extern const char ro_01e368e9[];
-extern const char ro_01e36bab[];
-extern const char ro_01e36bca[];
-extern const char ro_01e36bcd[];
-extern const char ro_01e36c2e[];
-extern const char ro_01e36c5d[];
-extern const char ro_01e37184[];
-extern const char ro_01e3719c[];
-extern const char ro_01e371c8[];
-extern const char ro_01e371ef[];
-extern const char ro_01e37213[];
-extern const char ro_01e37226[];
-extern const char ro_01e374de[];
-extern const char ro_01e376fd[];
-extern const char ro_01e37962[];
-extern const char ro_01e37973[];
-extern const char ro_01e3797f[];
 extern const uint8_t ro_01e38818[];
 
 /* External firmware / SDK callees */
@@ -353,7 +348,7 @@ uint32_t tk5_fmt_log_wear(void)
 int fn_01e03e8e(void)
 {
     rom_memset(g_ram_3df0, 0, 32u);
-    return fn_01e352c6((char *)(void *)g_ram_3df0, ro_01e37962, ro_01e37973, ro_01e3797f);
+    return fn_01e352c6((char *)(void *)g_ram_3df0, "yclib rev: %s %s", "Nov 25 2025", "15:12:13");
 }
 int tk5_yclib_rev_fill(void)
     __attribute__((alias("fn_01e03e8e")));
@@ -377,19 +372,19 @@ void fn_01e03eba(void)
 
     fn_01e41a8a(mac);
     fn_01e03842();
-    fn_01e352c6(name, ro_01e36322, (const char *)(void *)(g_ram_4240 + 170), ro_01e376fd);
+    fn_01e352c6(name, "\nDevice Name: %s,[%s]\n", (const char *)(void *)(g_ram_4240 + 170), "TK5");
     if (*(volatile uint32_t *)(void *)(g_ram_4240 + 96) != 2u) {
         return;
     }
 
-    fn_01e03886(ro_01e364d2, name);
-    fn_01e03886(ro_01e36339, (uint32_t)mac[5], (uint32_t)mac[4], (uint32_t)mac[3],
+    fn_01e03886("%s", name);
+    fn_01e03886("BlE MAC Addr: %02X:%02X:%02X:%02X:%02X:%02X\n", (uint32_t)mac[5], (uint32_t)mac[4], (uint32_t)mac[3],
                 (uint32_t)mac[2], (uint32_t)mac[1], (uint32_t)mac[0]);
-    fn_01e03886(ro_01e36366, 30736u, 163u);
-    fn_01e03886(ro_01e3637d, 1u, 20u, 1u);
+    fn_01e03886("DEVICE_ID: 0x%04X, %d\n", 30736u, 163u);
+    fn_01e03886("Version: %d.%02d-%d\n", (uint32_t)CONFIG_TK5_FW_MAJOR, (uint32_t)CONFIG_TK5_FW_MINOR, 1u);
 
     fn_01e03e54(cal);
-    fn_01e03886(ro_01e36392, (uint32_t)*(const uint16_t *)(const void *)(cal + 0),
+    fn_01e03886("TIME: %04d-%02d-%02d %02d:%02d:%02d\n", (uint32_t)*(const uint16_t *)(const void *)(cal + 0),
                 (uint32_t)cal[2], (uint32_t)cal[3],
                 (uint32_t)cal[4], (uint32_t)cal[5], (uint32_t)cal[6]);
 
@@ -397,28 +392,28 @@ void fn_01e03eba(void)
     if (mode <= 10u) {
         mode_str = *(const char *const *)(const void *)(ro_01e38818 + mode * 28u);
     } else {
-        mode_str = ro_01e374de;
+        mode_str = "NULL";
     }
     fn_01e03886(ro_01e363b7, mode_str);
 
     batt_pct = fn_01e0c4ee();
     batt_mv  = fn_01e0c4ea();
-    fn_01e03886(ro_01e363ca, batt_pct, batt_mv);
+    fn_01e03886("cap: %d, vol:%d", batt_pct, batt_mv);
 
     wear_pct = (uint32_t)*(volatile uint8_t *)(void *)(g_ram_29d8 + 253);
     temp_raw = (uint32_t)*(volatile uint16_t *)(void *)(g_ram_38b0 + 72);
     wear_st = fn_01e03e6c();
     if (wear_st == 4u) {
-        wear_str = ro_01e363e4;
+        wear_str = "Succ";
     } else if (fn_01e03e6c() == 5u) {
-        wear_str = ro_01e363da;
+        wear_str = "Fail";
     } else {
-        wear_str = ro_01e363df;
+        wear_str = "Idle";
     }
-    fn_01e03886(ro_01e363e9, temp_raw, wear_pct, wear_str);
+    fn_01e03886("fail:%X,skin: %d,tp_wear:%s\n", temp_raw, wear_pct, wear_str);
 
     fn_01e03e8e();
-    fn_01e03886(ro_01e363c6, (const char *)(void *)g_ram_3df0);
+    fn_01e03886("%s\n", (const char *)(void *)g_ram_3df0);
 }
 
 void fn_01e03ff4(uint32_t arg)
@@ -581,7 +576,9 @@ void fn_01e041a0(const char *fmt, ...)
     ts = fn_01e04076();
     fn_01e03d44(cal, ts);
     rec_w[0] = ts;
-    n1 = fn_01e352c6((char *)(rec + 4), ro_01e36bab, 1u, 20u, 1u);
+    n1 = fn_01e352c6((char *)(rec + 4), "[V%d.%d-%d]",
+                     (uint32_t)CONFIG_TK5_FW_MAJOR,
+                     (uint32_t)CONFIG_TK5_FW_MINOR, 1u);
 
     va_start(ap, fmt);
     n2 = fn_01e352e4((char *)(rec + 4 + n1), 59 - n1, fmt, (void *)ap);
@@ -658,7 +655,7 @@ uint32_t fn_01e042d0(void)
         fn_01e343fe(fp, (int32_t)off, 0);
         fp = *(uint8_t *volatile *)(void *)(g_ram_38b0 + 352);
         fn_01e343c0(fp, rec, 12u);
-        if (rec_w[0] == 0x55AA55AAu && ((uint8_t)(rec[4] + 15u) < 3u)) {
+        if (rec_w[0] == TK5_SLEEP_FORM_MAGIC && ((uint8_t)(rec[4] + 15u) < 3u)) {
             found = 1u;
             miss = 0;
         } else {
@@ -682,7 +679,7 @@ void fn_01e04336(void)
     }
     *(volatile uint16_t *)(void *)(g_ram_253c + 880) = 0u;
     rom_memset(rec, 0, 12u);
-    rec_w[0] = 0x55AA55AAu;
+    rec_w[0] = TK5_SLEEP_FORM_MAGIC;
     fp = *(uint8_t *volatile *)(void *)g_ram_3a10;
     fn_01e04106(fp);
     fp = *(uint8_t *volatile *)(void *)g_ram_3a10;
@@ -699,6 +696,7 @@ void fn_01e043c2(uint32_t stage, uint32_t start_ts, uint32_t dur)
     uint8_t *rec = (uint8_t *)(void *)rec_w;
     uint16_t cnt;
     uint8_t *fp;
+    tk5_sleep_form_record_t form_rec;
 
     if (fn_01e040ae() == 0u) {
         return;
@@ -708,10 +706,15 @@ void fn_01e043c2(uint32_t stage, uint32_t start_ts, uint32_t dur)
         *(volatile uint16_t *)(void *)(g_ram_253c + 880) = 0u;
         fn_01e04106(*(uint8_t *volatile *)(void *)(g_ram_38b0 + 352));
     }
-    rec_w[0] = 0x55AA55AAu;
-    rec[4] = (uint8_t)stage;
-    fn_01e043b2(start_ts, rec + 5);
-    fn_01e043a6(dur, rec + 9);
+    form_rec.tag = (uint8_t)stage;
+    form_rec.start_ts = start_ts;
+    form_rec.duration_s = dur;
+    if (tk5_sleep_form_pack(rec, &form_rec) < 0) {
+        rec_w[0] = TK5_SLEEP_FORM_MAGIC;
+        rec[4] = (uint8_t)stage;
+        fn_01e043b2(start_ts, rec + 5);
+        fn_01e043a6(dur, rec + 9);
+    }
 
     cnt = *(volatile uint16_t *)(void *)(g_ram_253c + 880);
     fp = *(uint8_t *volatile *)(void *)(g_ram_38b0 + 352);
@@ -780,14 +783,14 @@ void fn_01e044b0(uint32_t slot)
             uint32_t cur_crc;
             uint32_t calc_crc;
 
-            fn_01e041a0(ro_01e36c2e, flag,
+            fn_01e041a0("flash_fs_record_info_get error %d,[%d,%d]-----", flag,
                         (uint32_t)*(volatile uint8_t *)(void *)(g_ram_38b0 + 364),
                         (uint32_t)*(volatile uint8_t *)(void *)(g_ram_38b0 + 372));
             cur_w3 = *(volatile uint32_t *)(void *)(hdr + 12);
             cur_w2 = *(volatile uint32_t *)(void *)(hdr + 8);
             cur_crc = *(volatile uint32_t *)(void *)(hdr + 16);
             calc_crc = fn_01e04474(hdr, 16u, NULL);
-            fn_01e041a0(ro_01e36c5d, cur_w2, old_w2, cur_w3, old_w3, cur_crc, calc_crc);
+            fn_01e041a0("total=[%d,%d], cur=[%d,%d], crc[%X,%X]", cur_w2, old_w2, cur_w3, old_w3, cur_crc, calc_crc);
             if (flag != 0u) {
                 *(volatile uint8_t *)(void *)(g_ram_38b0 + 372) = 1u;
             }
@@ -959,7 +962,7 @@ void fn_01e047a2(void)
         return;
     }
     *(volatile uint32_t *)(void *)(g_ram_38b0 + 368) = fn_01e04076();
-    fn_01e041a0(ro_01e36bcd,
+    fn_01e041a0("history_record_update error total=%d, cur=%d,[%d,%d] ---------------------------------------",
                 *(volatile uint32_t *)(void *)(g_ram_29d8 + 1452),
                 *(volatile uint32_t *)(void *)(g_ram_29d8 + 1456),
                 (uint32_t)*(volatile uint8_t *)(void *)(g_ram_38b0 + 364),
@@ -1098,7 +1101,7 @@ void fn_01e048f4(void)
 
         if (sum_w[2] != old_cnt || sum_w[0] != old_len) {
             uint8_t *hdr = g_ram_29d8 + 1376;
-            fn_01e041a0(ro_01e368e9, sum_w[2], old_cnt, sum_w[0], old_len);
+            fn_01e041a0("gs_sleep_check updata total=[%d,%d],size=[%d,%d]", sum_w[2], old_cnt, sum_w[0], old_len);
             *(volatile uint32_t *)(void *)(hdr + 8)  = sum_w[2];
             *(volatile uint32_t *)(void *)(hdr + 0)  = sum_w[0];
             *(volatile uint32_t *)(void *)(hdr + 12) = 0u;
@@ -1109,16 +1112,16 @@ void fn_01e048f4(void)
     return;
 
 corrupt:
-    fn_01e041a0(ro_01e368ca, rec_w[1],
+    fn_01e041a0("gs_sleep_check delete %X,%X,%X", rec_w[1],
                 (uint32_t)*(const uint16_t *)(const void *)(rec + 0),
                 (uint32_t)*(const uint16_t *)(const void *)(rec + 12));
     *(volatile uint8_t *)(void *)(g_ram_29d8 + 1607) = 1u;
-    fn_01e03886(ro_01e371ef, *(volatile uint32_t *)(void *)(g_ram_29d8 + 1384));
-    fn_01e041a0(ro_01e37213, *(volatile uint32_t *)(void *)(g_ram_29d8 + 1384));
+    fn_01e03886("    [Delete SLEEP record, size: %d]", *(volatile uint32_t *)(void *)(g_ram_29d8 + 1384));
+    fn_01e041a0("Del SLEEP size: %d", *(volatile uint32_t *)(void *)(g_ram_29d8 + 1384));
     if (*(volatile uint32_t *)(void *)(g_ram_29d8 + 1384) != 0u) {
         fn_01e04716(5u);
     }
-    fn_01e03886(ro_01e37226);
+    fn_01e03886("    [Delete SLEEP record end]\n");
     *(volatile uint8_t *)(void *)(g_ram_29d8 + 1607) = 0u;
 }
 
@@ -1159,7 +1162,7 @@ void fn_01e04a18(uint8_t *hdr_in, const uint8_t *segs, uint32_t seg_cnt)
             unsent = 4u;
         }
         if (unsent == 0u) {
-            fn_01e041a0(ro_01e37184);
+            fn_01e041a0("Delete all sleep record");
             *(volatile uint32_t *)(void *)(g_ram_29d8 + 1384) = 0u;
         } else {
             int32_t total;
@@ -1258,8 +1261,8 @@ void fn_01e04a18(uint8_t *hdr_in, const uint8_t *segs, uint32_t seg_cnt)
     {
         uint32_t sent = *(volatile uint32_t *)(void *)(hdr + 12);
         uint32_t cnt = *(volatile uint32_t *)(void *)(hdr + 8);
-        fn_01e03886(ro_01e3719c, cnt, cnt - sent);
-        fn_01e041a0(ro_01e371c8, *(volatile uint32_t *)(void *)(hdr + 8), seg_cnt);
+        fn_01e03886("Save sleep record, total: %d, un-upload: %d", cnt, cnt - sent);
+        fn_01e041a0("Save sleep record total: %d, forms: %d", *(volatile uint32_t *)(void *)(hdr + 8), seg_cnt);
     }
 
     fn_01e32b90(buf);
@@ -1420,7 +1423,7 @@ void fn_01e04db2(uint32_t now_ts)
         fp = *(uint8_t *volatile *)(void *)(g_ram_38b0 + 352);
         fn_01e343c0(fp, rec, 12u);
 
-        if (rec_w[0] == 0x55AA55AAu) {
+        if (rec_w[0] == TK5_SLEEP_FORM_MAGIC) {
             uint8_t stage = rec[4];
             *(volatile uint16_t *)(void *)(g_ram_253c + 880) += 1u;
             miss = 0;
@@ -1490,37 +1493,37 @@ void fn_01e04db2(uint32_t now_ts)
     }
 }
 
-static void tk5_sleep_append_seg(uint8_t *ctx, uint32_t stage, uint32_t start_ts,
-                                 uint32_t dur, uint32_t acc_off)
+static void tk5_sleep_append_seg(volatile tk5_sleep_ram_ctx_t *ctx,
+                                 uint32_t stage, uint32_t start_ts,
+                                 uint32_t dur, volatile uint32_t *acc_sec)
 {
-    uint8_t *arr = *(uint8_t *volatile *)(void *)(ctx + 0);
-    uint32_t cnt = *(volatile uint32_t *)(void *)(ctx + 8);
+    uint8_t *arr = ctx->segments;
+    uint32_t cnt = ctx->count;
     uint8_t *slot = arr + (cnt << 3);
 
-    slot[0] = (uint8_t)stage;
-    fn_01e043b2(start_ts, slot + 1);
-    arr = *(uint8_t *volatile *)(void *)(ctx + 0);
-    cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-    fn_01e043a6(dur, arr + (cnt << 3) + 5);
-    if (acc_off != 0u) {
-        *(volatile uint32_t *)(void *)(ctx + acc_off) += dur;
+    if (tk5_sleep_seg_pack(slot, (uint8_t)stage, start_ts, dur) < 0) {
+        slot[0] = (uint8_t)stage;
+        fn_01e043b2(start_ts, slot + 1);
+        fn_01e043a6(dur, slot + 5);
     }
-    fn_01e043c2(stage, start_ts, dur & 0xFFFFu);
+    if (acc_sec != NULL) {
+        *acc_sec += dur;
+    }
+    tk5_sleep_form_write_rec(stage, start_ts, dur & 0xFFFFu);
 
-    cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-    *(volatile uint32_t *)(void *)(ctx + 8) = cnt + 1u;
-    if ((cnt + 1u) == *(volatile uint32_t *)(void *)(ctx + 4)) {
+    cnt = ctx->count;
+    ctx->count = cnt + 1u;
+    if ((cnt + 1u) == ctx->capacity) {
         uint32_t new_cap = cnt + 51u;
         uint8_t *new_arr;
-        *(volatile uint32_t *)(void *)(g_ram_253c + 792) = new_cap;
-        new_arr = (uint8_t *)fn_01e32b3a(new_cap << 3);
+        ctx->capacity = new_cap;
+        new_arr = (uint8_t *)tk5_malloc(new_cap << 3);
         if (new_arr == NULL) {
             fn_01e042ba();
         }
-        rom_memcpy(new_arr, *(uint8_t *volatile *)(void *)(ctx + 0),
-                   (*(volatile uint32_t *)(void *)(ctx + 4) << 3) - 400u);
-        fn_01e32b90(*(uint8_t *volatile *)(void *)(ctx + 0));
-        *(uint8_t *volatile *)(void *)(ctx + 0) = new_arr;
+        rom_memcpy(new_arr, ctx->segments, (ctx->capacity << 3) - 400u);
+        tk5_free(ctx->segments);
+        ctx->segments = new_arr;
     }
 }
 
@@ -1530,38 +1533,37 @@ void fn_01e04fb2(const uint32_t *evt)
     uint32_t cal_b_w[2];
     uint8_t *cal_a = (uint8_t *)(void *)cal_a_w;
     uint8_t *cal_b = (uint8_t *)(void *)cal_b_w;
-    uint8_t *ctx = g_ram_253c + 788;
+    volatile tk5_sleep_ram_ctx_t *ctx = tk5_sleep_ctx();
 
     switch (evt[0]) {
     case 0u: {
         uint32_t start_ts = evt[1];
         void *arr;
 
-        fn_01e03d44(cal_a, start_ts);
-        fn_01e03886(ro_01e36638,
-                    (uint32_t)*(const uint16_t *)(const void *)(cal_a + 0),
-                    (uint32_t)cal_a[2], (uint32_t)cal_a[3],
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
-        fn_01e041a0(ro_01e36662,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
+        tk5_rtc_epoch_to_civil(cal_a, start_ts);
+        tk5_log_printf("Start sleep:%04d-%02d-%02d %02d:%02d:%02d",
+                       (uint32_t)*(const uint16_t *)(const void *)(cal_a + 0),
+                       (uint32_t)cal_a[2], (uint32_t)cal_a[3],
+                       (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
+        tk5_userlog_printf("Start sleep: %02d:%02d:%02d",
+                           (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
 
-        rom_memset(ctx + 28, 0, 20u);
-        *(volatile uint32_t *)(void *)(ctx + 32) = evt[1];
-        *(volatile uint32_t *)(void *)(ctx + 4)  = 50u;
-        *(volatile uint32_t *)(void *)(ctx + 20) = 0u;
-        *(volatile uint32_t *)(void *)(ctx + 16) = 0u;
-        *(volatile uint32_t *)(void *)(ctx + 12) = 0u;
-        *(volatile uint32_t *)(void *)(ctx + 8)  = 0u;
-        *(volatile uint16_t *)(void *)(ctx + 40) = 0xFFFFu;
-        *(volatile uint32_t *)(void *)(ctx + 24) =
-            *(volatile uint32_t *)(void *)(g_ram_253c + 552);
-        arr = fn_01e32b3a(400u);
-        *(void *volatile *)(void *)(ctx + 0) = arr;
+        rom_memset((void *)&ctx->summary_hdr_pad, 0, 20u);
+        ctx->start_ts       = evt[1];
+        ctx->capacity       = 50u;
+        ctx->rem_sec        = 0u;
+        ctx->light_sec      = 0u;
+        ctx->deep_sec       = 0u;
+        ctx->count          = 0u;
+        ctx->summary_flags  = 0xFFFFu;
+        ctx->steps_at_event = *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+        arr = tk5_malloc(400u);
+        ctx->segments = (uint8_t *)arr;
         if (arr == NULL) {
             fn_01e042ba();
         }
         fn_01e042be();
-        fn_01e04db2(evt[1]);
+        tk5_sleep_form_load_window(evt[1]);
         break;
     }
 
@@ -1571,43 +1573,43 @@ void fn_01e04fb2(const uint32_t *evt)
         uint32_t start_ts;
         uint32_t dur;
 
-        if (*(void *volatile *)(void *)(g_ram_253c + 788) == NULL) {
+        if (ctx->segments == NULL) {
             return;
         }
-        fn_01e03d44(cal_a, evt[1]);
-        fn_01e03d44(cal_b, evt[2]);
-        fn_01e041a0(ro_01e3667e,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
-        fn_01e03886(ro_01e3667e,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_rtc_epoch_to_civil(cal_a, evt[1]);
+        tk5_rtc_epoch_to_civil(cal_b, evt[2]);
+        tk5_userlog_printf("Light sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                           (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                           (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_log_printf("Light sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                       (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                       (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
 
-        *(volatile uint32_t *)(void *)(ctx + 24) =
-            *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+        ctx->steps_at_event = *(volatile uint32_t *)(void *)(g_ram_253c + 552);
         start_ts = evt[1];
         dur = evt[2] - start_ts;
-        cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-        arr = *(uint8_t *volatile *)(void *)(ctx + 0);
+        cnt = ctx->count;
+        arr = ctx->segments;
 
         if (cnt != 0u) {
             uint8_t *prev = arr + ((cnt - 1u) << 3);
-            if (prev[0] == 242u) {
+            if (prev[0] == TK5_SLEEP_FORM_TAG_LIGHT) {
                 uint32_t prev_dur = fn_01e04396((uint32_t)prev[5], (uint32_t)prev[6], (uint32_t)prev[7]);
                 uint32_t prev_end = fn_01e0437e(prev + 1) + prev_dur;
                 uint32_t gap = start_ts - prev_end;
                 if (gap <= 4u) {
                     uint32_t add = gap + dur;
                     uint32_t merged = add + prev_dur;
-                    *(volatile uint32_t *)(void *)(g_ram_253c + 804) += add;
+                    ctx->light_sec += add;
                     fn_01e043a6(merged, prev + 5);
-                    fn_01e03886(ro_01e366b0, merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
-                    fn_01e043c2(242u, evt[1], dur & 0xFFFFu);
+                    tk5_log_printf("Overwrite prev light sleep form: %02d:%02d:%02d",
+                                   merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
+                    tk5_sleep_form_write_rec(TK5_SLEEP_FORM_TAG_LIGHT, evt[1], dur & 0xFFFFu);
                     return;
                 }
             }
         }
-        tk5_sleep_append_seg(ctx, 242u, start_ts, dur, 16u);
+        tk5_sleep_append_seg(ctx, TK5_SLEEP_FORM_TAG_LIGHT, start_ts, dur, &ctx->light_sec);
         break;
     }
 
@@ -1617,40 +1619,40 @@ void fn_01e04fb2(const uint32_t *evt)
         uint32_t start_ts;
         uint32_t dur;
 
-        if (*(void *volatile *)(void *)(g_ram_253c + 788) == NULL) {
+        if (ctx->segments == NULL) {
             return;
         }
-        fn_01e03d44(cal_a, evt[1]);
-        fn_01e03d44(cal_b, evt[2]);
-        fn_01e03886(ro_01e366e0,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_rtc_epoch_to_civil(cal_a, evt[1]);
+        tk5_rtc_epoch_to_civil(cal_b, evt[2]);
+        tk5_log_printf("Deep sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                       (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                       (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
 
-        *(volatile uint32_t *)(void *)(ctx + 24) =
-            *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+        ctx->steps_at_event = *(volatile uint32_t *)(void *)(g_ram_253c + 552);
         start_ts = evt[1];
         dur = evt[2] - start_ts;
-        cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-        arr = *(uint8_t *volatile *)(void *)(ctx + 0);
+        cnt = ctx->count;
+        arr = ctx->segments;
 
         if (cnt != 0u) {
             uint8_t *prev = arr + ((cnt - 1u) << 3);
-            if (prev[0] == 241u) {
+            if (prev[0] == TK5_SLEEP_FORM_TAG_DEEP) {
                 uint32_t prev_dur = fn_01e04396((uint32_t)prev[5], (uint32_t)prev[6], (uint32_t)prev[7]);
                 uint32_t prev_end = fn_01e0437e(prev + 1) + prev_dur;
                 uint32_t gap = start_ts - prev_end;
                 if ((gap - 1u) <= 3u) {
                     uint32_t add = gap + dur;
                     uint32_t merged = add + prev_dur;
-                    *(volatile uint32_t *)(void *)(g_ram_253c + 800) += add;
+                    ctx->deep_sec += add;
                     fn_01e043a6(merged, prev + 5);
-                    fn_01e03886(ro_01e36711, merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
-                    fn_01e043c2(241u, evt[1], dur & 0xFFFFu);
+                    tk5_log_printf("Overwrite prev deep sleep form: %02d:%02d:%02d",
+                                   merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
+                    tk5_sleep_form_write_rec(TK5_SLEEP_FORM_TAG_DEEP, evt[1], dur & 0xFFFFu);
                     return;
                 }
             }
         }
-        tk5_sleep_append_seg(ctx, 241u, start_ts, dur, 12u);
+        tk5_sleep_append_seg(ctx, TK5_SLEEP_FORM_TAG_DEEP, start_ts, dur, &ctx->deep_sec);
         break;
     }
 
@@ -1659,57 +1661,53 @@ void fn_01e04fb2(const uint32_t *evt)
         uint32_t start_ts;
         uint32_t dur;
         uint32_t tod;
-        uint8_t *hdr_base;
 
-        if (*(void *volatile *)(void *)(g_ram_253c + 788) == NULL) {
+        if (ctx->segments == NULL) {
             return;
         }
         end_ts = evt[2];
-        fn_01e03d44(cal_a, end_ts);
-        fn_01e03886(ro_01e36800,
-                    (uint32_t)*(const uint16_t *)(const void *)(cal_a + 0),
-                    (uint32_t)cal_a[2], (uint32_t)cal_a[3],
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
-        fn_01e041a0(ro_01e36825,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
+        tk5_rtc_epoch_to_civil(cal_a, end_ts);
+        tk5_log_printf("Awake: %04d-%02d-%02d %02d:%02d:%02d",
+                       (uint32_t)*(const uint16_t *)(const void *)(cal_a + 0),
+                       (uint32_t)cal_a[2], (uint32_t)cal_a[3],
+                       (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
+        tk5_userlog_printf("Awake: %02d:%02d:%02d",
+                           (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6]);
 
-        hdr_base = g_ram_253c + 800;
-        *(volatile uint32_t *)(void *)(hdr_base + 24) = end_ts;
-        *(volatile uint16_t *)(void *)(hdr_base + 32) = (uint16_t)*(volatile uint32_t *)(void *)(hdr_base + 0);
-        *(volatile uint16_t *)(void *)(hdr_base + 34) = (uint16_t)*(volatile uint32_t *)(void *)(hdr_base + 4);
-        *(volatile uint16_t *)(void *)(hdr_base + 30) = (uint16_t)*(volatile uint32_t *)(void *)(hdr_base + 8);
-        start_ts = *(volatile uint32_t *)(void *)(hdr_base + 20);
-        fn_01e03e54(cal_a);
+        ctx->end_ts            = end_ts;
+        ctx->summary_deep_sec  = (uint16_t)ctx->deep_sec;
+        ctx->summary_light_sec = (uint16_t)ctx->light_sec;
+        ctx->summary_rem_sec   = (uint16_t)ctx->rem_sec;
+        start_ts               = ctx->start_ts;
+        tk5_rtc_read_datetime(cal_a);
 
         tod = end_ts % 86400u;
         dur = end_ts - start_ts;
         if (((tod - 28800u) >> 6) <= 674u) {
             if ((dur - 660u) <= 0xFA8Bu) {
                 fn_01e048f4();
-                fn_01e04a18(ctx + 28,
-                            *(const uint8_t *volatile *)(void *)(ctx + 0),
-                            (uint32_t)*(volatile uint16_t *)(void *)(ctx + 8));
+                fn_01e04a18((uint8_t *)(void *)&ctx->summary_hdr_pad,
+                            ctx->segments, (uint32_t)(uint16_t)ctx->count);
                 fn_01e04c68();
             } else {
-                fn_01e041a0(ro_01e3683b, ro_01e36bca, dur / 60u);
+                tk5_userlog_printf("Sleep prox %s, time: %dMin", "ok", dur / 60u);
             }
         } else if (dur >= 660u) {
             fn_01e048f4();
-            fn_01e04a18(ctx + 28,
-                        *(const uint8_t *volatile *)(void *)(ctx + 0),
-                        (uint32_t)*(volatile uint16_t *)(void *)(ctx + 8));
+            fn_01e04a18((uint8_t *)(void *)&ctx->summary_hdr_pad,
+                        ctx->segments, (uint32_t)(uint16_t)ctx->count);
             fn_01e04c68();
         } else {
-            fn_01e041a0(ro_01e36860, ro_01e36856);
+            tk5_userlog_printf("Sleep discard because %s", "too short");
         }
 
-        fn_01e04336();
-        fn_01e32b90(*(void *volatile *)(void *)(ctx + 0));
-        *(volatile uint32_t *)(void *)(ctx + 0)  = 0u;
-        *(volatile uint32_t *)(void *)(ctx + 4)  = 0u;
-        *(volatile uint32_t *)(void *)(ctx + 8)  = 0u;
-        *(volatile uint8_t *)(void *)(g_ram_253c + 836) = 0u;
-        *(volatile uint32_t *)(void *)(ctx + 24) = 0u;
+        tk5_sleep_form_reset();
+        tk5_free(ctx->segments);
+        ctx->segments       = NULL;
+        ctx->capacity       = 0u;
+        ctx->count          = 0u;
+        ctx->active_flag    = 0u;
+        ctx->steps_at_event = 0u;
         fn_01e042be();
         break;
     }
@@ -1720,43 +1718,43 @@ void fn_01e04fb2(const uint32_t *evt)
         uint32_t start_ts;
         uint32_t dur;
 
-        if (*(void *volatile *)(void *)(g_ram_253c + 788) == NULL) {
+        if (ctx->segments == NULL) {
             return;
         }
-        fn_01e03d44(cal_a, evt[1]);
-        fn_01e03d44(cal_b, evt[2]);
-        fn_01e041a0(ro_01e36740,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
-        fn_01e03886(ro_01e36740,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_rtc_epoch_to_civil(cal_a, evt[1]);
+        tk5_rtc_epoch_to_civil(cal_b, evt[2]);
+        tk5_userlog_printf("REM sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                           (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                           (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_log_printf("REM sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                       (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                       (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
 
-        *(volatile uint32_t *)(void *)(ctx + 24) =
-            *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+        ctx->steps_at_event = *(volatile uint32_t *)(void *)(g_ram_253c + 552);
         start_ts = evt[1];
         dur = evt[2] - start_ts;
-        cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-        arr = *(uint8_t *volatile *)(void *)(ctx + 0);
+        cnt = ctx->count;
+        arr = ctx->segments;
 
         if (cnt != 0u) {
             uint8_t *prev = arr + ((cnt - 1u) << 3);
-            if (prev[0] == 243u) {
+            if (prev[0] == TK5_SLEEP_FORM_TAG_REM) {
                 uint32_t prev_dur = fn_01e04396((uint32_t)prev[5], (uint32_t)prev[6], (uint32_t)prev[7]);
                 uint32_t prev_end = fn_01e0437e(prev + 1) + prev_dur;
                 uint32_t gap = start_ts - prev_end;
                 if (gap <= 4u) {
                     uint32_t add = gap + dur;
                     uint32_t merged = add + prev_dur;
-                    *(volatile uint32_t *)(void *)(g_ram_253c + 808) += add;
+                    ctx->rem_sec += add;
                     fn_01e043a6(merged, prev + 5);
-                    fn_01e03886(ro_01e36770, merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
-                    fn_01e043c2(243u, evt[1], dur & 0xFFFFu);
+                    tk5_log_printf("Overwrite prev REM sleep form: %02d:%02d:%02d",
+                                   merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
+                    tk5_sleep_form_write_rec(TK5_SLEEP_FORM_TAG_REM, evt[1], dur & 0xFFFFu);
                     return;
                 }
             }
         }
-        tk5_sleep_append_seg(ctx, 243u, start_ts, dur, 20u);
+        tk5_sleep_append_seg(ctx, TK5_SLEEP_FORM_TAG_REM, start_ts, dur, &ctx->rem_sec);
         break;
     }
 
@@ -1766,41 +1764,41 @@ void fn_01e04fb2(const uint32_t *evt)
         uint32_t start_ts;
         uint32_t dur;
 
-        if (*(void *volatile *)(void *)(g_ram_253c + 788) == NULL) {
+        if (ctx->segments == NULL) {
             return;
         }
-        fn_01e03d44(cal_a, evt[1]);
-        fn_01e03d44(cal_b, evt[2]);
-        fn_01e041a0(ro_01e3679e,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
-        fn_01e03886(ro_01e3679e,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_rtc_epoch_to_civil(cal_a, evt[1]);
+        tk5_rtc_epoch_to_civil(cal_b, evt[2]);
+        tk5_userlog_printf("AWAKE sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                           (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                           (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_log_printf("AWAKE sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                       (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                       (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
 
-        *(volatile uint32_t *)(void *)(ctx + 24) =
-            *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+        ctx->steps_at_event = *(volatile uint32_t *)(void *)(g_ram_253c + 552);
         start_ts = evt[1];
         dur = evt[2] - start_ts;
-        cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-        arr = *(uint8_t *volatile *)(void *)(ctx + 0);
+        cnt = ctx->count;
+        arr = ctx->segments;
 
         if (cnt != 0u) {
             uint8_t *prev = arr + ((cnt - 1u) << 3);
-            if (prev[0] == 244u) {
+            if (prev[0] == TK5_SLEEP_FORM_TAG_AWAKE) {
                 uint32_t prev_dur = fn_01e04396((uint32_t)prev[5], (uint32_t)prev[6], (uint32_t)prev[7]);
                 uint32_t prev_end = fn_01e0437e(prev + 1) + prev_dur;
                 uint32_t gap = start_ts - prev_end;
                 if (gap <= 4u) {
                     uint32_t merged = prev_dur + dur + gap;
                     fn_01e043a6(merged, prev + 5);
-                    fn_01e03886(ro_01e367d0, merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
-                    fn_01e043c2(244u, evt[1], dur & 0xFFFFu);
+                    tk5_log_printf("Overwrite prev AWAKE sleep form: %02d:%02d:%02d",
+                                   merged / 3600u, (merged % 3600u) / 60u, merged % 60u);
+                    tk5_sleep_form_write_rec(TK5_SLEEP_FORM_TAG_AWAKE, evt[1], dur & 0xFFFFu);
                     return;
                 }
             }
         }
-        tk5_sleep_append_seg(ctx, 244u, start_ts, dur, 0u);
+        tk5_sleep_append_seg(ctx, TK5_SLEEP_FORM_TAG_AWAKE, start_ts, dur, NULL);
         break;
     }
 
@@ -1812,47 +1810,45 @@ void fn_01e04fb2(const uint32_t *evt)
         uint8_t *arr;
         uint8_t *slot;
 
-        fn_01e03d44(cal_a, start_ts);
-        fn_01e03d44(cal_b, end_ts);
-        fn_01e041a0(ro_01e36879,
-                    (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
-                    (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
+        tk5_rtc_epoch_to_civil(cal_a, start_ts);
+        tk5_rtc_epoch_to_civil(cal_b, end_ts);
+        tk5_userlog_printf("Nap sleep time: %02d:%02d:%02d ~ %02d:%02d:%02d",
+                           (uint32_t)cal_a[4], (uint32_t)cal_a[5], (uint32_t)cal_a[6],
+                           (uint32_t)cal_b[4], (uint32_t)cal_b[5], (uint32_t)cal_b[6]);
 
-        *(volatile uint32_t *)(void *)(ctx + 24) =
-            *(volatile uint32_t *)(void *)(g_ram_253c + 552);
-        cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-        arr = *(uint8_t *volatile *)(void *)(ctx + 0);
+        ctx->steps_at_event = *(volatile uint32_t *)(void *)(g_ram_253c + 552);
+        cnt = ctx->count;
+        arr = ctx->segments;
         slot = arr + (cnt << 3);
-        slot[0] = 245u;
+        slot[0] = TK5_SLEEP_WIRE_STAGE_NAP;
         fn_01e043b2(start_ts, slot + 1);
         dur = end_ts - start_ts;
-        cnt = *(volatile uint32_t *)(void *)(ctx + 8);
-        arr = *(uint8_t *volatile *)(void *)(ctx + 0);
+        cnt = ctx->count;
+        arr = ctx->segments;
         fn_01e043a6(dur, arr + (cnt << 3) + 5);
-        *(volatile uint32_t *)(void *)(ctx + 16) += dur;
-        *(volatile uint32_t *)(void *)(ctx + 8) += 1u;
+        ctx->light_sec += dur;
+        ctx->count += 1u;
         break;
     }
 
     case 9u: {
-        void *arr = *(void *volatile *)(void *)(g_ram_253c + 788);
-        if (arr != NULL) {
-            fn_01e32b90(arr);
-            *(void *volatile *)(void *)(g_ram_253c + 788) = NULL;
+        if (ctx->segments != NULL) {
+            tk5_free(ctx->segments);
+            ctx->segments = NULL;
         }
-        *(volatile uint32_t *)(void *)(g_ram_253c + 792) = 0u;
-        *(volatile uint32_t *)(void *)(g_ram_253c + 796) = 0u;
-        *(volatile uint32_t *)(void *)(g_ram_253c + 812) = 0u;
-        *(volatile uint8_t *)(void *)(g_ram_253c + 836)  = 0u;
-        fn_01e04336();
+        ctx->capacity       = 0u;
+        ctx->count          = 0u;
+        ctx->steps_at_event = 0u;
+        ctx->active_flag    = 0u;
+        tk5_sleep_form_reset();
         break;
     }
 
     case 10u: {
-        uint32_t wear = fn_01e03e6c();
+        uint32_t wear = tk5_wear_query();
         if ((wear | 1u) == 5u) {
             void (*cb)(uint32_t, uint32_t);
-            fn_01e03886(ro_01e364ec, (wear == 4u) ? ro_01e364e4 : ro_01e364e7);
+            tk5_log_printf("sleep_wear_state %s", (wear == 4u) ? "OK" : "FAIL");
             cb = *(void (*volatile *)(uint32_t, uint32_t))(void *)(g_ram_4a70 + 212);
             cb(1u, (wear == 4u) ? 0u : 1u);
         } else if (*(volatile uint8_t *)(void *)(g_ram_4400 + 335) != 0u) {
@@ -1866,7 +1862,7 @@ void fn_01e04fb2(const uint32_t *evt)
     }
 
     case 11u:
-        if ((fn_01e03e6c() | 1u) != 5u) {
+        if ((tk5_wear_query() | 1u) != 5u) {
             fn_01e04da0();
         }
         break;
@@ -1874,7 +1870,7 @@ void fn_01e04fb2(const uint32_t *evt)
     case 4u:
     case 8u:
     default:
-        fn_01e03886(ro_01e368a9);
+        tk5_log_printf("sleep_evt_handler null evt_id=%d");
         break;
     }
 }

@@ -7,6 +7,7 @@
  * the original format/args are forwarded. Zero RAM writes beyond USERLOG itself.
  */
 #include "tk5/config.h"
+#include "tk5/sleep.h"
 
 #include <stdint.h>
 
@@ -17,8 +18,6 @@ void fn_01e041a0(const char *fmt, ...);
 
 #define TK5_MIDSLEEP_STAGE_PTR_SLOT 0x3B9Cu
 #define TK5_MIDSLEEP_STAGE_OFF      0xEBu
-#define TK5_MIDSLEEP_STAGE_MIN      2u
-#define TK5_MIDSLEEP_STAGE_MAX      6u
 
 /* 8-byte aligned literal so .rodata growth stays 4-byte clean for .text2. */
 static const char tk5_midsleep_stage_fmt[8] = "S:%u";
@@ -38,7 +37,7 @@ void tk5_midsleep_userlog_wrap(const char *fmt, uint32_t a, uint32_t b)
 {
     uint8_t stage = tk5_midsleep_peek_stage();
 
-    if (stage >= TK5_MIDSLEEP_STAGE_MIN && stage <= TK5_MIDSLEEP_STAGE_MAX) {
+    if (tk5_sleep_is_midsleep_stage(stage)) {
         fn_01e041a0(tk5_midsleep_stage_fmt, (uint32_t)stage);
     }
     fn_01e041a0(fmt, a, b);

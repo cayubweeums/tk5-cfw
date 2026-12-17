@@ -33,6 +33,7 @@
 
 #include "ac632n/mmio.h"
 #include "ac632n/rom_api.h"
+#include "tk5/sensors.h"
 #include "tk5/ram_layout.h"
 
 #ifndef TK5_HOST_TEST
@@ -78,7 +79,7 @@ extern int32_t     fn_01e2b032(uint32_t a, uint32_t b);
 extern uint32_t    fn_01e2b95c(uint32_t a, uint32_t b);
 extern uint32_t    fn_01e2bfc4(const void *buf, uint32_t off);
 extern void        fn_01e2c338(uint32_t cmd, uint32_t argc, ...);
-extern void        fn_01e2c590(void *buf, uint32_t len);
+extern void        fn_01e2c590(uint8_t *base, uint32_t off, uint32_t v);
 extern void        fn_01e2c5c6(void *buf, uint32_t len, uint32_t val);
 extern void        fn_01e2c5d6(uint32_t key);
 extern void        fn_01e2f8fc(uint32_t handle);
@@ -168,13 +169,7 @@ extern void tk5_boot_mmio_pack_0028e(uint32_t ch)
 uint32_t fn_01e002da(uint32_t denom, uint32_t numer)
 {
     uint16_t cal = *(const volatile uint16_t *)(uintptr_t)0x0000081Eu;
-    uint32_t shift = (uint32_t)cal >> 4;
-    int32_t delta = (int32_t)((shift & 15u) * 3u);
-    if ((shift & 16u) != 0u) {
-        delta = -delta;
-    }
-    uint32_t vbg_mv = (uint32_t)(delta + 801);
-    return (vbg_mv * numer) / denom;
+    return tk5_adc_ratio_leaf(denom, numer, cal);
 }
 extern uint32_t tk5_adc_cal_h_at_0x81e(uint32_t denom, uint32_t numer)
     __attribute__((alias("fn_01e002da")));
@@ -725,7 +720,7 @@ void fn_01e00bbc(uint32_t *out_pk, uint32_t handle)
     uint16_t *p16 = (uint16_t *)(void *)buf_w;
     *out_pk = 123456u;
     p16[1] = (uint16_t)handle;
-    fn_01e2c590(&p16[1], 2u);
+    fn_01e2c590((uint8_t *)&p16[1], 2u, (uint32_t)(uintptr_t)out_pk);
     fn_01e00baa(144u, (uint32_t)(uintptr_t)&p16[1], 6u, 0u);
 }
 extern void tk5_rcsp_pack_half(uint32_t *out_pk, uint32_t handle)

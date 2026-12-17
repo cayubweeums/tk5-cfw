@@ -15,6 +15,7 @@ for _p in (str(TOOLS), str(JL_FW)):
 
 DEVICEINFO_C = ROOT / "src" / "ycbt" / "deviceinfo.c"
 FUEL_C = ROOT / "src" / "power" / "fuel_lut.c"
+ADC_C = ROOT / "src" / "sensors" / "adc.c"
 FRAME_C = ROOT / "src" / "ycbt" / "frame.c"
 CRC16_C = ROOT / "src" / "ycbt" / "crc16.c"
 
@@ -41,7 +42,7 @@ def test_deviceinfo_leaf_stock_abi_replace_links_and_packs_ufw(
     info = build_app(
         q32s_bin=q32s_bin,
         out_bin=out_bin,
-        c_sources=[DEVICEINFO_C, FUEL_C, FRAME_C, CRC16_C],
+        c_sources=[DEVICEINFO_C, FUEL_C, ADC_C, FRAME_C, CRC16_C],
         c_flags=["-std=c11", "-Werror"],
         defines=[
             "CONFIG_TK5_FW_MINOR=23",
