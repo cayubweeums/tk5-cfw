@@ -5476,4 +5476,72 @@ void fn_01e24166(uint32_t *arr, uint32_t n, uint32_t *out_var, uint32_t *out_mea
     }
     *out_var = fn_01e2b3c2(acc, nf);
 }
+
+/* Stock fn_01e177ea: push sample into float ring + mean/var via tip softfloat. */
+uint32_t fn_01e177ea(uint32_t *obj, uint32_t v)
+{
+    uint32_t *ring;
+    uint32_t cap;
+    uint32_t fill;
+    uint32_t head;
+    uint32_t cnt;
+    uint32_t cnt_old;
+    uint32_t acc;
+    uint32_t i;
+    uint32_t nf;
+    uint32_t mean;
+
+    if (obj == 0)
+        return 0u;
+    obj[0] = fn_01e2ad0c(obj[0], v);
+    cap = obj[9];
+    fill = obj[8];
+    ring = (uint32_t *)(void *)obj[1];
+    if (fill < cap) {
+        fill += 1u;
+        obj[8] = fill;
+        ring[fill - 1u] = v;
+    } else {
+        head = obj[10];
+        obj[0] = fn_01e2baa6(obj[0], ring[head]);
+        ring[head] = v;
+        head += 1u;
+        if (!(head < cap))
+            head = 0u;
+        obj[10] = head;
+    }
+    cnt_old = obj[7];
+    cnt = cnt_old + 1u;
+    obj[7] = cnt;
+    if (cnt == 1u) {
+        obj[5] = v;
+        obj[6] = 0u;
+    } else {
+        uint32_t d = fn_01e2baa6(v, obj[5]);
+
+        acc = fn_01e2ad0c(obj[6], fn_01e2b95c(d, d));
+        obj[6] = acc;
+        obj[5] = v;
+        obj[3] = fn_01e27410(fn_01e2b3c2(acc, fn_01e2bd84(cnt_old)));
+        fill = obj[8];
+    }
+    if (fill < 2u) {
+        obj[2] = 3212836864u;
+        obj[3] = 3212836864u;
+        return 0u;
+    }
+    nf = fn_01e2bd84(fill);
+    mean = fn_01e2b3c2(obj[0], nf);
+    obj[4] = mean;
+    acc = 0u;
+    obj[2] = 0u;
+    for (i = 0u; i < fill; i++) {
+        uint32_t d = fn_01e2baa6(ring[i], mean);
+
+        acc = fn_01e2ad0c(acc, fn_01e2b95c(d, d));
+        obj[2] = acc;
+    }
+    obj[2] = fn_01e27410(fn_01e2b3c2(acc, nf));
+    return 1u;
+}
 #endif /* !TK5_HOST_TEST */
