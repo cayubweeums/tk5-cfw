@@ -669,6 +669,11 @@ static void test_userlog_geometry(void)
     EXPECT_EQ_INT(tk5_userlog_hdr_valid(&h_over), 0);
     EXPECT_EQ_INT(tk5_userlog_hdr_valid(&h_badm), 0);
     EXPECT_EQ_INT(tk5_userlog_hdr_valid(NULL), 0);
+
+    /* Stock fn_01e343ac: v - slot264 + slot260 */
+    EXPECT_EQ_U32(tk5_userlog_flash_remap(100u, 10u, 20u), 90u);
+    EXPECT_EQ_U32(tk5_userlog_flash_remap(0u, 5u, 5u), 0u);
+    EXPECT_EQ_U32(tk5_userlog_flash_remap(0x1000u, 0x200u, 0x100u), 0x1100u);
 }
 
 /* =========================================================================

@@ -49,3 +49,24 @@ int tk5_userlog_hdr_valid(const tk5_userlog_hdr_t *hdr)
                ? 1
                : 0;
 }
+
+/* Stock fn_01e343ac: v - [g_ram_3cb0+264] + [g_ram_3cb0+260]. */
+uint32_t tk5_userlog_flash_remap(uint32_t v, uint32_t slot260, uint32_t slot264)
+{
+    return (v - slot264) + slot260;
+}
+
+#if !defined(TK5_HOST_TEST)
+#include "tk5/ram_layout.h"
+
+uint32_t fn_01e343ac(uint32_t v)
+{
+    /* Stock: r1=g_ram_3cb0; r2=[r1+264]; r1=[r1+260]; return v-r2+r1. */
+    const uint32_t slot264 =
+        *(const volatile uint32_t *)(void *)(g_ram_3cb0 + 264);
+    const uint32_t slot260 =
+        *(const volatile uint32_t *)(void *)(g_ram_3cb0 + 260);
+
+    return tk5_userlog_flash_remap(v, slot260, slot264);
+}
+#endif /* !TK5_HOST_TEST */

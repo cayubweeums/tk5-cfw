@@ -49,6 +49,13 @@ uint32_t tk5_userlog_clamp_payload_len(uint32_t formatted_len);
 int      tk5_userlog_magic_ok(uint32_t magic);
 int      tk5_userlog_hdr_valid(const tk5_userlog_hdr_t *hdr);
 
+/* Stock fn_01e343ac arithmetic: v - slot264 + slot260. */
+uint32_t tk5_userlog_flash_remap(uint32_t v, uint32_t slot260, uint32_t slot264);
+
+#if !defined(TK5_HOST_TEST)
+uint32_t fn_01e343ac(uint32_t v); /* REPLACE: g_ram_3cb0[+260]/[+264] */
+#endif
+
 #ifdef __cplusplus
 }
 #endif
