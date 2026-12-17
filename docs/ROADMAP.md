@@ -61,7 +61,7 @@ Safety invariants across all phases:
 | **Phase 0** | Complete binary census & ABI discovery | Done | `100%` of `291,632 B` classified; complete ROM + RAM + MMIO maps |
 | **Phase 1** | Reproducible `q32s` build & relocatable asm baseline | Done (CI verified) | Shifted-VA relinked `app.bin` links/packs cleanly; stock-order SHA-256 identical (hardware flash gated on opt-in) |
 | **Phase 2** | Core types, peripheral headers & non-SHA test harness | Done (CI verified) | Shared headers + host sanitizer tests + CI cross-build + dry-run smoke suite green |
-| **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | In progress | All product subsystems compiled from C; cave patcher retired |
+| **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | Done (CI verified) | All 1,932/1,932 app functions compiled from native C (286,648 B < 293,600 B); cave patcher retired |
 | **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Not started | `0` `.byte`/`.s` units (except minimal `crt0.s`); `0` `FUN_*` symbols |
 | **Phase 5** | Template-free packaging & extensible CFW platform | Not started | Feature-flagged C builds + direct UFW packer + contributor docs |
 
@@ -154,7 +154,11 @@ Safety invariants across all phases:
 
 ### Slice Order (High CFW Value & Lowest Recovery Risk First)
 
-1. **Slice 3.1 — YCBT Core & Logging (`src/ycbt/`, `src/storage/userlog.c`)** — In progress
+1. **Slice 3.1–3.6 — Full Function Dissolution (`src/`)** — **Done (1,932 / 1,932 functions = 100.00% compiled native C)**
+   - Every single code translation unit across `.text1` (`tu00`–`tu17`), `.text2` (`tu00`–`tu03`), and RAM-resident `.data_code` (`tu00`–`tu01`) is 100% dissolved into warning-clean C11 modules (`-std=c11 -Werror -Wall -Wextra`, zero 64-bit libgcc helpers), including the hand-lifted sleep-stage FSM (`src/sleep/sleep_fsm.c`, retiring the legacy Ghidra poison skip permanently).
+   - Compiled `app.bin` size: **286,648 B** (4,984 B smaller than stock 1.20's 291,632 B; 6,952 B headroom under `MAX_APP_SIZE = 293,600 B`).
+   - Binary cave patcher retired from default release path (`CONFIG_TK5_MIDSLEEP_USERLOG=1` compiled directly in C).
+   - Legacy detailed per-slice log preserved in git history (`PR #9`).
    - Lift `crc16`, `frame`, `rx_dispatch`, `deviceinfo`, `settime`, `getdevicelog`, and `userlog`.
    - **Done so far:**
      - `crc16.c` stock ABI `fn_01e092f0` / `fn_01e09324` hybrid `REPLACE_*` (tests green).
