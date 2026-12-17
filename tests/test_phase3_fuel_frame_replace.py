@@ -73,6 +73,14 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
         f"missing tk5_obj_half_probe_arm in {info['replaced_syms']}"
     )
     assert "fn_01e069b4" in replaced, f"missing fn_01e069b4 in {info['replaced_syms']}"
+    assert "fn_01e0f898" in replaced, f"missing fn_01e0f898 in {info['replaced_syms']}"
+    assert "tk5_live_store_u32" in replaced, (
+        f"missing tk5_live_store_u32 in {info['replaced_syms']}"
+    )
+    assert "fn_01e0f8a8" in replaced, f"missing fn_01e0f8a8 in {info['replaced_syms']}"
+    assert "tk5_live_store_u16" in replaced, (
+        f"missing tk5_live_store_u16 in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

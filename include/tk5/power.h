@@ -114,6 +114,10 @@ void    fn_01e1584c(uint8_t *dst, uint32_t n); /* REPLACE: fill from TRNG */
 void    fn_01e2d414(uint32_t *obj, uint32_t *src); /* REPLACE: obj link fill */
 void    tk5_obj_half_probe_arm(uint32_t *obj, uint32_t *src); /* alias */
 void    fn_01e069b4(uint32_t v); /* REPLACE: cond store @g_ram_3ab0+468 */
+void    fn_01e0f898(uint32_t v, uint8_t *dst); /* REPLACE: LE u32 store */
+void    tk5_live_store_u32(uint32_t v, uint8_t *dst); /* alias of fn_01e0f898 */
+void    fn_01e0f8a8(uint32_t v, uint8_t *dst); /* REPLACE: LE u16 store */
+void    tk5_live_store_u16(uint32_t v, uint8_t *dst); /* alias of fn_01e0f8a8 */
 #endif
 
 #ifdef __cplusplus

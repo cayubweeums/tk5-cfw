@@ -315,4 +315,30 @@ void fn_01e069b4(uint32_t v)
         return;
     base[468] = (uint8_t)v;
 }
+
+/* Stock fn_01e0f898: LE u32 store (r0=v, r1=dst). */
+void fn_01e0f898(uint32_t v, uint8_t *dst)
+{
+    dst[0] = (uint8_t)v;
+    dst[1] = (uint8_t)(v >> 8);
+    dst[2] = (uint8_t)(v >> 16);
+    dst[3] = (uint8_t)(v >> 24);
+}
+
+void tk5_live_store_u32(uint32_t v, uint8_t *dst)
+{
+    fn_01e0f898(v, dst);
+}
+
+/* Stock fn_01e0f8a8: LE u16 store (r0=v, r1=dst). */
+void fn_01e0f8a8(uint32_t v, uint8_t *dst)
+{
+    dst[0] = (uint8_t)v;
+    dst[1] = (uint8_t)(v >> 8);
+}
+
+void tk5_live_store_u16(uint32_t v, uint8_t *dst)
+{
+    fn_01e0f8a8(v, dst);
+}
 #endif /* !TK5_HOST_TEST */
