@@ -3040,4 +3040,29 @@ uint32_t fn_01e148f6(uint32_t *obj, uint32_t key)
     }
     return found;
 }
+
+/* Stock fn_01e09b82: 1 - depth + mask (free ring slots). */
+uint32_t fn_01e09b82(uint32_t *obj)
+{
+    uint16_t mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    uint32_t depth = fn_01e09b7a(obj);
+
+    return 1u - depth + (uint32_t)mask;
+}
+
+/* Stock fn_01e080a0 / fn_01e080b0: if [468]==0 then set 1 via 069b4. */
+void fn_01e080a0(void)
+{
+    if (fn_01e069a8() == 0u)
+        fn_01e069b4(1u);
+}
+void fn_01e080b0(void) __attribute__((alias("fn_01e080a0")));
+
+/* Stock fn_01e0959e: 1 iff 0443a!=0 and charge_flag==0. */
+uint32_t fn_01e0959e(void)
+{
+    if (fn_01e0443a() == 0u)
+        return 0u;
+    return fn_01e09590() == 0 ? 1u : 0u;
+}
 #endif /* !TK5_HOST_TEST */
