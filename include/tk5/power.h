@@ -451,6 +451,10 @@ void fn_01e1be04(uint32_t *obj, uint32_t val); /* REPLACE: ring push word */
 void fn_01e1bde4(uint32_t *obj, uint32_t *out); /* REPLACE: ring pop word */
 void fn_01e26d18(uint32_t *obj, uint32_t val); /* REPLACE: ring push half */
 void fn_01e17546(uint32_t *obj, uint16_t *out); /* REPLACE: ring pop half */
+uint32_t fn_01e09c90(void); /* REPLACE: settime slot ring gate */
+uint32_t tk5_settime_slot_ring_gate(void); /* alias */
+void fn_01e42ea0(uint32_t key, uint8_t *buf, uint32_t len, uint32_t off, uint32_t chunk); /* REPLACE: XOR chunk xfer */
+void fn_01e1be24(uint32_t *obj, const uint32_t *triple); /* REPLACE: ring drain3+push3 */
 #endif
 
 #ifdef __cplusplus

@@ -2889,4 +2889,55 @@ void fn_01e17546(uint32_t *obj, uint16_t *out)
     *out = buf[read & mask];
     obj[1] = read + 1u;
 }
+
+/* Stock fn_01e09c90: bump g_ram_3cb0[+52] via 09c84; 1 iff ==[+48]. */
+uint32_t fn_01e09c90(void)
+{
+    uint32_t *arena = (uint32_t *)(void *)g_ram_3cb0;
+    uint32_t cap = arena[12];
+    uint32_t bumped = fn_01e09c84(arena[13]);
+
+    return bumped == cap ? 1u : 0u;
+}
+uint32_t tk5_settime_slot_ring_gate(void)
+    __attribute__((alias("fn_01e09c90")));
+
+/* Stock fn_01e42ea0: chunked XOR via fn_01e01e18. */
+void fn_01e42ea0(uint32_t key, uint8_t *buf, uint32_t len, uint32_t off,
+                 uint32_t chunk)
+{
+    while (len != 0u) {
+        uint32_t n = len;
+        uint32_t seed;
+
+        if (n > chunk)
+            n = chunk;
+        seed = ((off >> 2) ^ key) & 0xffffu;
+        fn_01e01e18(seed, buf, n, 0u);
+        off += n;
+        buf += n;
+        len -= n;
+    }
+}
+
+/* Stock fn_01e1be24: optional 3×pop then 3×push via tip ring helpers. */
+void fn_01e1be24(uint32_t *obj, const uint32_t *triple)
+{
+    uint16_t mask;
+    uint32_t depth;
+    uint32_t tmp;
+
+    if (obj == 0)
+        return;
+    mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    depth = fn_01e1bddc(obj);
+    if ((1u - depth + (uint32_t)mask) <= 3u) {
+        fn_01e1bde4(obj, &tmp);
+        fn_01e1bde4(obj, &tmp);
+        fn_01e1bde4(obj, &tmp);
+    }
+    fn_01e1be04(obj, triple[0]);
+    fn_01e1be04(obj, triple[1]);
+    fn_01e1be04(obj, triple[2]);
+}
 #endif /* !TK5_HOST_TEST */
