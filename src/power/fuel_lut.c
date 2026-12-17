@@ -2048,4 +2048,68 @@ void fn_01e11dfc(uint8_t *base, int32_t bit)
     *(volatile uint16_t *)(void *)(base + off) =
         (uint16_t)(cur & (uint16_t)~(1u << shift));
 }
+
+/* Stock fn_01e2c8fc: RMW bit18 of LE u32 at g_ram_10d0[+17]; keep [+21]. */
+void fn_01e2c8fc(uint32_t v)
+{
+    uint8_t *p = g_ram_10d0;
+    uint32_t w = (uint32_t)p[17] | ((uint32_t)p[18] << 8) |
+                 ((uint32_t)p[19] << 16) | ((uint32_t)p[20] << 24);
+    uint8_t b21 = p[21];
+
+    w &= 0xfffbffffu;
+    if (v != 0u)
+        w |= ((v & 1u) << 18);
+    p[17] = (uint8_t)w;
+    p[18] = (uint8_t)(w >> 8);
+    p[19] = (uint8_t)(w >> 16);
+    p[20] = (uint8_t)(w >> 24);
+    p[21] = b21;
+}
+
+/* Stock fn_01e3ab24: first g_ram_1148[+20..] > thresh → b[+50]-idx else 0. */
+uint32_t fn_01e3ab24(uint32_t thresh)
+{
+    uint32_t idx = 0;
+    uint32_t off = 20;
+
+    for (;;) {
+        if ((uint32_t)g_ram_1148[off] > thresh)
+            return (uint32_t)(uint8_t)(g_ram_1148[50] - idx);
+        {
+            uint32_t span = off - 18u;
+
+            off++;
+            idx++;
+            if (span >= 31u)
+                return 0u;
+        }
+    }
+}
+
+/* Stock fn_01e3fd54: walk g_ram_4f28 list; match h[+116]==key → node-52. */
+uint32_t fn_01e3fd54(uint32_t key)
+{
+    uintptr_t node;
+    uintptr_t sentinel;
+
+    if (g_ram_4f28[114] == 0u)
+        return 0u;
+    node = *(const uint32_t *)(const void *)(g_ram_4f28 + 116);
+    sentinel = (uintptr_t)(g_ram_4f28 + 116);
+    if (node == sentinel)
+        return 0u;
+    for (;;) {
+        uint16_t half =
+            *(const uint16_t *)(const void *)(node + 116);
+
+        if (half == (uint16_t)key)
+            return (uint32_t)(node - 52u);
+        node = *(const uint32_t *)(const void *)node;
+        if (node == sentinel)
+            return 0u;
+    }
+}
+uint32_t tk5_algo_list_find_by_half(uint32_t key)
+    __attribute__((alias("fn_01e3fd54")));
 #endif /* !TK5_HOST_TEST */

@@ -301,6 +301,7 @@ extern uint8_t g_ram_4640[]; /* history-live slot table (fn_01e13e8a) */
 extern uint8_t g_ram_46f0[]; /* HRV clear base (fn_01e1dac6 +173) */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
+extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
 extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */

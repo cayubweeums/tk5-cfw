@@ -410,6 +410,10 @@ uint32_t tk5_boot_magic_hdle_32ca8(const uint8_t *p); /* alias */
 void fn_01e2c590(uint8_t *base, uint32_t off, uint32_t v); /* REPLACE: LE u32 store */
 void tk5_fatfs_pkt_tail_fbce(uint8_t *base, uint32_t off, uint32_t v); /* alias */
 void fn_01e11dfc(uint8_t *base, int32_t bit); /* REPLACE: clear bit in half bank */
+void fn_01e2c8fc(uint32_t v); /* REPLACE: RMW bit18 @g_ram_10d0[+17] */
+uint32_t fn_01e3ab24(uint32_t thresh); /* REPLACE: scan g_ram_1148[+20..] */
+uint32_t fn_01e3fd54(uint32_t key); /* REPLACE: algo list find-by-half */
+uint32_t tk5_algo_list_find_by_half(uint32_t key); /* alias */
 #endif
 
 #ifdef __cplusplus
