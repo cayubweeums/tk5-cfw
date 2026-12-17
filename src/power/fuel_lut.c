@@ -1348,4 +1348,35 @@ void fn_01e2f4be(void *obj, void *buf)
         i += (uint32_t)-1;
     } while (i != (uint32_t)-1);
 }
+
+/* Stock fn_01e2f4d0: BE u16 from bytes at base+off. */
+uint32_t fn_01e2f4d0(uint8_t *base, uint32_t off)
+{
+    const uint8_t *p = base + off;
+
+    return ((uint32_t)p[0] << 8) | (uint32_t)p[1];
+}
+
+/* Stock fn_01e2f6cc: return 0 if *table[0]==255 else 1. */
+uint32_t fn_01e2f6cc(void)
+{
+    uint32_t *table = (uint32_t *)(void *)g_ram_246c;
+    uint32_t *obj = (uint32_t *)(uintptr_t)table[0];
+
+    return (*(volatile uint32_t *)obj == 255u) ? 0u : 1u;
+}
+
+/* Stock fn_01e2f874: if idx>=0 store 255 via g_ram_246c[idx]. */
+void fn_01e2f874(int32_t idx)
+{
+    uint32_t *table;
+    uint32_t *obj;
+
+    if (idx < 0) {
+        return;
+    }
+    table = (uint32_t *)(void *)g_ram_246c;
+    obj = (uint32_t *)(uintptr_t)table[idx];
+    *obj = 255u;
+}
 #endif /* !TK5_HOST_TEST */

@@ -347,6 +347,9 @@ void fn_01e2ea54(void *obj, void *buf); /* REPLACE: reverse-copy 6B twin */
 void fn_01e2eb08(void *obj, void *buf); /* REPLACE: reverse-copy 7B */
 void fn_01e2ec28(void *obj, void *buf); /* REPLACE: reverse-copy 8B */
 void fn_01e2f4be(void *obj, void *buf); /* REPLACE: reverse-copy 3B */
+uint32_t fn_01e2f4d0(uint8_t *base, uint32_t off); /* REPLACE: BE u16 pack */
+uint32_t fn_01e2f6cc(void); /* REPLACE: probe *g_ram_246c[0]==255 */
+void fn_01e2f874(int32_t idx); /* REPLACE: store 255 via g_ram_246c[idx] */
 #endif
 
 #ifdef __cplusplus

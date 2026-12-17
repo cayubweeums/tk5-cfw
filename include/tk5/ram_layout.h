@@ -266,6 +266,7 @@ extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
 extern uint8_t g_ram_2220[]; /* FatFS halfword bank (fn_01e2e4e0 +274) */
 extern uint8_t g_ram_23b4[]; /* FatFS flag bank (fn_01e2cae2 +181) */
+extern uint8_t g_ram_246c[]; /* FatFS ptr table (fn_01e2f6cc/f874) */
 extern uint8_t g_ram_248c[]; /* delay cb table base (fn_01e31ba0) */
 extern uint8_t g_ram_24d0[]; /* mirrored system-clock word (fn_01e00abc) */
 extern uint8_t g_ram_24d4[]; /* byte probe (fn_01e00b7e) */
