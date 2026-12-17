@@ -479,6 +479,8 @@ uint32_t fn_01e2c6f6(void); /* REPLACE: slot-scan flag via 2c00e */
 uint32_t fn_01e03924(uint32_t days, uint16_t *out); /* REPLACE: days→Y/M/D */
 uint32_t fn_01e03a9e(const uint16_t *ymd); /* REPLACE: Y/M/D→days */
 void fn_01e079d8(uint16_t *ymd, uint32_t delta); /* REPLACE: add days via 03a9e/03924 */
+void fn_01e41a22(void); /* REPLACE: clear node+328/+332 via 3fd54 */
+void fn_01e07a3c(uint16_t *ymd, uint32_t mask); /* REPLACE: next-day via 079f0/079d8 */
 #endif
 
 #ifdef __cplusplus

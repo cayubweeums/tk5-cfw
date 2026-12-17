@@ -3364,4 +3364,52 @@ void fn_01e079d8(uint16_t *ymd, uint32_t delta)
     days = (fn_01e03a9e(ymd) + delta) & 0xffffu;
     (void)fn_01e03924(days, ymd);
 }
+
+/* Stock fn_01e41a22: find via tip 3fd54; clear callback words @+328/+332. */
+void fn_01e41a22(void)
+{
+    uint16_t key = *(const volatile uint16_t *)(const void *)g_ram_1608;
+    uint32_t node = fn_01e3fd54((uint32_t)key);
+    uint8_t *b;
+
+    if (node == 0u)
+        return;
+    b = (uint8_t *)(uintptr_t)node;
+    *(uint32_t *)(void *)(b + 328) = 0u;
+    *(uint32_t *)(void *)(b + 332) = 0u;
+}
+
+/* Stock fn_01e07a3c: if mask>=2, weekday via 079f0; walk bits → 079d8. */
+void fn_01e07a3c(uint16_t *ymd, uint32_t mask)
+{
+    uint32_t weekday;
+    uint32_t packed;
+    uint32_t r3;
+    uint32_t r5 = 0u;
+    uint32_t r6;
+    uint32_t r7;
+
+    if (mask < 2u)
+        return;
+    weekday = fn_01e079f0((uint32_t)ymd[0],
+                          (uint32_t)((const uint8_t *)ymd)[2],
+                          (uint32_t)((const uint8_t *)ymd)[3]);
+    r3 = 1u - weekday;
+    packed = ((mask << 7) & 32512u) | mask;
+    r6 = 1u;
+    for (;;) {
+        r7 = r6;
+        r5 = r3;
+        if (r7 > 14u)
+            break;
+        r3 = r5 + 1u;
+        r6 = r7 + 1u;
+        if (r7 < weekday)
+            continue;
+        if (((1u << r7) & packed) == 0u)
+            continue;
+        break;
+    }
+    fn_01e079d8(ymd, r5 & 0xffffu);
+}
 #endif /* !TK5_HOST_TEST */
