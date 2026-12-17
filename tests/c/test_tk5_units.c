@@ -549,6 +549,11 @@ static void test_sensors_adc_host(void)
     mean_src[1] = 20u;
     mean_src[2] = 30u;
     EXPECT_EQ_U32(tk5_adc_mean16(mean_src), 20u); /* (10+20+30)/3 */
+
+    /* ratio_leaf: cal_h=0 → same as ratio(sample,ref,0,0) */
+    EXPECT_EQ_U32(tk5_adc_ratio_leaf(0u, 10u, 0u), 0u);
+    EXPECT_EQ_U32(tk5_adc_ratio_leaf(1u, 10u, 0u), 8010u);
+    EXPECT_EQ_U32(tk5_adc_ratio_leaf(1u, 10u, 0x10u), 8040u); /* nib=1 */
 }
 
 /* =========================================================================
@@ -567,6 +572,9 @@ static void test_sensors_i2c_host(void)
 
     EXPECT_EQ_U32(tk5_i2c_write_addr8(0x50u), 0xA0u);
     EXPECT_EQ_U32(tk5_i2c_read_addr8(0x50u), 0xA1u);
+
+    EXPECT_EQ_U32(tk5_algo_probe_class(0), 0u);
+    EXPECT_EQ_U32(tk5_algo_probe_class(1), TK5_ALGO_PROBE_CLASS_ID);
 }
 
 /* =========================================================================
@@ -590,6 +598,31 @@ static void test_sensors_led_meas_host(void)
     EXPECT_EQ_INT(tk5_wear_axis_in_band(TK5_WEAR_AXIS_MIN), 1);
     EXPECT_EQ_INT(tk5_wear_axis_in_band(TK5_WEAR_AXIS_MAX), 1);
     EXPECT_EQ_INT(tk5_wear_axis_in_band((uint8_t)(TK5_WEAR_AXIS_MIN - 1u)), 0);
+}
+
+/* =========================================================================
+ * 6f. Measure 0x032F + wear host helpers (Slice 3.3)
+ * ========================================================================= */
+static void test_sensors_measure_wear_host(void)
+{
+    EXPECT_EQ_INT(tk5_meas_cmd_ok(0u), 1);
+    EXPECT_EQ_INT(tk5_meas_cmd_ok(1u), 1);
+    EXPECT_EQ_INT(tk5_meas_cmd_ok(2u), 1);
+    EXPECT_EQ_INT(tk5_meas_cmd_ok(3u), 0);
+
+    EXPECT_EQ_INT(tk5_meas_soft_timer_cb_ok(0u), 0);
+    EXPECT_EQ_INT(tk5_meas_soft_timer_cb_ok(1u), 1);
+    EXPECT_EQ_INT(tk5_meas_soft_timer_period_ok(99u), 0);
+    EXPECT_EQ_INT(tk5_meas_soft_timer_period_ok(100u), 1);
+
+    EXPECT_EQ_U32(tk5_meas_mask_apply(0u, TK5_MEAS_TYPE_HR, 1), TK5_MEAS_MASK_HR);
+    EXPECT_EQ_U32(tk5_meas_mask_apply(TK5_MEAS_MASK_HR, TK5_MEAS_TYPE_HR, 0), 0u);
+    EXPECT_EQ_U32(tk5_meas_mask_apply(0u, 255u, 1), 0u);
+
+    EXPECT_EQ_INT(tk5_sleep_wear_abandoned(0u), 0);
+    EXPECT_EQ_INT(tk5_sleep_wear_abandoned(1u), 1);
+    EXPECT_EQ_INT(tk5_charge_wear_failed(0u), 0);
+    EXPECT_EQ_INT(tk5_charge_wear_failed(TK5_CHARGE_WEAR_FAIL_CODE), 1);
 }
 
 /* =========================================================================
@@ -876,6 +909,7 @@ int main(void)
     RUN_TEST(test_sensors_adc_host);
     RUN_TEST(test_sensors_i2c_host);
     RUN_TEST(test_sensors_led_meas_host);
+    RUN_TEST(test_sensors_measure_wear_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);

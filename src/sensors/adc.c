@@ -44,3 +44,20 @@ uint32_t tk5_adc_mean16(const uint16_t *samples)
         return 1u;
     return (sum / n) & 0xffffu;
 }
+
+/* Host form of soft tk5_adc_ratio_leaf — cal_h injected (stock h[0x800+30]). */
+uint32_t tk5_adc_ratio_leaf(uint32_t ref, uint32_t sample, uint16_t cal_h)
+{
+    uint32_t nib = (uint32_t)(cal_h >> 4) & 15u;
+    int32_t term3 = (int32_t)(nib * 3u);
+    int32_t signed_term;
+
+    if (((cal_h >> 4) & 16u) != 0u)
+        signed_term = -term3;
+    else
+        signed_term = term3;
+    signed_term += 0x321;
+    if (ref == 0u)
+        return 0u;
+    return ((uint32_t)signed_term * sample) / ref;
+}

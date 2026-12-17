@@ -15,3 +15,8 @@ uint32_t tk5_i2c_read_addr(uint8_t addr7)
 {
     return ((uint32_t)(addr7 & 0x7fu) << 1) | 1u;
 }
+
+uint32_t tk5_algo_probe_class(int xfer_ok)
+{
+    return xfer_ok ? TK5_ALGO_PROBE_CLASS_ID : 0u;
+}

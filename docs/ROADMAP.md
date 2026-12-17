@@ -168,6 +168,7 @@ Safety invariants across all phases:
    - **Done so far:** `fuel_lut.c` stock ABI `fn_01e0774a` / `fn_01e075ea` / `fn_01e0779a` / `fn_01e09590` hybrid `REPLACE_*` (tests green). Host-safe LUT/EMA/hysteresis/scaled_level + `pct_in_range` / `charge_from_status` / `u8_quot_loop` / `minmax_track_step`; `delay.c` coarse/fine + minmax. Host-only `src/sensors/adc.c` / `i2c.c` / `led.c` (`tk5_adc_*`, `tk5_i2c_*_addr`, `tk5_led_evt_name` + measure/wear inline coverage) + ASan 14/14 — no tip-wire (app at `MAX_APP_SIZE`). `fn_01e077b6` / `fn_01e07922` stay asm (stateful). deviceInfo leaf carved as `fn_01e10cea` (demux stays). Next host: Slice 3.3 measure arm/stop pure helpers (still no tip growth).
 3. **Slice 3.3 — Sensors, PPG & Live Streaming (`src/sensors/`)**
    - Lift `measure` (`0x032F`) arm/run/stop state machine, HR & SpO2 periodic monitors, live TX (`0x06xx` HR/BP/SpO2/HRV/stress), and IMU wear gating.
+   - **Done so far (host-only):** `measure.c` (`tk5_meas_cmd_ok` / soft-timer guards / `tk5_meas_mask_apply`) + `wear.c` (`tk5_sleep_wear_abandoned` / `tk5_charge_wear_failed`) + adc `ratio_leaf` / i2c `algo_probe_class` extensions; ASan coverage. No tip REPLACE (flash full).
 4. **Slice 3.4 — Storage, FatFS & History (`src/storage/`, `src/ycbt/history.c`)**
    - Lift history slot demux (`SLEEP`, `SPORT`, `BP`, `BODY`), stream pump, flash directory helpers, and FatFS product layer.
 5. **Slice 3.5 — Sleep Subsystem & Algorithms (`src/sleep/`)**

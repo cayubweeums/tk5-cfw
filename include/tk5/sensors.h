@@ -210,13 +210,23 @@ TK5_SENSORS_INLINE uint8_t tk5_i2c_read_addr8(uint8_t addr7)
 uint16_t tk5_adc_vbat_from_raw(uint32_t raw_ratio);
 uint32_t tk5_adc_ratio(uint32_t sample, uint32_t ref, int cal_nibble, int cal_neg);
 uint32_t tk5_adc_mean16(const uint16_t *samples);
+uint32_t tk5_adc_ratio_leaf(uint32_t ref, uint32_t sample, uint16_t cal_h);
 
 /* Host-safe I2C 7-bit → 8-bit R/W addr packers (src/sensors/i2c.c). */
 uint32_t tk5_i2c_write_addr(uint8_t addr7);
 uint32_t tk5_i2c_read_addr(uint8_t addr7);
+uint32_t tk5_algo_probe_class(int xfer_ok);
 
 /* Host-safe LED event name (src/sensors/led.c); NULL on unknown id. */
 const char *tk5_led_evt_name(uint8_t id);
+
+/* Slice 3.3 host-safe measure / wear (src/sensors/measure.c, wear.c). */
+int      tk5_meas_cmd_ok(uint32_t start_stop);
+int      tk5_meas_soft_timer_cb_ok(uint32_t cb);
+int      tk5_meas_soft_timer_period_ok(uint32_t period_ms);
+uint16_t tk5_meas_mask_apply(uint16_t mask, uint8_t mtype, int set_bit);
+int      tk5_sleep_wear_abandoned(uint8_t abandon_flag);
+int      tk5_charge_wear_failed(uint32_t query_rc);
 
 /* -------------------------------------------------------------------------
  * Phase 3 C module declarations
