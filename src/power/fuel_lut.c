@@ -6605,4 +6605,57 @@ void fn_01e3000a(uint8_t *pkt)
         break;
     }
 }
+
+/* Stock fn_01e2ae76: 64-bit ashldi (soft tk5_fatfs_pair_ieee76). Gate tu04.S:3.
+ * Dual-out via tk5_u32x2 (r0/r1). Soft .set name preserved as alias. */
+tk5_u32x2 fn_01e2ae76(uint32_t lo, uint32_t hi, uint32_t count)
+{
+    uint32_t r0 = lo;
+    uint32_t r1 = hi;
+
+    if ((count & 32u) != 0u) {
+        r1 = r0 << (count - 32u);
+        r0 = 0u;
+    } else if (count != 0u) {
+        uint32_t t = 32u - count;
+
+        r1 = (r1 << count) | (r0 >> t);
+        r0 <<= count;
+    }
+    return tip_u32x2(r0, r1);
+}
+
+tk5_u32x2 tk5_fatfs_pair_ieee76(uint32_t lo, uint32_t hi, uint32_t count)
+    __attribute__((alias("fn_01e2ae76")));
+
+/* Stock fn_01e2b662: 64-bit lshrdi (soft tk5_fatfs_u64_shr). Gate tu06.S:3. */
+tk5_u32x2 fn_01e2b662(uint32_t lo, uint32_t hi, uint32_t count)
+{
+    uint32_t r0 = lo;
+    uint32_t r1 = hi;
+
+    if ((count & 32u) != 0u) {
+        r0 = r1 >> (count - 32u);
+        r1 = 0u;
+    } else if (count != 0u) {
+        uint32_t t = 32u - count;
+
+        r0 = (r0 >> count) | (r1 << t);
+        r1 >>= count;
+    }
+    return tip_u32x2(r0, r1);
+}
+
+/* Stock fn_01e2acd4: obj renorm12 via tip 2acfc + 2ae76 (gate tu03.S:429). */
+uint32_t fn_01e2acd4(uint32_t *obj)
+{
+    uint32_t a = obj[0];
+    uint32_t b = obj[1];
+    uint32_t n = fn_01e2acfc(a, b);
+    tk5_u32x2 sh = fn_01e2ae76(a, b, n - 11u);
+
+    obj[1] = sh.hi;
+    obj[0] = sh.lo;
+    return 12u - n;
+}
 #endif /* !TK5_HOST_TEST */

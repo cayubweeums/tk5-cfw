@@ -620,6 +620,9 @@ void fn_01e2fbce(void *buf, uint32_t n); /* asm: leave (call-rN sink) */
 void fn_01e2fc0a(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6); /* REPLACE: pkt14→2fbce */
 void fn_01e2ffd0(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6, uint32_t word11); /* REPLACE: pkt14+u32→2fbce */
 void fn_01e3000a(uint8_t *pkt); /* REPLACE: FatFS pkt state demux→2fc0a/2ffd0 */
+tk5_u32x2 fn_01e2ae76(uint32_t lo, uint32_t hi, uint32_t count); /* REPLACE: ashldi64 */
+tk5_u32x2 fn_01e2b662(uint32_t lo, uint32_t hi, uint32_t count); /* REPLACE: lshrdi64 */
+uint32_t fn_01e2acd4(uint32_t *obj); /* REPLACE: obj renorm12 via 2acfc+2ae76 */
 #endif
 
 #ifdef __cplusplus
