@@ -495,6 +495,10 @@ void fn_01e091c4(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: PP
 void fn_01e0ed06(uint32_t bit); /* REPLACE: RMW bit4 @g_ram_29d8+56 */
 uint32_t fn_01e0a578(uint32_t mask); /* REPLACE: clear bits @g_ram_38b0+70 */
 uint32_t tk5_pwr_delay4096_decl(uint32_t mask); /* alias of fn_01e0a578 */
+uint32_t fn_01e00438(void *obj); /* REPLACE: mean of 16 halfs @obj+2 */
+void fn_01e182ec(void *obj); /* REPLACE: algo buf reset */
+void tk5_algo_buf_reset(void *obj); /* alias of fn_01e182ec */
+void fn_01e18318(void); /* REPLACE: clear+reset via 182dc/182ec */
 #endif
 
 #ifdef __cplusplus

@@ -3525,4 +3525,62 @@ uint32_t fn_01e0a578(uint32_t mask)
 }
 uint32_t tk5_pwr_delay4096_decl(uint32_t mask)
     __attribute__((alias("fn_01e0a578")));
+
+/* Stock fn_01e00438: mean of up to 16 nonzero halfwords @obj[+2]. */
+uint32_t fn_01e00438(void *obj)
+{
+    const uint16_t *samples = (const uint16_t *)(void *)((uint8_t *)obj + 2);
+    uint32_t sum = 0u;
+    uint32_t n = 0u;
+    uint32_t i;
+
+    for (i = 0u; i < 16u; i++) {
+        uint16_t v = samples[i];
+
+        if (v != 0u) {
+            sum += v;
+            n += 1u;
+        }
+    }
+    if (sum == 0u)
+        return 1u;
+    return (sum / n) & 0xffffu;
+}
+uint32_t tk5_adc_mean16(void *obj) __attribute__((alias("fn_01e00438")));
+
+/* Stock fn_01e182ec: zero buf words then clear/+−1.0f float pair. */
+void fn_01e182ec(void *obj)
+{
+    uint32_t *o;
+    uint32_t n;
+    uint32_t i;
+    uint32_t *arr;
+
+    if (obj == 0)
+        return;
+    o = (uint32_t *)obj;
+    n = o[9];
+    arr = (uint32_t *)(uintptr_t)o[1];
+    i = 0u;
+    while (n != 0u) {
+        arr[i] = 0u;
+        n -= 1u;
+        i += 1u;
+    }
+    o[10] = 0u;
+    o[0] = 0u;
+    o[8] = 0u;
+    o[2] = 0xBF800000u;
+    o[3] = 0xBF800000u;
+}
+void tk5_algo_buf_reset(void *obj) __attribute__((alias("fn_01e182ec")));
+
+/* Stock fn_01e18318: tip-call 182dc then 182ec on g_ram_3ab0[+184] kids. */
+void fn_01e18318(void)
+{
+    uint8_t *ctl = *(uint8_t **)(void *)(g_ram_3ab0 + 184);
+
+    fn_01e182dc(*(void **)(void *)(ctl + 252));
+    fn_01e182ec(*(void **)(void *)(ctl + 256));
+}
 #endif /* !TK5_HOST_TEST */
