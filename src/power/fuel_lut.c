@@ -7783,4 +7783,202 @@ tk5_u32x2 fn_01e2a3a2(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi
         return fn_01e2a9fe(0u, a_hi, tip_lo(corr), tip_hi(corr));
     }
 }
+
+static uint32_t tip_horner_f32(uint32_t w, const uint32_t *c, uint32_t n)
+{
+    uint32_t acc = c[0];
+    uint32_t i;
+    for (i = 1u; i < n; ++i)
+        acc = fn_01e2ad0c(fn_01e2b95c(w, acc), c[i]);
+    return acc;
+}
+
+/* Inert mid-entry REPLACE stubs for 276d4 (zero external callers; gates tu02.S:345, :803). */
+void fn_01e277b0(void) {}
+void fn_01e27ce6(void) {}
+
+/* Stock fn_01e276d4 (and alias fn_01e2740c): newlib/fdlibm __ieee754_powf
+ * via tipped float32 ops (gates tu02.S:253, tu01.S:16). */
+uint32_t fn_01e276d4(uint32_t x, uint32_t y)
+{
+    static const uint32_t k_log_c[6] = {
+        1045688642u, 1047278165u, 1049338629u,
+        1051372203u, 1054567863u, 1058642330u
+    };
+    static const uint32_t k_exp_c[5] = {
+         858897228u, 3051219470u,  948613973u,
+        3140881249u, 1042983595u
+    };
+    uint32_t ix, iy, ax, t_h, t_l, y_h, p_l, p_h, z, iz, sn;
+    uint32_t t, u, v, z2, w, t1, r2, w2, r3, scaled;
+    uint32_t yisint = 0u;
+    int32_t k_exp = 0;
+    int skip_iz_check = 0;
+
+    if ((y & 0x7fffffffu) == 0u)
+        return 0x3f800000u;
+
+    ix = x & 0x7fffffffu;
+    iy = y & 0x7fffffffu;
+    if (ix > 0x7f800000u || iy >= 0x7f800001u)
+        return (ix == 0x3f800000u) ? 0x3f800000u : fn_01e2a7dc();
+
+    if ((int32_t)x < 0) {
+        uint32_t ek = iy >> 23;
+        if (ek > 150u) {
+            yisint = 2u;
+        } else if (iy >= 0x3f800000u) {
+            uint32_t sh = 150u - ek;
+            uint32_t j = iy >> sh;
+            if ((j << sh) == iy)
+                yisint = 2u - (j & 1u);
+        }
+    }
+
+    if (iy == 0x3f800000u)
+        return ((int32_t)y < 0) ? fn_01e2b3c2(0x3f800000u, x) : x;
+    if (iy == 0x7f800000u) {
+        if (ix == 0x3f800000u)
+            return 0x3f800000u;
+        if (ix < 0x3f800001u)
+            return ((int32_t)y < 0) ? (y ^ 0x80000000u) : 0u;
+        return ((int32_t)y >= 0) ? y : 0u;
+    }
+    if (y == 0x40000000u)
+        return fn_01e2b95c(x, x);
+    if ((int32_t)x >= 0 && y == 0x3f000000u)
+        return fn_01e2803e(x);
+
+    ax = fn_01e2703a(x);
+    if (ix == 0u || (ix | 0x40000000u) == 0x7f800000u) {
+        uint32_t r = ((int32_t)y < 0) ? fn_01e2b3c2(0x3f800000u, ax) : ax;
+        if ((int32_t)x < 0) {
+            if (((ix - 0x3f800000u) | yisint) == 0u) {
+                uint32_t d = fn_01e2baa6(r, r);
+                return fn_01e2b3c2(d, d);
+            }
+            if (yisint == 1u)
+                return fn_01e2baa6(0x80000000u, r);
+        }
+        return r;
+    }
+
+    if ((int32_t)x < 0 && yisint == 0u) {
+        uint32_t d = fn_01e2baa6(x, x);
+        return fn_01e2b3c2(d, d);
+    }
+
+    if (iy >= 1291845633u) {
+        uint32_t dt, dt2, dw, du, dv;
+        if (ix <= 0x3f7ffff7u)
+            return ((int32_t)y < 0) ? 0x7f800000u : 0u;
+        if (ix >= 0x3f800008u)
+            return ((int32_t)y > 0) ? 0x7f800000u : 0u;
+        dt = fn_01e2ad0c(ax, 0xbf800000u);
+        dt2 = fn_01e2b95c(dt, dt);
+        dw = fn_01e2ad0c(fn_01e2b95c(dt, 3196059648u), 1051372203u);
+        dw = fn_01e2b95c(dt2, fn_01e2baa6(1056964608u, fn_01e2b95c(dt, dw)));
+        du = fn_01e2b95c(dt, 1069066752u);
+        dv = fn_01e2ad0c(fn_01e2b95c(dt, 921478512u), fn_01e2b95c(dw, 3216550459u));
+        t_h = fn_01e2ad0c(du, dv) & 0xfffff000u;
+        t_l = fn_01e2baa6(dv, fn_01e2baa6(t_h, du));
+    } else {
+        int32_t n = 0;
+        uint32_t j, ix_norm, k = 0u, bp, lu, lv, ss, t_h0, t_l0, ss_h, ss_l;
+        uint32_t lr, s2, poly, s2_h, t_h2, t_l2, u_l, u_h, p_h0, p_l0;
+        uint32_t lt1, dp_l, dp_h, q_l, p_h1, lt2, fn_n;
+        if ((ix >> 23) == 0u) {
+            ix = fn_01e2b95c(ax, 1266679808u);
+            n = -24;
+        }
+        n += (int32_t)(ix >> 23) - 127;
+        j = ix & 0x007fffffu;
+        ix_norm = j | 0x3f800000u;
+        if (j >= 1885298u) {
+            if (j < 6140887u) {
+                k = 1u;
+            } else {
+                ix_norm -= 0x00800000u;
+                n += 1;
+            }
+        }
+        bp = k ? 0x3fc00000u : 0x3f800000u;
+        lu = fn_01e2baa6(ix_norm, bp);
+        lv = fn_01e2b3c2(0x3f800000u, fn_01e2ad0c(ix_norm, bp));
+        ss = fn_01e2b95c(lu, lv);
+        t_h0 = (k << 21) + ((ix_norm >> 1) | 0x20000000u) + 0x00040000u;
+        t_l0 = fn_01e2baa6(ix_norm, fn_01e2baa6(t_h0, bp));
+        ss_h = ss & 0xfffff000u;
+        ss_l = fn_01e2b95c(lv, fn_01e2baa6(fn_01e2baa6(lu, fn_01e2b95c(t_h0, ss_h)),
+                                           fn_01e2b95c(t_l0, ss_h)));
+        lr = fn_01e2b95c(fn_01e2ad0c(ss, ss_h), ss_l);
+        s2 = fn_01e2b95c(ss, ss);
+        poly = tip_horner_f32(s2, k_log_c, 6u);
+        lr = fn_01e2ad0c(lr, fn_01e2b95c(fn_01e2b95c(s2, s2), poly));
+        s2_h = fn_01e2b95c(ss_h, ss_h);
+        t_h2 = fn_01e2ad0c(fn_01e2ad0c(s2_h, 1077936128u), lr) & 0xfffff000u;
+        t_l2 = fn_01e2baa6(lr, fn_01e2baa6(fn_01e2ad0c(t_h2, 3225419776u), s2_h));
+        u_l = fn_01e2ad0c(fn_01e2b95c(ss_l, t_h2), fn_01e2b95c(ss, t_l2));
+        u_h = fn_01e2b95c(ss_h, t_h2);
+        p_h0 = fn_01e2ad0c(u_h, u_l) & 0xfffff000u;
+        p_l0 = fn_01e2baa6(u_l, fn_01e2baa6(p_h0, u_h));
+        lt1 = fn_01e2ad0c(fn_01e2b95c(p_h0, 916308896u), fn_01e2b95c(p_l0, 1064712271u));
+        dp_l = k ? 0x35d1cfdcu : 0u;
+        dp_h = k ? 0x3f15c000u : 0u;
+        q_l = fn_01e2ad0c(dp_l, lt1);
+        p_h1 = fn_01e2b95c(p_h0, 1064712192u);
+        lt2 = fn_01e2ad0c(dp_h, fn_01e2ad0c(p_h1, q_l));
+        fn_n = fn_01e2b602(n);
+        t_h = fn_01e2ad0c(fn_n, lt2) & 0xfffff000u;
+        t_l = fn_01e2baa6(q_l, fn_01e2baa6(fn_01e2baa6(fn_01e2baa6(t_h, fn_n), dp_h), p_h1));
+    }
+
+    y_h = y & 0xfffff000u;
+    p_l = fn_01e2ad0c(fn_01e2b95c(fn_01e2baa6(y, y_h), t_h), fn_01e2b95c(t_l, y));
+    p_h = fn_01e2b95c(y_h, t_h);
+    z = fn_01e2ad0c(p_h, p_l);
+    iz = z & 0x7fffffffu;
+    sn = ((int32_t)x < 0 && yisint == 1u) ? 0xbf800000u : 0x3f800000u;
+
+    if ((int32_t)z > 0) {
+        if (iz >= 1124073473u)
+            return fn_01e2b95c(fn_01e2b95c(sn, 1900671690u), 1900671690u);
+        if (iz == 1124073472u) {
+            if (fn_01e2b092(fn_01e2ad0c(p_l, 859351612u), fn_01e2baa6(z, p_h)) > 0)
+                return fn_01e2b95c(fn_01e2b95c(sn, 1900671690u), 1900671690u);
+            skip_iz_check = 1;
+        }
+    } else {
+        if (iz >= 1125515265u ||
+            (iz == 1125515264u && fn_01e2aff2(p_l, fn_01e2baa6(z, p_h)) <= 0))
+            return fn_01e2b95c(fn_01e2b95c(sn, 228737632u), 228737632u);
+    }
+
+    if (skip_iz_check || iz >= 1056964609u) {
+        uint32_t t_rnd = z + (0x00800000u >> ((iz >> 23) - 126u));
+        uint32_t e = (t_rnd >> 23) & 0xffu;
+        uint32_t m = ((t_rnd & 0x007fffffu) | 0x00800000u) >> (150u - e);
+        uint32_t t_int = t_rnd & ~(0x007fffffu >> (e - 127u));
+        k_exp = ((int32_t)z < 0) ? -(int32_t)m : (int32_t)m;
+        p_h = fn_01e2baa6(p_h, t_int);
+    }
+
+    t = fn_01e2ad0c(p_l, p_h) & 0xfffff000u;
+    u = fn_01e2b95c(t, 1060205056u);
+    v = fn_01e2ad0c(fn_01e2b95c(t, 901758604u),
+                    fn_01e2b95c(fn_01e2baa6(p_l, fn_01e2baa6(t, p_h)), 1060205080u));
+    z2 = fn_01e2ad0c(u, v);
+    w = fn_01e2b95c(z2, z2);
+    t1 = fn_01e2baa6(z2, fn_01e2b95c(w, tip_horner_f32(w, k_exp_c, 5u)));
+    r2 = fn_01e2b3c2(fn_01e2b95c(z2, t1), fn_01e2ad0c(t1, 3221225472u));
+    w2 = fn_01e2baa6(v, fn_01e2baa6(z2, u));
+    r3 = fn_01e2baa6(0x3f800000u,
+                     fn_01e2baa6(fn_01e2baa6(r2, fn_01e2ad0c(w2, fn_01e2b95c(z2, w2))), z2));
+    scaled = r3 + ((uint32_t)k_exp << 23);
+    if ((int32_t)(scaled >> 23) <= 0)
+        scaled = fn_01e2a7e4(r3, k_exp);
+    return fn_01e2b95c(sn, scaled);
+}
+
+uint32_t fn_01e2740c(uint32_t x, uint32_t y) __attribute__((alias("fn_01e276d4")));
 #endif /* !TK5_HOST_TEST */
