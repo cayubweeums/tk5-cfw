@@ -549,6 +549,8 @@ uint32_t fn_01e2afae(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
 uint32_t fn_01e04076(void); /* REPLACE: rtc epoch → g_ram_38b0+268 */
 uint32_t fn_01e04088(void); /* REPLACE: load g_ram_38b0+268 (dissolves goto from 04076) */
 void fn_01e0c47c(void); /* REPLACE: 10-min charge pulse via 04076/09590 */
+uint32_t fn_01e0d53a(void); /* REPLACE: rtc − [g_ram_4400+320] */
+uint32_t fn_01e0e2d0(uint32_t hour, uint32_t mode); /* REPLACE: hour-window stamp via 04076 */
 #endif
 
 #ifdef __cplusplus

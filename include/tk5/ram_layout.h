@@ -286,6 +286,7 @@ extern uint8_t g_ram_2534[]; /* pointer-return leaf (fn_01e0383a) */
 extern uint8_t g_ram_3344[]; /* byte store (fn_01e00518) */
 extern uint8_t g_ram_253c[]; /* settime half-fill bank (fn_01e09204) */
 extern uint8_t g_ram_29d8[]; /* word load base (fn_01e0e4b4 +248) */
+extern uint8_t g_ram_306c[]; /* history-live halfword stamp (fn_01e0e2d0 +546) */
 extern uint8_t g_ram_32cc[]; /* byte load (fn_01e0ed6e) */
 extern uint8_t g_ram_32e8[]; /* measure soft-timer handle/state cluster */
 extern uint8_t g_ram_32f0[]; /* measure active soft-timer callback ptr */

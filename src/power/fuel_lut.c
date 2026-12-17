@@ -4365,4 +4365,48 @@ void fn_01e0c47c(void)
         return;
     fn_01e09590();
 }
+
+/* Stock fn_01e0d53a: tip 04076 minus [g_ram_4400+320]. */
+uint32_t fn_01e0d53a(void)
+{
+    uint32_t ts = fn_01e04076();
+    uint32_t base = *(const volatile uint32_t *)(const void *)(g_ram_4400 + 320);
+
+    return ts - base;
+}
+
+/* Stock fn_01e0e2d0: hour-of-day window; stamp/clear half @g_ram_306c+546. */
+uint32_t fn_01e0e2d0(uint32_t hour, uint32_t mode)
+{
+    uint8_t flags = *(const volatile uint8_t *)(const void *)(g_ram_29d8 + 56);
+    uint32_t out = 0u;
+
+    if ((flags & 64u) == 0u)
+        return 0u;
+    {
+        uint8_t lo = *(const volatile uint8_t *)(const void *)(g_ram_29d8 + 240);
+        uint8_t hi = *(const volatile uint8_t *)(const void *)(g_ram_29d8 + 241);
+
+        /* Enter when lo < hour OR hi > hour; else skip. */
+        if (!(lo < hour || hi > hour))
+            return 0u;
+    }
+    {
+        uint32_t ts = fn_01e04076();
+        volatile int16_t *stamp =
+            (volatile int16_t *)(void *)(g_ram_306c + 546);
+
+        if (mode == 0u) {
+            *stamp = (int16_t)ts;
+        } else {
+            uint32_t delta = ts - (uint32_t)(int32_t)(*stamp);
+
+            if (delta >= 11u) {
+                *stamp = 0;
+                out = 1u;
+            }
+        }
+    }
+    return out;
+}
 #endif /* !TK5_HOST_TEST */
