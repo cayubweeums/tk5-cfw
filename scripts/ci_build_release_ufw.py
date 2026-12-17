@@ -37,7 +37,7 @@ from stitch_from_asm import stitch  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "941a4bbb3ce6042b54cdbece380d1279c087470fc2ed2a8ccdc480d202393335"
+    "c2796fae0c30e57c87bf8fb795bfbc6384f6eda91b7933665bccc1aadef169f1"
 )
 TIP_UFW_SIZE = 534784
 
@@ -190,6 +190,7 @@ def main() -> int:
             ROOT / "src" / "ota" / "rcsp_ota.c",
             ROOT / "src" / "ycbt" / "ycbt_cmd_sys.c",
             ROOT / "src" / "ycbt" / "ycbt_misc_task.c",
+            ROOT / "src" / "ycbt" / "ycbt_history_tx.c",
             ROOT / "src" / "sensors" / "imu_sc7a2x.c",
             ROOT / "src" / "sensors" / "hrm_algo_pre.c",
             ROOT / "src" / "sensors" / "hrm_algo_core.c",

@@ -177,6 +177,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "rcsp_ota.c",
         "ycbt_cmd_sys.c",
         "ycbt_misc_task.c",
+        "ycbt_history_tx.c",
         "imu_sc7a2x.c",
         "hrm_algo_pre.c",
         "hrm_algo_core.c",
