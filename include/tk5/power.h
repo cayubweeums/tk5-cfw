@@ -481,6 +481,9 @@ uint32_t fn_01e03a9e(const uint16_t *ymd); /* REPLACE: Y/M/D→days */
 void fn_01e079d8(uint16_t *ymd, uint32_t delta); /* REPLACE: add days via 03a9e/03924 */
 void fn_01e41a22(void); /* REPLACE: clear node+328/+332 via 3fd54 */
 void fn_01e07a3c(uint16_t *ymd, uint32_t mask); /* REPLACE: next-day via 079f0/079d8 */
+void fn_01e41a3e(uint32_t ctx); /* REPLACE: install cb via 3fd54 */
+void fn_01e44290(void); /* REPLACE: clear +140 then 41a22 */
+void fn_01e442a0(uint32_t a, uint32_t b); /* REPLACE: store then 41a3e */
 #endif
 
 #ifdef __cplusplus

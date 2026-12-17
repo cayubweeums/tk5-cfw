@@ -3412,4 +3412,36 @@ void fn_01e07a3c(uint16_t *ymd, uint32_t mask)
     }
     fn_01e079d8(ymd, r5 & 0xffffu);
 }
+
+/* Held asm callback installed by tip fn_01e41a3e. */
+extern void fn_01e44246(void);
+
+/* Stock fn_01e41a3e: find via tip 3fd54; install &44246 + ctx @+328/+332. */
+void fn_01e41a3e(uint32_t ctx)
+{
+    uint16_t key = *(const volatile uint16_t *)(const void *)g_ram_1608;
+    uint32_t node = fn_01e3fd54((uint32_t)key);
+    uint8_t *b;
+
+    if (node == 0u)
+        return;
+    b = (uint8_t *)(uintptr_t)node;
+    *(uint32_t *)(void *)(b + 328) = (uint32_t)(uintptr_t)&fn_01e44246;
+    *(uint32_t *)(void *)(b + 332) = ctx;
+}
+
+/* Stock fn_01e44290: clear g_ram_3ab0[+140] then tip-call 41a22. */
+void fn_01e44290(void)
+{
+    *(uint32_t *)(void *)(g_ram_3ab0 + 140) = 0u;
+    fn_01e41a22();
+}
+
+/* Stock fn_01e442a0: store a/b @g_ram_3ab0+152/+144 then tip-call 41a3e(a). */
+void fn_01e442a0(uint32_t a, uint32_t b)
+{
+    *(uint32_t *)(void *)(g_ram_3ab0 + 152) = a;
+    *(uint32_t *)(void *)(g_ram_3ab0 + 144) = b;
+    fn_01e41a3e(a);
+}
 #endif /* !TK5_HOST_TEST */
