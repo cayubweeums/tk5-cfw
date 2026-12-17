@@ -95,6 +95,36 @@ def get_elf_symbols(tc_bin: Path, elf_path: Path) -> dict[str, int]:
     return syms
 
 
+def discover_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
+    """Return active compiled C translation units under src/ (excluding legacy *_fw.c / NON_MATCHING drafts)."""
+    out: list[Path] = []
+    for sub in ("boot", "ycbt", "ble", "ota", "sensors", "sleep", "power", "storage", "sdk"):
+        d = src_root / sub
+        if not d.is_dir():
+            continue
+        for p in sorted(d.glob("*.c")):
+            if p.name.endswith("_fw.c"):
+                continue
+            head = p.read_text(encoding="utf-8", errors="ignore")[:128].lstrip()
+            if head.startswith("/* NON_MATCHING"):
+                continue
+            out.append(p)
+    return out
+
+
+def _obj_text_bytes(tc_bin: Path, obj_paths: list[Path]) -> int:
+    """Sum .text* byte sizes across compiled C object files via nm/objdump -h."""
+    total = 0
+    for obj in obj_paths:
+        out = subprocess.check_output([str(tc_bin / "objdump"), "-h", str(obj)], text=True)
+        for line in out.splitlines():
+            parts = line.split()
+            # objdump -h columns: Idx Name Size VMA LMA File off Algn
+            if len(parts) >= 3 and parts[0].isdigit() and parts[1].startswith(".text"):
+                total += int(parts[2], 16)
+    return total
+
+
 def build_app(
     *,
     q32s_bin: Path,
@@ -123,7 +153,7 @@ def build_app(
                 str(q32s_bin / "clang"),
                 "-target",
                 "q32s",
-                "-O2",
+                "-Os",
                 "-ffreestanding",
                 "-fno-builtin",
                 "-Wall",
@@ -146,6 +176,7 @@ def build_app(
                 c_objs = list(ex.map(compile_c, enumerate(c_sources)))
 
         replaced_syms = defined_global_symbols(q32s_bin, c_objs) if c_objs else set()
+        compiled_c_text_bytes = _obj_text_bytes(q32s_bin, c_objs) if c_objs else 0
         replace_defs = [f"-DREPLACE_{s}=1" for s in sorted(replaced_syms)]
 
         def compile_asm(idx_src: tuple[int, Path]) -> Path:
@@ -217,6 +248,8 @@ def build_app(
         "stock_match": sha == STOCK_APP_SHA256 and len(blob) == STOCK_APP_SIZE,
         "pad_shift": pad_shift,
         "replaced_syms": sorted(replaced_syms),
+        "compiled_c_files": len(c_sources),
+        "compiled_c_text_bytes": compiled_c_text_bytes,
         "entry": hex(syms.get("_start", 0)),
         "text1_start": hex(syms.get("__text1_start", 0)),
         "rodata_start": hex(syms.get("__rodata_start", 0)),
@@ -235,18 +268,33 @@ def main() -> int:
     ap.add_argument("--out-elf", type=Path, default=None, help="optional output ELF path")
     ap.add_argument("--pad-shift", type=int, default=0, help="insert N bytes after .text.startup")
     ap.add_argument("--c-src", type=Path, action="append", default=[])
+    ap.add_argument(
+        "--with-c-tree",
+        action="store_true",
+        help="compile and link all active C modules discovered under src/",
+    )
+    ap.add_argument("--werror", action="store_true", help="pass -Werror to clang for C sources")
     ap.add_argument("-D", dest="defines", action="append", default=[])
     ap.add_argument("--require-stock-sha", action="store_true")
     args = ap.parse_args()
 
     tc_bin = resolve_q32s_bin(args.q32s_bin)
+    c_sources = list(args.c_src)
+    if args.with_c_tree:
+        seen = {p.resolve() for p in c_sources}
+        for p in discover_c_sources():
+            if p.resolve() not in seen:
+                c_sources.append(p)
+                seen.add(p.resolve())
+    c_flags = ["-std=c11"] + (["-Werror"] if args.werror else [])
     info = build_app(
         q32s_bin=tc_bin,
         reloc_dir=args.reloc_dir,
         out_bin=args.out,
         out_elf=args.out_elf,
         pad_shift=args.pad_shift,
-        c_sources=args.c_src,
+        c_sources=c_sources,
+        c_flags=c_flags,
         defines=args.defines,
     )
     print(json.dumps(info, indent=2))

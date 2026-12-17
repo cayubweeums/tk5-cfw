@@ -1,0 +1,273 @@
+/* TK5 AC632N 64 KiB SRAM layout, ROM-pinned slot accessors, and core RAM structs.
+ *
+ * All segment bounds match census/ram_map.json and linker/ac632n_app.ld.
+ * Only 0x0000..0x0840 and 0xFC00..0x10000 are hardware/mask-ROM pinned;
+ * app .data, .bss1, .data_code, .bss2, and heap are relocatable via symbols.
+ */
+#ifndef TK5_RAM_LAYOUT_H
+#define TK5_RAM_LAYOUT_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "../ac632n/rom_api.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* -------------------------------------------------------------------------
+ * 64 KiB SRAM segment table (census/ram_map.json — 9 contiguous segments)
+ * ------------------------------------------------------------------------- */
+#define TK5_SRAM_TOTAL_SIZE           0x10000u /* 65,536 B */
+
+/* 1. Hardware vectors & mask-ROM cold-boot scratch (ROM-pinned, NOLOAD) */
+#define TK5_RAM_ROM_LOW_START         0x0000u
+#define TK5_RAM_ROM_LOW_END           0x0800u
+#define TK5_RAM_ROM_LOW_SIZE          0x0800u /* 2,048 B */
+
+/* 2. uboot handoff boot_info written by _start -> fn_01e35c70 (ROM-pinned) */
+#define TK5_RAM_BOOT_INFO_START       0x0800u
+#define TK5_RAM_BOOT_INFO_END         0x0840u
+#define TK5_RAM_BOOT_INFO_SIZE        0x0040u /* 64 B */
+
+/* 3. Initialized app .data copied by _start from flash LMA */
+#define TK5_RAM_DATA_START            0x0840u
+#define TK5_RAM_DATA_END              0x17A0u
+#define TK5_RAM_DATA_SIZE             0x0F60u /* 3,936 B */
+
+/* 4. Boot stack (sp = ssp = 0x1FB0; 16 B canary guard at bottom/top) */
+#define TK5_RAM_BOOT_STACK_START      0x17A0u
+#define TK5_RAM_BOOT_STACK_END        0x1FC0u
+#define TK5_RAM_BOOT_STACK_SIZE       0x0820u /* 2,080 B */
+#define TK5_RAM_BOOT_SP_INIT          0x1FB0u
+
+/* 5. Zero-initialized app .bss1 (_start zeroes 0x3670 B + 16 B align pad) */
+#define TK5_RAM_BSS1_START            0x1FC0u
+#define TK5_RAM_BSS1_END              0x5640u
+#define TK5_RAM_BSS1_SIZE             0x3680u /* 13,952 B */
+#define TK5_RAM_BSS1_ZERO_SIZE        0x3670u /* 13,936 B */
+
+/* 6. RAM-resident fast/SFC/IRQ code (.data_code, exec alias 0x02005640) */
+#define TK5_RAM_DATA_CODE_START       0x5640u
+#define TK5_RAM_DATA_CODE_END         0x7020u
+#define TK5_RAM_DATA_CODE_SIZE        0x19E0u /* 6,624 B */
+#define TK5_RAM_DATA_CODE_EXEC_VMA    0x02005640u
+#define TK5_RAM_DATA_CODE_COPY_SIZE   0x19D4u /* 6,612 B */
+
+/* 7. Zero-initialized app .bss2 */
+#define TK5_RAM_BSS2_START            0x7020u
+#define TK5_RAM_BSS2_END              0xBB00u
+#define TK5_RAM_BSS2_SIZE             0x4AE0u /* 19,168 B */
+
+/* 8. Dynamic pmalloc / vmm / FreeRTOS heap & BT pool */
+#define TK5_RAM_HEAP_START            0xBB00u
+#define TK5_RAM_HEAP_END              0xFC00u
+#define TK5_RAM_HEAP_SIZE             0x4100u /* 16,640 B */
+
+/* 9. Mask-ROM runtime SRAM (FreeRTOS/vmm/pmalloc/IRQ globals, ROM-pinned) */
+#define TK5_RAM_ROM_HIGH_START        0xFC00u
+#define TK5_RAM_ROM_HIGH_END          0x10000u
+#define TK5_RAM_ROM_HIGH_SIZE         0x0400u /* 1,024 B */
+
+_Static_assert(
+    (TK5_RAM_ROM_LOW_SIZE + TK5_RAM_BOOT_INFO_SIZE + TK5_RAM_DATA_SIZE +
+     TK5_RAM_BOOT_STACK_SIZE + TK5_RAM_BSS1_SIZE + TK5_RAM_DATA_CODE_SIZE +
+     TK5_RAM_BSS2_SIZE + TK5_RAM_HEAP_SIZE + TK5_RAM_ROM_HIGH_SIZE) == TK5_SRAM_TOTAL_SIZE,
+    "SRAM segments must partition exactly 64 KiB"
+);
+
+/* -------------------------------------------------------------------------
+ * Mask-ROM runtime SRAM symbols (0xFC00..0x10000, census/ram_map.json)
+ * ------------------------------------------------------------------------- */
+#define TK5_ROM_SLOT_SYS_CLK_HZ                0xFC04u
+#define TK5_ROM_SYM_THE_DEBUG_ISR_STACK        0xFC8Cu
+#define TK5_ROM_SYM_UX_CURRENT_NUMBER_OF_TASKS 0xFC90u
+#define TK5_ROM_SYM_CURRENT_TCB                0xFC94u
+#define TK5_ROM_SYM_X_SCHEDULER_RUNNING        0xFC98u
+#define TK5_ROM_SYM_UX_TASK_NUMBER             0xFC9Cu
+#define TK5_ROM_SYM_UX_TOP_READY_PRIORITY      0xFCA0u
+#define TK5_ROM_SYM_UX_DELETED_TASKS_CLEANUP   0xFCA4u
+#define TK5_ROM_SYM_UX_SCHEDULER_SUSPENDED     0xFCA8u
+#define TK5_ROM_SYM_X_NEXT_TASK_UNBLOCK_TIME   0xFCACu
+#define TK5_ROM_SYM_X_TICK_COUNT               0xFCB0u
+#define TK5_ROM_SYM_X_YIELD_PENDING            0xFCB4u
+#define TK5_ROM_SYM_UX_PENDED_TICKS            0xFCB8u
+#define TK5_ROM_SYM_X_NUM_OF_OVERFLOWS         0xFCBCu
+#define TK5_ROM_SYM_HIGH_CURRENT_TCB           0xFCC0u
+#define TK5_ROM_SYM_X_IDLE_TASK_HANDLE         0xFCC4u
+#define TK5_ROM_SYM_UX_CRITICAL_NESTING        0xFCC8u
+#define TK5_ROM_SYM_MASK_FREE                  0xFCCCu
+#define TK5_ROM_SYM_MASK_MALLOC                0xFCD0u
+#define TK5_ROM_SYM_MASK_STACK_MALLOC          0xFCD4u
+#define TK5_ROM_SYM_MASK_STACK_FREE            0xFCD8u
+#define TK5_ROM_SYM_VPORT_START_FIRST_TASK     0xFCDCu
+#define TK5_ROM_SYM_MASK_SUPPRESS_TICKS_SLEEP  0xFCE0u
+#define TK5_ROM_SYM_MASK_PUTCHAR               0xFCE4u
+#define TK5_ROM_SYM_MASK_LOG_E                 0xFCE8u
+#define TK5_ROM_SYM_EXCEPTION_IRQ_HOOK         0xFCECu
+#define TK5_ROM_SYM_IDLE_HOOK                  0xFCF0u
+#define TK5_ROM_SYM_PX_READY_TASKS_LISTS       0xFCF4u
+#define TK5_ROM_SYM_X_DELAYED_TASK_LIST1       0xFD94u
+#define TK5_ROM_SYM_X_DELAYED_TASK_LIST2       0xFDA8u
+#define TK5_ROM_SYM_X_PENDING_READY_LIST       0xFDBCu
+#define TK5_ROM_SYM_X_TASKS_WAITING_TERM       0xFDD0u
+#define TK5_ROM_SYM_X_SUSPENDED_TASK_LIST      0xFDE4u
+#define TK5_ROM_SYM_PX_DELAYED_TASK_LIST       0xFDF8u
+#define TK5_ROM_SYM_PX_OVERFLOW_DELAYED_LIST   0xFDFCu
+#define TK5_ROM_SYM_HEAD                       0xFE00u
+#define TK5_ROM_SYM_PHYSICS_MEM                0xFE08u
+#define TK5_ROM_SYM_V_MEMS                     0xFE60u
+
+/* -------------------------------------------------------------------------
+ * Core typed structs: uboot handoff info (0x0800..0x0840) & RAM bounds
+ * ------------------------------------------------------------------------- */
+
+/* Exact 64-byte boot_info structure at 0x0800..0x0840 populated by
+ * _start -> fn_01e35c70 from uboot r0 handoff pointer. */
+typedef struct tk5_boot_info {
+    uint8_t  flash_cfg_byte; /* +0x00: b[[r0+0]+13] */
+    uint8_t  reserved0[15];  /* +0x01..+0x0F */
+    uint32_t sfc_base_addr;  /* +0x10: [r0+4] */
+    uint32_t flash_size;     /* +0x14: [r0+8] */
+    uint32_t flash_id;       /* +0x18: [[r0+0]+8] */
+    uint16_t uboot_field_1c; /* +0x1C: h[r0+12] */
+    uint16_t adc_vbg_cal;    /* +0x1E: h[r0+14] (0x081E ADC calibration halfword) */
+    uint32_t uboot_field_20; /* +0x20: [r0+16] */
+    uint32_t uboot_field_24; /* +0x24: [r0+20] */
+    uint8_t  reserved1;      /* +0x28 */
+    uint8_t  boot_flag_29;   /* +0x29: dereferenced at 0x0829 */
+    uint8_t  reserved2[22];  /* +0x2A..+0x3F */
+} tk5_boot_info_t;
+
+_Static_assert(sizeof(tk5_boot_info_t) == TK5_RAM_BOOT_INFO_SIZE, "tk5_boot_info_t must be 64 B");
+_Static_assert(offsetof(tk5_boot_info_t, sfc_base_addr) == 0x10u, "sfc_base_addr offset mismatch");
+_Static_assert(offsetof(tk5_boot_info_t, adc_vbg_cal) == 0x1Eu, "adc_vbg_cal offset mismatch");
+_Static_assert(offsetof(tk5_boot_info_t, uboot_field_20) == 0x20u, "uboot_field_20 offset mismatch");
+_Static_assert(offsetof(tk5_boot_info_t, boot_flag_29) == 0x29u, "boot_flag_29 offset mismatch");
+
+/* Runtime / linker-verified SRAM segment bounds descriptor */
+typedef struct tk5_ram_bounds {
+    uint32_t data_start;
+    uint32_t data_end;
+    uint32_t bss1_start;
+    uint32_t bss1_end;
+    uint32_t data_code_ram_start;
+    uint32_t data_code_copy_size;
+    uint32_t bss2_start;
+    uint32_t bss2_end;
+    uint32_t heap_start;
+    uint32_t heap_end;
+} tk5_ram_bounds_t;
+
+_Static_assert(sizeof(tk5_ram_bounds_t) == 40u, "tk5_ram_bounds_t size mismatch");
+
+/* -------------------------------------------------------------------------
+ * ROM-pinned SRAM slot accessors (0x0000..0x0840, 0xFC00..0x10000)
+ * ------------------------------------------------------------------------- */
+#if defined(__GNUC__) || defined(__clang__)
+#define TK5_RAM_INLINE static inline __attribute__((unused))
+#else
+#define TK5_RAM_INLINE static inline
+#endif
+
+#ifdef TK5_HOST_TEST
+
+extern volatile void *tk5_ram_mock_ptr(uint32_t sram_addr);
+
+TK5_RAM_INLINE volatile tk5_boot_info_t *tk5_boot_info(void)
+{
+    return (volatile tk5_boot_info_t *)tk5_ram_mock_ptr(TK5_RAM_BOOT_INFO_START);
+}
+
+TK5_RAM_INLINE uint32_t tk5_rom_slot_read32(uint32_t sram_addr)
+{
+    return *(volatile uint32_t *)tk5_ram_mock_ptr(sram_addr);
+}
+
+TK5_RAM_INLINE void tk5_rom_slot_write32(uint32_t sram_addr, uint32_t val)
+{
+    *(volatile uint32_t *)tk5_ram_mock_ptr(sram_addr) = val;
+}
+
+#else
+
+TK5_RAM_INLINE volatile tk5_boot_info_t *tk5_boot_info(void)
+{
+    return (volatile tk5_boot_info_t *)(uintptr_t)TK5_RAM_BOOT_INFO_START;
+}
+
+TK5_RAM_INLINE uint32_t tk5_rom_slot_read32(uint32_t sram_addr)
+{
+    return *(volatile uint32_t *)(uintptr_t)sram_addr;
+}
+
+TK5_RAM_INLINE void tk5_rom_slot_write32(uint32_t sram_addr, uint32_t val)
+{
+    *(volatile uint32_t *)(uintptr_t)sram_addr = val;
+}
+
+#endif /* TK5_HOST_TEST */
+
+TK5_RAM_INLINE uint32_t tk5_rom_sys_clk_hz(void)
+{
+    return tk5_rom_slot_read32(TK5_ROM_SLOT_SYS_CLK_HZ);
+}
+
+TK5_RAM_INLINE void tk5_rom_set_sys_clk_hz(uint32_t hz)
+{
+    tk5_rom_slot_write32(TK5_ROM_SLOT_SYS_CLK_HZ, hz);
+}
+
+TK5_RAM_INLINE int tk5_ram_addr_is_rom_pinned(uint32_t addr)
+{
+    return (addr < TK5_RAM_BOOT_INFO_END) ||
+           (addr >= TK5_RAM_ROM_HIGH_START && addr < TK5_RAM_ROM_HIGH_END);
+}
+
+TK5_RAM_INLINE int tk5_ram_addr_is_app_relocatable(uint32_t addr)
+{
+    return (addr >= TK5_RAM_DATA_START) && (addr < TK5_RAM_ROM_HIGH_START);
+}
+
+/* -------------------------------------------------------------------------
+ * Linker script symbols (linker/ac632n_app.ld) & relocatable asm RAM anchors
+ * ------------------------------------------------------------------------- */
+extern uint8_t __rom_low_start[];
+extern uint8_t __rom_low_end[];
+extern uint8_t __data_vma_start[];
+extern uint8_t __data_vma_end[];
+extern uint8_t __bss1_start[];
+extern uint8_t __bss1_end[];
+extern uint8_t __data_code_vma_start[];
+extern uint8_t __data_code_vma_end[];
+extern uint8_t __bss2_start[];
+extern uint8_t __bss2_end[];
+extern uint8_t __rom_high_start[];
+extern uint8_t __rom_high_end[];
+
+/* Relocatable stock RAM anchors exported by asm/reloc/40_data.S & 60_bss_syms.S
+ * (use these linker symbols in lifted C instead of raw hex address casts). */
+extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
+extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
+extern uint8_t g_ram_32e8[]; /* measure soft-timer handle/state cluster */
+extern uint8_t g_ram_32f0[]; /* measure active soft-timer callback ptr */
+extern uint8_t g_ram_38b0[]; /* global device/product state block */
+extern uint8_t g_ram_3ab0[]; /* system/sleep/algo root pointers */
+extern uint8_t g_ram_3b04[]; /* RCSP OTA receive arena */
+extern uint8_t g_ram_3cb0[]; /* bphr callback registration slot */
+extern uint8_t g_ram_3e10[]; /* 32-byte boot context block */
+extern uint8_t g_ram_3e30[]; /* ADC calibration/channel scratch */
+extern uint8_t g_ram_4100[]; /* OS semaphore (OTA/worker) */
+extern uint8_t g_ram_4150[]; /* I2C bus OS mutex */
+extern uint8_t g_ram_4240[]; /* BLE ADVT state & mode block */
+extern uint8_t g_ram_4400[]; /* measure / LED shared state object */
+extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
+extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
+extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TK5_RAM_LAYOUT_H */
