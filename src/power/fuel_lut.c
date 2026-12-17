@@ -6723,4 +6723,40 @@ tk5_u32x2 fn_01e2b5c8(int32_t v)
     sh.hi |= r4 & 0x80000000u;
     return tip_u32x2(sh.lo, sh.hi);
 }
+
+/* Stock fn_01e2bcca: float32→IEEE64 pair via tip 2ae76 (gate tu11.S:19). */
+tk5_u32x2 fn_01e2bcca(uint32_t f32)
+{
+    uint32_t absv = f32 & 2147483647u;
+    uint32_t sign = f32 & 2147483648u;
+    uint32_t exp_chk = (absv - 8388608u) >> 24;
+    uint32_t lo;
+    uint32_t hi;
+    uint32_t nz;
+    tk5_u32x2 sh;
+
+    if (exp_chk > 126u) {
+        if (absv < 2139095040u) {
+            if (absv == 0u) {
+                lo = 0u;
+                hi = 0u;
+            } else {
+                nz = tip_clz32(absv);
+                sh = fn_01e2ae76(absv, 0u, nz + 21u);
+                sh.hi ^= 1048576u;
+                sh.hi |= (905u - nz) << 20;
+                lo = sh.lo;
+                hi = sh.hi;
+            }
+        } else {
+            lo = f32 << 29;
+            hi = (f32 >> 3) | 2146435072u;
+        }
+    } else {
+        lo = absv << 29;
+        hi = (absv >> 3) + 939524096u;
+    }
+    hi |= sign;
+    return tip_u32x2(lo, hi);
+}
 #endif /* !TK5_HOST_TEST */
