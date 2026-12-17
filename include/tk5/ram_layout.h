@@ -335,6 +335,25 @@ extern uint8_t g_ram_4e68[]; /* BT RF sleep save ptr (352 B BLE baseband regs) *
 extern uint8_t g_ram_4e70[]; /* active HCI H4 transport ops vtable ptr */
 extern uint8_t g_ram_33c4[]; /* sys_timer/usr_timer static node pool (10x32 B) */
 extern uint8_t g_ram_3d54[]; /* sys_timer dual list head (16 B) */
+/* BTstack 10_text1_tu11.S .data & .bss globals (40_data.S / 60_bss_syms.S) */
+extern uint8_t g_ram_0c3c[]; /* BTstack CRC/task data */
+extern uint8_t g_ram_10c4[]; /* BTstack task state ptr */
+extern uint8_t g_ram_10ce[]; /* BTstack HCI flag */
+extern uint8_t g_ram_10f4[]; /* BLE adv/timer handle */
+extern uint8_t g_ram_10f6[]; /* BLE bond/VM table state */
+extern uint8_t g_ram_16c8[]; /* HCI callback table ptr */
+extern uint8_t g_ram_1fc8[]; /* L2CAP outgoing buffer ptr */
+extern uint8_t g_ram_1fd0[]; /* L2CAP ACL buffer ptr */
+extern uint8_t g_ram_21de[]; /* RFCOMM global state */
+extern uint8_t g_ram_21f8[]; /* RFCOMM multiplexer list */
+extern uint8_t g_ram_2200[]; /* L2CAP channel list */
+extern uint8_t g_ram_220c[]; /* L2CAP run-loop callback ptr */
+extern uint8_t g_ram_22a8[]; /* BTstack device/profile table */
+extern uint8_t g_ram_2334[]; /* BLE scan/adv buffer */
+extern uint8_t g_ram_2354[]; /* HCI command ring state */
+extern uint8_t g_ram_2358[]; /* HCI transport state */
+extern uint8_t g_ram_2390[]; /* HCI ACL queue head */
+extern uint8_t g_ram_23a4[]; /* HCI event handler list */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_536d[]; /* crypto slot table (fn_01e426aa) */
