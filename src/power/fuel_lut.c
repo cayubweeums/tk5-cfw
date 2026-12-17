@@ -5593,4 +5593,185 @@ uint32_t fn_01e07678(void)
     }
     return fn_01e2bd22(out_f) & 0xffffu;
 }
+
+/* Stock fn_01e1761c: BLE float ring window + gate (tip softfloat). */
+uint32_t fn_01e1761c(uint32_t *obj, uint32_t sample, uint32_t *out)
+{
+    uint8_t *b;
+    uint32_t f_a;
+    uint32_t f_b;
+    uint32_t f_c;
+    uint32_t f_sample;
+    uint32_t *ring;
+    uint16_t wr;
+    uint16_t fill;
+    uint32_t cap;
+    int32_t trunc;
+    uint32_t maxb;
+    uint32_t minb;
+    uint32_t range;
+    uint32_t ctr;
+    uint32_t sum;
+    uint32_t sum2;
+    int32_t cmp;
+    uint32_t nf;
+    uint32_t ok = 0u;
+    uint16_t i;
+    uint32_t prev;
+
+    if (obj == 0)
+        return 0u;
+    b = (uint8_t *)(void *)obj;
+    obj[6] = obj[6] + 1u; /* +24 */
+    f_sample = fn_01e2b602(sample);
+    f_a = fn_01e16f24((uint32_t *)(void *)obj[1], f_sample);
+    f_b = fn_01e16f24((uint32_t *)(void *)obj[2], f_sample);
+    f_c = fn_01e16f24((uint32_t *)(void *)obj[3],
+                      fn_01e2baa6(f_a, f_b));
+
+    wr = *(volatile uint16_t *)(void *)(b + 48);
+    ring = (uint32_t *)(void *)obj[11]; /* +44 */
+    {
+        uint16_t wr_next = (uint16_t)(wr + 1u);
+
+        *(volatile uint16_t *)(void *)(b + 48) = wr_next;
+        trunc = fn_01e2b57c(f_c);
+        ring[wr] = (uint32_t)trunc;
+        cap = obj[13]; /* +52 */
+        if ((uint32_t)wr_next == cap)
+            *(volatile uint16_t *)(void *)(b + 48) = 0u;
+    }
+    fill = *(volatile uint16_t *)(void *)(b + 50);
+    if (fill < (uint16_t)cap) {
+        fill = (uint16_t)(fill + 1u);
+        *(volatile uint16_t *)(void *)(b + 50) = fill;
+    }
+
+    maxb = 2147483648u;
+    minb = 2147483647u; /* 0x80000000 - 1 */
+    obj[14] = maxb; /* +56 */
+    obj[15] = minb; /* +60 */
+    ring = (uint32_t *)(void *)obj[11];
+    for (i = fill; i != 0u; i--) {
+        uint32_t v = ring[0];
+
+        if (!((int32_t)v <= (int32_t)maxb)) {
+            obj[14] = v;
+            maxb = v;
+        }
+        if (!((int32_t)v >= (int32_t)minb)) {
+            obj[15] = v;
+            minb = v;
+        }
+        ring += 1;
+    }
+    range = maxb - minb;
+    obj[16] = range; /* +64 */
+
+    ctr = obj[6];
+    nf = fn_01e2bd84(ctr);
+    sum = obj[0];
+    sum2 = fn_01e2ad0c(sum, sum);
+    cmp = fn_01e2b032(nf, sum2);
+    nf = fn_01e2bd84((uint32_t)fill);
+    ok = 0u;
+    if (cmp < 0)
+        goto store_prev;
+    cmp = fn_01e2b032(nf, sum2);
+    if (cmp < 0)
+        goto store_prev;
+
+    prev = obj[4]; /* +16 */
+    if (fn_01e2b092(f_c, prev) < 1) {
+        /* falling / not rising */
+        if (!(fn_01e2b08e(f_c, prev) > -1)) {
+            uint16_t lo = *(volatile uint16_t *)(void *)(b + 34);
+
+            lo = (uint16_t)(lo + 1u);
+            *(volatile uint16_t *)(void *)(b + 34) = lo;
+            {
+                uint16_t lo_lim = *(volatile uint16_t *)(void *)(b + 38);
+
+                if (lo < lo_lim)
+                    goto store_prev;
+            }
+            {
+                uint16_t hi_lim = *(volatile uint16_t *)(void *)(b + 36);
+                uint16_t hi = *(volatile uint16_t *)(void *)(b + 32);
+
+                if (hi < hi_lim) {
+                    *(volatile uint16_t *)(void *)(b + 32) = 0u;
+                    goto store_prev;
+                }
+                if (*(volatile uint16_t *)(void *)(b + 40) == 0u) {
+                    obj[7] = ctr - (uint32_t)*(volatile uint16_t *)(void *)(b + 38);
+                    *(volatile uint16_t *)(void *)(b + 40) = 1u;
+                    *(volatile uint16_t *)(void *)(b + 32) = 0u;
+                    goto store_prev;
+                }
+                {
+                    uint32_t t_hi = fn_01e2b602(obj[5]); /* +20 */
+                    uint32_t t_min = fn_01e2b602(minb);
+                    uint32_t t_rng = fn_01e2b602(range);
+                    uint32_t blend =
+                        fn_01e2ad0c(t_min, fn_01e2b95c(t_rng, 1058642330u));
+
+                    if (fn_01e2b092(t_hi, blend) < 1) {
+                        *(volatile uint16_t *)(void *)(b + 32) = 0u;
+                        goto store_prev;
+                    }
+                    {
+                        uint32_t delta = ctr -
+                            (uint32_t)*(volatile uint16_t *)(void *)(b + 38);
+                        uint32_t gap = delta - obj[7];
+                        uint32_t score =
+                            fn_01e2b3c2(fn_01e2b95c(fn_01e2b602(gap),
+                                                    1148846080u),
+                                       sum);
+
+                        if (fn_01e2b032(score, obj[17]) < 0)
+                            goto score_hi_check;
+                        if (fn_01e2aff2(score, obj[18]) <= 0) {
+                            if (out != 0)
+                                out[0] = score;
+                            ok = 1u;
+                            obj[7] = delta;
+                            *(volatile uint16_t *)(void *)(b + 32) = 0u;
+                            goto store_prev;
+                        }
+score_hi_check:
+                        if (fn_01e2b092(score, 1157713779u) >= 1) {
+                            obj[7] = delta;
+                            *(volatile uint16_t *)(void *)(b + 32) = 0u;
+                            goto store_prev;
+                        }
+                        *(volatile uint16_t *)(void *)(b + 32) = 0u;
+                        goto store_prev;
+                    }
+                }
+            }
+        }
+        goto store_prev;
+    }
+
+    /* rising */
+    {
+        uint16_t hi = *(volatile uint16_t *)(void *)(b + 32);
+
+        hi = (uint16_t)(hi + 1u);
+        *(volatile uint16_t *)(void *)(b + 32) = hi;
+        obj[5] = (uint32_t)trunc;
+        {
+            uint16_t hi_lim = *(volatile uint16_t *)(void *)(b + 36);
+
+            if (hi < hi_lim)
+                goto store_prev;
+            *(volatile uint16_t *)(void *)(b + 34) = 0u;
+        }
+    }
+
+store_prev:
+    obj[4] = f_c;
+    return ok != 0u ? 1u : 0u;
+}
 #endif /* !TK5_HOST_TEST */

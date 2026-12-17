@@ -590,6 +590,7 @@ uint32_t fn_01e177ea(uint32_t *obj, uint32_t v); /* REPLACE: BLE float ring push
 uint32_t fn_01e07638(void); /* REPLACE: raw ADC sample helper */
 uint32_t fn_01e07678(void); /* REPLACE: fuel sample raw */
 uint32_t fn_01e0049e(uint32_t key); /* asm: leave untipped (goto 004b6) */
+uint32_t fn_01e1761c(uint32_t *obj, uint32_t sample, uint32_t *out); /* REPLACE: BLE float window gate */
 #endif
 
 #ifdef __cplusplus
