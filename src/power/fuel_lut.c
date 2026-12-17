@@ -5544,4 +5544,53 @@ uint32_t fn_01e177ea(uint32_t *obj, uint32_t v)
     obj[2] = fn_01e27410(fn_01e2b3c2(acc, nf));
     return 1u;
 }
+
+/* Stock fn_01e07638: ADC helper via asm 0049e then /10. */
+uint32_t fn_01e07638(void)
+{
+    uint32_t v = fn_01e0049e(327693u);
+
+    return ((v << 2) / 10u) & 0xffffu;
+}
+
+/* Stock fn_01e07678 / tk5_fuel_sample_raw: fuel mV sample + EMA. */
+uint32_t fn_01e07678(void)
+{
+    uint32_t raw = fn_01e07638();
+    uint32_t f = fn_01e2bd84(raw);
+    uint32_t scaled = fn_01e2b95c(f, 1065428713u);
+    int32_t trunc = fn_01e2b57c(scaled);
+    uint8_t batt = g_ram_0b10[1];
+    uint32_t alpha = 981668463u;
+    uint32_t out_f = scaled;
+
+    *(volatile uint32_t *)(void *)(g_ram_3cb0 + 40) = (uint32_t)trunc;
+    *(volatile uint32_t *)(void *)(g_ram_0b10 + 16) = alpha;
+    if (g_ram_3cb0[200] != 0u) {
+        if (batt >= 51u) {
+            uint32_t t = fn_01e2b602((uint32_t)(((int32_t)batt - 50) / 10));
+
+            alpha = fn_01e2ad0c(fn_01e2b95c(t, alpha), 1001666904u);
+        } else if (batt > 30u) {
+            alpha = alpha + 16777216u;
+        } else if (batt > 10u) {
+            alpha = 994352038u;
+        } else {
+            alpha = 1008981770u;
+        }
+        *(volatile uint32_t *)(void *)(g_ram_0b10 + 16) = alpha;
+    }
+    if (g_ram_3cb0[44] != 0u) {
+        uint32_t a = fn_01e2b602((uint32_t)trunc);
+
+        fn_01e07650(a, alpha, (uint32_t *)(void *)(g_ram_3cb0 + 36));
+        out_f = fn_01e2b602((uint32_t)fn_01e27166(
+            *(const uint32_t *)(const void *)(g_ram_3cb0 + 36)));
+    } else {
+        g_ram_3cb0[44] = 1u;
+        *(volatile uint32_t *)(void *)(g_ram_3cb0 + 36) =
+            fn_01e2b602((uint32_t)trunc);
+    }
+    return fn_01e2bd22(out_f) & 0xffffu;
+}
 #endif /* !TK5_HOST_TEST */

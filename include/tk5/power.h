@@ -587,6 +587,9 @@ uint32_t fn_01e24110(uint32_t *obj, uint32_t x); /* REPLACE: IMU float slot blen
 uint32_t fn_01e08124(uint32_t n); /* REPLACE: PPG measure poly → i32 */
 void fn_01e24166(uint32_t *arr, uint32_t n, uint32_t *out_var, uint32_t *out_mean); /* REPLACE: mean/var */
 uint32_t fn_01e177ea(uint32_t *obj, uint32_t v); /* REPLACE: BLE float ring push/stats */
+uint32_t fn_01e07638(void); /* REPLACE: raw ADC sample helper */
+uint32_t fn_01e07678(void); /* REPLACE: fuel sample raw */
+uint32_t fn_01e0049e(uint32_t key); /* asm: leave untipped (goto 004b6) */
 #endif
 
 #ifdef __cplusplus
