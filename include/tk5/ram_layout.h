@@ -288,6 +288,7 @@ extern uint8_t g_ram_2530[]; /* word store slot (fn_01e015be) */
 extern uint8_t g_ram_2534[]; /* pointer-return leaf (fn_01e0383a) */
 extern uint8_t g_ram_3344[]; /* byte store (fn_01e00518) */
 extern uint8_t g_ram_334c[]; /* OS system mutex (fn_01e35cc2) */
+extern uint8_t g_ram_33ac[]; /* system event dispatcher scratch (fn_01e33df0) */
 extern uint8_t g_ram_253c[]; /* settime half-fill bank (fn_01e09204) */
 extern uint8_t g_ram_29d8[]; /* word load base (fn_01e0e4b4 +248) */
 extern uint8_t g_ram_306c[]; /* history-live halfword stamp (fn_01e0e2d0 +546) */

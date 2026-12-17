@@ -695,6 +695,17 @@ void fn_01e42c32(const uint8_t *ctx); /* REPLACE: crypto slot flush */
 void fn_01e42c56(const uint8_t *ctx); /* REPLACE: crypto slot arm (100% text2_tu02) */
 int32_t fn_01e15452(const char *fmt, const uint32_t *args); /* REPLACE: BLE fmt length parser */
 void fn_01e15bd8(void); /* REPLACE: free algo ctx pointers via 15bd4 */
+void fn_01e33cc6(const uint8_t *ev); /* REPLACE: system event post (tu14.S) */
+void fn_01e33d70(void); /* REPLACE: clear event hub flag3 */
+int32_t fn_01e33d86(void); /* REPLACE: init event hub & spawn task */
+void fn_01e33df0(void); /* REPLACE: event hub dispatch task loop */
+void fn_01e33fa2(void); /* REPLACE: inert epilogue of 33df0 */
+void fn_01e33faa(void); /* REPLACE: register task on event hub */
+void fn_01e34080(uint8_t *ptr); /* REPLACE: arena block free + coalesce */
+void fn_01e340c6(void); /* REPLACE: inert mid-entry of 34080 */
+void fn_01e34140(void); /* REPLACE: inert trap of 34080 */
+void fn_01e34146(void **head); /* REPLACE: free all blocks in list */
+void *fn_01e34166(uint8_t *arena, uint32_t size); /* REPLACE: arena block alloc (100% tu14.S) */
 #endif
 
 #ifdef __cplusplus

@@ -9205,4 +9205,477 @@ void fn_01e15bd8(void)
         *slot = (void *)0;
     }
 }
+
+/* System event hub & arena allocator (dissolves 100% of 10_text1_tu14.S). */
+extern const uint8_t ro_01e35e60[];
+extern const uint8_t ro_01e35e68[];
+extern const char ro_01e377fb[];
+extern void fn_01e32b90(void *ptr);
+extern uint32_t fn_01e33b18(void *cbuf, const void *buf, uint32_t len);
+extern uint32_t fn_01e33c2c(void *cbuf, void *buf, uint32_t len);
+extern void fn_01e34224(void (*entry)(void), void *arg, const char *name);
+extern void fn_01e35c02(void);
+extern const char *fn_020056a8(void);
+extern void fn_0200587e(void);
+extern uint32_t fn_0200588e(void);
+
+void fn_01e33cc6(const uint8_t *ev)
+{
+    uint8_t *hub = g_ram_0a48;
+
+    if (*(void **)(hub + 16) == (void *)0) {
+        if (fn_01e33c9e() != 0)
+            return;
+    }
+    if (*(const uint16_t *)(ev + 0) == 1u) {
+        uint16_t sub = *(const uint16_t *)(ev + 10);
+        fn_02005860();
+        if (hub[3] != 0u) {
+            if (sub == 3u) {
+                if ((uint32_t)hub[5] != *(const uint32_t *)(ev + 12)) {
+                    hub[5] = 0xFFu;
+                    fn_02005864();
+                    goto post_ev;
+                }
+            } else if (sub == 1u) {
+                hub[5] = (uint8_t)(*(const uint32_t *)(ev + 12));
+            }
+            fn_02005864();
+            return;
+        } else {
+            if (hub[4] == 0u || sub == 3u) {
+                hub[5] = 0xFFu;
+                fn_02005864();
+                goto post_ev;
+            } else if (sub == 1u) {
+                hub[5] = (uint8_t)(*(const uint32_t *)(ev + 12));
+                fn_02005864();
+                return;
+            } else if ((uint32_t)hub[5] != *(const uint32_t *)(ev + 12)) {
+                hub[5] = 0xFFu;
+                fn_02005864();
+                goto post_ev;
+            }
+            fn_02005864();
+            return;
+        }
+    }
+post_ev:
+    if (fn_01e42c90() != 0u)
+        return;
+    if (fn_01e33b18(*(void **)(hub + 16), ev, 24u) != 24u) {
+        uint8_t tries = 246u;
+        while ((uint8_t)(++tries) != 0u) {
+            uint32_t icfg_val;
+            __asm__ volatile("%0 = icfg" : "=r"(icfg_val));
+            if ((icfg_val & 0xFFu) != 0u)
+                break;
+            if (fn_0200588e() != 0u)
+                break;
+            rom_os_time_dly(1u);
+            if (fn_01e33b18(*(void **)(hub + 16), ev, 24u) == 24u)
+                break;
+        }
+    }
+    if (*(void **)(hub + 20) != (void *)0)
+        rom_os_sem_post(*(void **)(hub + 20));
+}
+
+void tk5_fatfs_pkt16_tail_33cc6(const uint8_t *ev)
+    __attribute__((alias("fn_01e33cc6")));
+
+void fn_01e33d70(void)
+{
+    fn_02005860();
+    g_ram_0a48[3] = 0u;
+    fn_02005864();
+}
+
+int32_t fn_01e33d86(void)
+{
+    uint8_t *hub = g_ram_0a48;
+    uint8_t *head;
+    uint8_t *pool;
+    uint8_t *n1;
+
+    if (hub[0] != 0u)
+        return 0;
+    hub[0] = 1u;
+    hub[5] = 0xFFu;
+    *(uint32_t *)(hub + 12) = 0u;
+    *(uint32_t *)(hub + 24) = 0u;
+    head = hub + 28;
+    *(void **)(hub + 28) = head;
+    *(void **)(hub + 32) = head;
+    pool = (uint8_t *)fn_01e32b3a(56u);
+    if (pool == (uint8_t *)0)
+        return -12;
+    pool[20] = 1u;
+    *(uint32_t *)(pool + 12) = 0u;
+    *(void **)(hub + 32) = pool;
+    *(void **)(pool + 0) = head;
+    *(void **)(pool + 4) = head;
+    *(void **)(hub + 28) = pool;
+
+    n1 = pool + 28;
+    pool[48] = 1u;
+    *(uint32_t *)(pool + 40) = 0u;
+    *(void **)(n1 + 0) = head;
+    *(void **)(n1 + 4) = pool;
+    *(void **)(pool + 0) = n1;
+    *(void **)(hub + 32) = n1;
+
+    if (*(void **)(hub + 16) == (void *)0)
+        fn_01e33c9e();
+    fn_01e34224(fn_01e33df0, (void *)0, ro_01e377fb);
+    return 0;
+}
+
+void fn_01e33df0(void)
+{
+    uint8_t *hub = g_ram_0a48;
+    uint8_t *ev = g_ram_33ac;
+    void *hub_sem;
+
+    hub_sem = fn_01e32b3a(80u);
+    if (hub_sem == (void *)0)
+        fn_0200587e();
+    rom_os_sem_create(hub_sem, 0);
+    *(void **)(hub + 20) = hub_sem;
+
+    for (;;) {
+        void *wait_sem;
+        int consumed = 0;
+        uintptr_t tp;
+
+        fn_02005860();
+        if (fn_01e33c2c(*(void **)(hub + 16), ev, 24u) == 0u) {
+            fn_02005864();
+            rom_os_sem_pend(*(void **)(hub + 20), 0);
+            continue;
+        }
+        if (*(uint16_t *)(ev + 0) == 1u)
+            hub[4] = hub[6];
+        fn_02005864();
+
+        wait_sem = fn_01e32b3a(80u);
+        if (wait_sem == (void *)0)
+            fn_0200587e();
+        ev[2] = 0u;
+
+        for (tp = (uintptr_t)ro_01e35e60; tp < (uintptr_t)ro_01e35e68; tp += 8u) {
+            uint32_t mask = *(const uint32_t *)tp;
+            if ((*(uint16_t *)(ev + 0) & mask) != 0u) {
+                typedef void (*ev_cb_t)(void *);
+                (*(const ev_cb_t *)(tp + 4u))(ev);
+                if (ev[2] != 0u) {
+                    consumed = 1;
+                    break;
+                }
+            }
+        }
+
+        if (consumed) {
+            fn_01e32b90(wait_sem);
+        } else {
+            const char *target = *(const char **)(hub + 12);
+            uint8_t *head = hub + 28;
+            uint8_t *cur;
+
+            fn_02005860();
+            cur = *(uint8_t **)(hub + 28);
+            while (cur != head) {
+                uint16_t ev_type = *(uint16_t *)(ev + 0);
+                uint32_t ev_arg = *(uint32_t *)(ev + 4);
+                int bypass = ((hub[1] & ev_type) == 0u) || (hub[2] != 0u) || (target == (const char *)0);
+                uint8_t *node = (uint8_t *)0;
+
+                while (cur != head) {
+                    uint8_t *cand = cur;
+                    cur = *(uint8_t **)(cand + 0);
+                    if (cand[20] != 0u)
+                        continue;
+                    if (*(void **)(cand + 12) == (void *)0)
+                        continue;
+                    if ((*(uint16_t *)(cand + 22) & ev_type) == 0u)
+                        continue;
+                    if (*(uint32_t *)(cand + 24) != 0u && *(uint32_t *)(cand + 24) != ev_arg)
+                        continue;
+                    if (!bypass && rom_strcmp(*(const char **)(cand + 16), target) != 0)
+                        continue;
+                    node = cand;
+                    break;
+                }
+                if (node == (uint8_t *)0)
+                    break;
+
+                fn_02005864();
+                rom_os_sem_create(wait_sem, 0);
+                {
+                    int msg[5];
+                    msg[0] = (int)(uintptr_t)(*(void **)(node + 12));
+                    msg[1] = 514;
+                    msg[2] = (int)(uintptr_t)ev;
+                    msg[3] = *(int *)(node + 8);
+                    msg[4] = (int)(uintptr_t)wait_sem;
+                    while (node[20] == 0u) {
+                        int rc = rom_os_taskq_post_type(*(const char **)(node + 16), 3145728, 5, msg);
+                        if (rc == 21) {
+                            rom_os_time_dly(2u);
+                            continue;
+                        }
+                        if (rc == 0) {
+                            int timeout = (*(int32_t *)(hub + 8)) / 10;
+                            if (rom_os_sem_pend(wait_sem, timeout) == 11)
+                                fn_0200587e();
+                        }
+                        break;
+                    }
+                }
+                if (hub[2] != 0u) {
+                    ev[2] = 0u;
+                } else if (ev[2] != 0u) {
+                    consumed = 1;
+                    break;
+                }
+                fn_02005860();
+                if (*(uint8_t **)(node + 0) != cur)
+                    cur = *(uint8_t **)(node + 0);
+                if (target == (const char *)0)
+                    target = *(const char **)(hub + 12);
+            }
+            if (consumed) {
+                fn_01e32b90(wait_sem);
+            } else {
+                fn_01e32b90(wait_sem);
+                hub[2] = 0u;
+                fn_02005864();
+            }
+        }
+
+        fn_02005860();
+        if (*(uint16_t *)(ev + 0) == 1u)
+            hub[4] = 0u;
+        fn_02005864();
+    }
+}
+
+void fn_01e33fa2(void) {}
+
+void fn_01e33faa(void)
+{
+    uint8_t *hub = g_ram_0a48;
+    uint8_t *head = hub + 28;
+    uint8_t *node = (uint8_t *)0;
+    uint8_t *cur;
+    const char *task;
+
+    if (hub[0] == 0u) {
+        if (fn_01e33d86() != 0)
+            return;
+    }
+    for (cur = *(uint8_t **)(hub + 28); cur != head; cur = *(uint8_t **)(cur + 0)) {
+        if (cur[20] != 0u) {
+            node = cur;
+            break;
+        }
+    }
+    if (node != (uint8_t *)0) {
+        uint8_t *nxt;
+        uint8_t *prv;
+        fn_02005860();
+        nxt = *(uint8_t **)(node + 0);
+        prv = *(uint8_t **)(node + 4);
+        *(uint8_t **)(nxt + 4) = prv;
+        *(uint8_t **)(prv + 0) = nxt;
+        fn_02005864();
+    } else {
+        node = (uint8_t *)fn_01e32b3a(28u);
+        if (node == (uint8_t *)0)
+            return;
+    }
+    node[20] = 0u;
+    *(uint32_t *)(node + 24) = 0u;
+    *(void (**)(void))(node + 12) = fn_01e35c02;
+    *(uint16_t *)(node + 22) = 0xFFFFu;
+    node[21] = 0u;
+    task = fn_020056a8();
+    *(const char **)(node + 16) = task;
+    if (task == (const char *)0)
+        fn_0200587e();
+    fn_02005860();
+    {
+        uint8_t *tail = *(uint8_t **)(hub + 32);
+        *(uint8_t **)(hub + 32) = node;
+        *(uint8_t **)(node + 0) = head;
+        *(uint8_t **)(node + 4) = tail;
+        *(uint8_t **)(tail + 0) = node;
+    }
+    fn_02005864();
+}
+
+void fn_01e34080(uint8_t *ptr)
+{
+    uint8_t *hdr;
+    uint8_t *arena;
+    uint32_t extra;
+    uint32_t align;
+    uint32_t blk_size;
+    uint32_t rem;
+    int32_t back;
+    uint8_t ref;
+
+    if (ptr == (uint8_t *)0)
+        return;
+    hdr = ptr - 20;
+    arena = hdr - *(uint16_t *)(hdr + 10);
+    extra = *(uint16_t *)(arena + 22);
+    align = arena[20];
+    blk_size = *(uint16_t *)(hdr + 8);
+    fn_02005860();
+    ref = (uint8_t)(hdr[12] - 1u);
+    hdr[12] = ref;
+    rem = (align + 131071u) & (extra + 20u);
+    back = (rem != 0u) ? (int32_t)(rem - align) : 0;
+    if (ref == 0u) {
+        uint8_t *nxt = *(uint8_t **)(hdr + 0);
+        uint8_t *prv = *(uint8_t **)(hdr + 4);
+        uint8_t *blk = hdr + back;
+        uint8_t *free_head = arena + 8;
+        uint8_t *cur = *(uint8_t **)(arena + 8);
+        uint8_t *ins_next = free_head;
+        uint8_t *prev;
+        uint8_t *next;
+
+        *(uint8_t **)(nxt + 4) = prv;
+        *(uint8_t **)(prv + 0) = nxt;
+        *(uint32_t *)(blk + 8) = blk_size;
+
+        while (cur != free_head) {
+            if ((uintptr_t)cur <= (uintptr_t)arena
+                || (uintptr_t)cur > (uintptr_t)arena + *(uint32_t *)(arena + 24)) {
+                __asm__ volatile("trigger");
+                goto unlock;
+            }
+            if ((uintptr_t)cur > (uintptr_t)blk) {
+                ins_next = cur;
+                break;
+            }
+            if ((uintptr_t)cur + *(uint32_t *)(cur + 8) > (uintptr_t)blk) {
+                __asm__ volatile("trigger");
+                goto unlock;
+            }
+            cur = *(uint8_t **)(cur + 0);
+        }
+
+        prev = *(uint8_t **)(ins_next + 4);
+        *(uint8_t **)(ins_next + 4) = blk;
+        *(uint8_t **)(blk + 0) = ins_next;
+        *(uint8_t **)(blk + 4) = prev;
+        *(uint8_t **)(prev + 0) = blk;
+
+        next = *(uint8_t **)(blk + 0);
+        if ((uintptr_t)prev + *(uint32_t *)(prev + 8) == (uintptr_t)blk) {
+            blk_size += *(uint32_t *)(prev + 8);
+            *(uint32_t *)(prev + 8) = blk_size;
+            *(uint8_t **)(next + 4) = prev;
+            *(uint8_t **)(prev + 0) = next;
+            blk = prev;
+        }
+        if ((uintptr_t)blk + blk_size == (uintptr_t)next) {
+            uint8_t *nn = *(uint8_t **)(next + 0);
+            uint8_t *np = *(uint8_t **)(next + 4);
+            *(uint32_t *)(blk + 8) = blk_size + *(uint32_t *)(next + 8);
+            *(uint8_t **)(nn + 4) = np;
+            *(uint8_t **)(np + 0) = nn;
+        }
+    }
+unlock:
+    fn_02005864();
+}
+
+void fn_01e340c6(void) {}
+void fn_01e34140(void) {}
+
+void fn_01e34146(void **head)
+{
+    uint8_t *cur;
+
+    fn_02005860();
+    cur = (uint8_t *)head[0];
+    while (cur != (uint8_t *)head) {
+        uint8_t *next = *(uint8_t **)(cur + 0);
+        fn_01e34080(cur + 20);
+        cur = next;
+    }
+    fn_02005864();
+}
+
+void *fn_01e34166(uint8_t *arena, uint32_t size)
+{
+    uint32_t hdr_sz = (uint32_t)(*(uint16_t *)(arena + 22)) + 20u;
+    uint32_t align = arena[20];
+    uint32_t amask = align - 1u;
+    uint32_t pad = ((hdr_sz & amask) != 0u) ? (align - (hdr_sz & amask)) : 0u;
+    uint32_t req = size + hdr_sz + pad;
+    uint32_t tail_pad = ((req & amask) != 0u) ? (align - (req & amask)) : 0u;
+    uint32_t need = req + tail_pad;
+    uint8_t *head = arena + 8;
+    uint8_t *cur;
+    uint8_t *best = (uint8_t *)0;
+    uint8_t *pick = (uint8_t *)0;
+    uint8_t *ret = (uint8_t *)0;
+
+    fn_02005860();
+    cur = *(uint8_t **)(arena + 8);
+    while (cur != head) {
+        uint32_t csz;
+        if ((uintptr_t)cur <= (uintptr_t)arena
+            || (uintptr_t)cur > (uintptr_t)arena + *(uint32_t *)(arena + 24)) {
+            __asm__ volatile("trigger");
+        }
+        csz = *(uint32_t *)(cur + 8);
+        if (csz >= need) {
+            if (best == (uint8_t *)0 || *(uint32_t *)(best + 8) > csz)
+                best = cur;
+            if ((uintptr_t)cur > (uintptr_t)(*(uint8_t **)(arena + 28))) {
+                pick = cur;
+                break;
+            }
+        }
+        cur = *(uint8_t **)(cur + 0);
+    }
+    if (pick == (uint8_t *)0)
+        pick = best;
+    if (pick != (uint8_t *)0) {
+        uint32_t psz = *(uint32_t *)(pick + 8);
+        uint8_t *nxt = *(uint8_t **)(pick + 0);
+        uint8_t *prv = *(uint8_t **)(pick + 4);
+        uint8_t *hdr;
+
+        *(uint8_t **)(arena + 28) = pick;
+        if (psz > need + 12u) {
+            uint8_t *rem_blk = pick + need;
+            *(uint32_t *)(rem_blk + 8) = psz - need;
+            *(uint8_t **)(nxt + 4) = rem_blk;
+            *(uint8_t **)(rem_blk + 0) = nxt;
+            *(uint8_t **)(rem_blk + 4) = prv;
+            *(uint8_t **)(prv + 0) = rem_blk;
+        } else {
+            *(uint8_t **)(nxt + 4) = prv;
+            *(uint8_t **)(prv + 0) = nxt;
+            need = psz;
+        }
+        hdr = pick + pad;
+        *(uint16_t *)(hdr + 8) = (uint16_t)need;
+        *(uint16_t *)(hdr + 10) = (uint16_t)(hdr - arena);
+        hdr[13] = 0u;
+        hdr[12] = 1u;
+        *(void **)(hdr + 0) = hdr;
+        *(void **)(hdr + 4) = hdr;
+        ret = hdr + 20;
+    }
+    fn_02005864();
+    return ret;
+}
 #endif /* !TK5_HOST_TEST */
