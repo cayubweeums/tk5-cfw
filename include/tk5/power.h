@@ -151,6 +151,10 @@ void    fn_01e3c904(uint32_t v); /* REPLACE: gated half-add @g_ram_1148 */
 void    tk5_algo_table1148_half_pack_emit(uint32_t v); /* stock .set alias */
 void    fn_01e2c2ec(void *start, void *node); /* REPLACE: list unlink */
 void    tk5_bt_list_unlink_c2ec(void *start, void *node); /* soft-name alias */
+uint32_t fn_01e33b9c(void *obj, uint32_t lim); /* REPLACE: span ge lim */
+uint32_t tk5_algo_obj_span_ge_33b9c(void *obj, uint32_t lim); /* alias */
+void    fn_01e40b34(void *obj, uint32_t bit); /* REPLACE: clear bit @obj+116 */
+void    tk5_algo_obj_method_mid(void *obj, uint32_t bit); /* stock .set alias */
 #endif
 
 #ifdef __cplusplus

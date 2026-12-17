@@ -144,6 +144,14 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_bt_list_unlink_c2ec" in replaced, (
         f"missing tk5_bt_list_unlink_c2ec in {info['replaced_syms']}"
     )
+    assert "fn_01e33b9c" in replaced, f"missing fn_01e33b9c in {info['replaced_syms']}"
+    assert "tk5_algo_obj_span_ge_33b9c" in replaced, (
+        f"missing tk5_algo_obj_span_ge_33b9c in {info['replaced_syms']}"
+    )
+    assert "fn_01e40b34" in replaced, f"missing fn_01e40b34 in {info['replaced_syms']}"
+    assert "tk5_algo_obj_method_mid" in replaced, (
+        f"missing tk5_algo_obj_method_mid in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

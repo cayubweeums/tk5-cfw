@@ -580,4 +580,43 @@ void tk5_bt_list_unlink_c2ec(void *start, void *node)
 {
     fn_01e2c2ec(start, node);
 }
+
+/* Stock fn_01e33b9c: span=word[obj+28]-word[obj+24]; 0 if !obj or span<lim. */
+uint32_t fn_01e33b9c(void *obj, uint32_t lim)
+{
+    uint32_t lo;
+    uint32_t hi;
+    uint32_t span;
+
+    if (obj == 0)
+        return 0u;
+    lo = *(uint32_t *)(void *)((uint8_t *)obj + 24);
+    hi = *(uint32_t *)(void *)((uint8_t *)obj + 28);
+    span = hi - lo;
+    if (span < lim)
+        return 0u;
+    return span;
+}
+
+uint32_t tk5_algo_obj_span_ge_33b9c(void *obj, uint32_t lim)
+{
+    return fn_01e33b9c(obj, lim);
+}
+
+/* Stock fn_01e40b34: if bit set in [obj+116] then clear it. */
+void fn_01e40b34(void *obj, uint32_t bit)
+{
+    uint32_t *slot = (uint32_t *)(void *)((uint8_t *)obj + 116);
+    uint32_t mask = 1u << bit;
+    uint32_t v = *slot;
+
+    if ((v & mask) == 0u)
+        return;
+    *slot = v & ~mask;
+}
+
+void tk5_algo_obj_method_mid(void *obj, uint32_t bit)
+{
+    fn_01e40b34(obj, bit);
+}
 #endif /* !TK5_HOST_TEST */
