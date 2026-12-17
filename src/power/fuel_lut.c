@@ -3853,4 +3853,46 @@ int32_t fn_01e2b032(uint32_t a, uint32_t b)
 int32_t tk5_fatfs_ieee_cmp(uint32_t a, uint32_t b)
     __attribute__((alias("fn_01e2b032")));
 int32_t fn_01e2b092(uint32_t a, uint32_t b) __attribute__((alias("fn_01e2b032")));
+
+/* Stock fn_01e03c56 / tk5_settime_day_jump: civil datetime → epoch secs. */
+uint32_t fn_01e03c56(const uint8_t *dt)
+{
+    uint32_t year = (uint32_t)dt[0] | ((uint32_t)dt[1] << 8);
+    uint32_t mins = (uint32_t)dt[5] + (uint32_t)dt[4] * 60u;
+    uint32_t leap_div4 = ((year & 3u) == 0u) ? 1u : 0u;
+    uint32_t leap_ncent = ((year % 100u) != 0u) ? 1u : 0u;
+    uint32_t leap_400 = ((year % 400u) == 0u) ? 1u : 0u;
+    uint32_t leap = (leap_div4 & leap_ncent) | leap_400;
+    uint32_t month = dt[2];
+    uint32_t day = dt[3];
+    uint32_t sec = dt[6];
+    int32_t mon_idx = (int32_t)month - 2;
+    uint32_t days = (day - 1u) & 0xffu;
+    uint32_t secs;
+    uint32_t y;
+
+    while (mon_idx > -1) {
+        days += fn_01e03c38(leap, (uint32_t)mon_idx & 0xffu);
+        mon_idx -= 1;
+    }
+    secs = mins * 60u;
+    y = year - 1u;
+    while (y >= 2000u) {
+        uint32_t add;
+
+        if ((y % 400u) == 0u)
+            add = 366u;
+        else if ((y % 100u) == 0u)
+            add = 365u;
+        else if ((y & 3u) != 0u)
+            add = 365u;
+        else
+            add = 366u;
+        days += add;
+        y -= 1u;
+    }
+    return secs + sec + days * 86400u;
+}
+uint32_t tk5_settime_day_jump(const uint8_t *dt)
+    __attribute__((alias("fn_01e03c56")));
 #endif /* !TK5_HOST_TEST */

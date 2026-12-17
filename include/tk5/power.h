@@ -523,6 +523,8 @@ int32_t fn_01e2b08c(uint32_t a, uint32_t b); /* alias trampoline → 2aff2 */
 int32_t fn_01e2b08e(uint32_t a, uint32_t b); /* alias trampoline → 2aff2 */
 int32_t fn_01e2b090(uint32_t a, uint32_t b); /* alias trampoline → 2aff2 */
 int32_t fn_01e2b092(uint32_t a, uint32_t b); /* alias trampoline → 2b032 */
+uint32_t fn_01e03c56(const uint8_t *dt); /* REPLACE: civil→epoch via 03c38 */
+uint32_t tk5_settime_day_jump(const uint8_t *dt); /* alias of fn_01e03c56 */
 #endif
 
 #ifdef __cplusplus
