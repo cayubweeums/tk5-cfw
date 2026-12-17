@@ -1,0 +1,107 @@
+/* Battery fuel gauge pure logic: exact stock 12-point LUT, linear interpolation,
+ * pure-integer EMA step, VBAT average step, and directional hysteresis.
+ *
+ * Verified against stock 1.20 app.bin (0x01E38550..0x01E385AF) and disassembly
+ * (fn_01e0774a, fn_01e0779a, fn_01e077b6, fn_01e07922 / .L_01e07940).
+ */
+#include "tk5/power.h"
+
+/* Exact 12-point battery voltage-to-percent table from stock 1.20 app.bin:
+ *   0x01E38550..0x01E385AF (fn_01e0774a starts r2 at ro_01e38558 = index 1
+ *   and reads [r2-8]/[r2-4] as segment low point, [r2+0]/[r2+4] as high point). */
+const tk5_fuel_lut_point_t tk5_power_fuel_lut[TK5_POWER_LUT_POINTS] = {
+    { 330,   0 },
+    { 360,   5 },
+    { 363,  10 },
+    { 367,  20 },
+    { 371,  30 },
+    { 375,  40 },
+    { 380,  50 },
+    { 385,  60 },
+    { 390,  70 },
+    { 396,  80 },
+    { 401,  90 },
+    { 406, 100 }
+};
+
+uint8_t tk5_power_pct_from_mv(uint32_t mv_10mv)
+{
+    size_t i;
+
+    if (mv_10mv < TK5_POWER_MV_FLOOR) {
+        return 0u;
+    }
+    if (mv_10mv > TK5_POWER_MV_CEIL) {
+        return 100u;
+    }
+
+    for (i = 0u; i < TK5_POWER_LUT_SEGS; ++i) {
+        int32_t mv_lo  = tk5_power_fuel_lut[i].mv;
+        int32_t mv_hi  = tk5_power_fuel_lut[i + 1u].mv;
+        int32_t mv_s   = (int32_t)mv_10mv;
+
+        if (mv_s < mv_lo || mv_s >= mv_hi) {
+            continue;
+        }
+        {
+            int32_t pct_lo = tk5_power_fuel_lut[i].pct;
+            int32_t pct_hi = tk5_power_fuel_lut[i + 1u].pct;
+            int32_t delta  = ((mv_s - mv_lo) * (pct_hi - pct_lo)) / (mv_hi - mv_lo);
+            return (uint8_t)(pct_lo + delta);
+        }
+    }
+    return 0u;
+}
+
+uint32_t tk5_power_ema_step(uint32_t prev, uint32_t sample,
+                            uint32_t alpha_num, uint32_t alpha_den)
+{
+    if (alpha_den == 0u || alpha_num == 0u) {
+        return prev;
+    }
+    if (alpha_num >= alpha_den) {
+        return sample;
+    }
+    if (sample >= prev) {
+        uint32_t diff = sample - prev;
+        return prev + (diff * alpha_num) / alpha_den;
+    } else {
+        uint32_t diff = prev - sample;
+        return prev - (diff * alpha_num) / alpha_den;
+    }
+}
+
+uint16_t tk5_power_vbat_avg_step(uint16_t prev_mv, uint16_t sample_mv)
+{
+    if (prev_mv == 0u) {
+        return sample_mv;
+    }
+    return (uint16_t)(((uint32_t)prev_mv + (uint32_t)sample_mv) >> 1);
+}
+
+int tk5_power_hysteresis_should_write(uint8_t stored_pct,
+                                      uint8_t new_pct,
+                                      uint8_t is_charging)
+{
+    if (is_charging != 0u) {
+        return (new_pct > stored_pct) ? 1 : 0;
+    }
+    return (new_pct < stored_pct) ? 1 : 0;
+}
+
+uint8_t tk5_power_hysteresis_step(uint8_t stored_pct,
+                                  uint8_t new_pct,
+                                  uint8_t is_charging)
+{
+    return tk5_power_hysteresis_should_write(stored_pct, new_pct, is_charging)
+               ? new_pct
+               : stored_pct;
+}
+
+uint8_t tk5_power_scaled_level(uint8_t pct)
+{
+    if (pct < 5u) {
+        return 0u;
+    }
+    return (uint8_t)(((int32_t)pct - 5) / 10);
+}

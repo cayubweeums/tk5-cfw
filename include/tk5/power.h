@@ -1,0 +1,70 @@
+/* Power & battery fuel gauge: stock 12-point LUT, EMA step, directional hysteresis.
+ *
+ * Verified against stock 1.20 disassembly:
+ *   - LUT rodata @ 0x01E38550..0x01E385AF (12 points / 11 segments, 10 mV units)
+ *   - Linear interpolation: fn_01e0774a (mv < 330 -> 0, mv > 405 -> 100)
+ *   - Directional hysteresis: fn_01e07922 / .L_01e07940
+ *   - Scaled 0..9 bar level: fn_01e0779a
+ *   - 50/50 VBAT average step: fn_01e077b6
+ */
+#ifndef TK5_POWER_H
+#define TK5_POWER_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define TK5_POWER_LUT_POINTS 12u
+#define TK5_POWER_LUT_SEGS   (TK5_POWER_LUT_POINTS - 1u)
+#define TK5_POWER_MV_FLOOR   330u /* 3.30 V (in 10 mV units) */
+#define TK5_POWER_MV_CEIL    405u /* 4.05 V (mv > 405 -> 100%) */
+
+typedef struct {
+    int32_t mv;  /* voltage in 10 mV units (330 = 3.30 V) */
+    int32_t pct; /* battery percentage (0..100) */
+} tk5_fuel_lut_point_t;
+
+typedef struct {
+    uint16_t vbat_avg_mv;
+    uint8_t  battery_pct;
+    uint8_t  is_charging;
+    uint8_t  filter_init;
+    uint32_t ema_state;
+} tk5_power_ctx_t;
+
+/* Stock 12-point battery LUT (0x01E38550..0x01E385AF). */
+extern const tk5_fuel_lut_point_t tk5_power_fuel_lut[TK5_POWER_LUT_POINTS];
+
+/* Linear interpolation over the stock 12-point LUT (matches fn_01e0774a). */
+uint8_t  tk5_power_pct_from_mv(uint32_t mv_10mv);
+
+/* Pure-integer fixed-point EMA step:
+ *   out = prev + (sample - prev) * alpha_num / alpha_den  (symmetric on sign).
+ * Avoids soft-float libcalls on freestanding q32s. */
+uint32_t tk5_power_ema_step(uint32_t prev, uint32_t sample,
+                            uint32_t alpha_num, uint32_t alpha_den);
+
+/* Stock fn_01e077b6 VBAT average step: first sample seeds, else (prev + sample) >> 1. */
+uint16_t tk5_power_vbat_avg_step(uint16_t prev_mv, uint16_t sample_mv);
+
+/* Stock .L_01e07940 directional hysteresis predicate:
+ *   charging    -> write iff new_pct > stored_pct
+ *   discharging -> write iff new_pct < stored_pct */
+int      tk5_power_hysteresis_should_write(uint8_t stored_pct,
+                                           uint8_t new_pct,
+                                           uint8_t is_charging);
+uint8_t  tk5_power_hysteresis_step(uint8_t stored_pct,
+                                   uint8_t new_pct,
+                                   uint8_t is_charging);
+
+/* Stock fn_01e0779a scaled level: pct < 5 ? 0 : (pct - 5) / 10. */
+uint8_t  tk5_power_scaled_level(uint8_t pct);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TK5_POWER_H */

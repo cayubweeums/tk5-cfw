@@ -1,0 +1,605 @@
+/* Host C11 unit & sanitizer (ASan/UBSan) test suite for Phase 2 pure-logic modules.
+ *
+ * Build & run via tests/test_host_c_units.py (or directly):
+ *   gcc -std=c11 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror \
+ *       -DTK5_HOST_TEST -Iinclude \
+ *       tests/c/test_tk5_units.c \
+ *       src/ycbt/crc16.c src/ycbt/frame.c src/ycbt/deviceinfo.c \
+ *       src/power/fuel_lut.c src/sleep/sleep_form.c \
+ *       src/storage/userlog_geom.c src/ota/rcsp_auth_core.c -o test_tk5_units
+ */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "tk5/config.h"
+#include "tk5/ota.h"
+#include "tk5/power.h"
+#include "tk5/sleep.h"
+#include "tk5/storage.h"
+#include "tk5/ycbt.h"
+
+static int g_tests_run = 0;
+static int g_tests_failed = 0;
+
+#define EXPECT_TRUE(cond)                                                     \
+    do {                                                                      \
+        if (!(cond)) {                                                        \
+            fprintf(stderr, "FAIL %s:%d: expected %s\n", __FILE__, __LINE__,  \
+                    #cond);                                                   \
+            g_tests_failed++;                                                 \
+            return;                                                           \
+        }                                                                     \
+    } while (0)
+
+#define EXPECT_EQ_U32(actual, expected)                                       \
+    do {                                                                      \
+        uint32_t _a = (uint32_t)(actual);                                     \
+        uint32_t _e = (uint32_t)(expected);                                   \
+        if (_a != _e) {                                                       \
+            fprintf(stderr, "FAIL %s:%d: %s == 0x%x (%u), expected 0x%x (%u)\n", \
+                    __FILE__, __LINE__, #actual, _a, _a, _e, _e);             \
+            g_tests_failed++;                                                 \
+            return;                                                           \
+        }                                                                     \
+    } while (0)
+
+#define EXPECT_EQ_INT(actual, expected)                                       \
+    do {                                                                      \
+        int _a = (int)(actual);                                               \
+        int _e = (int)(expected);                                             \
+        if (_a != _e) {                                                       \
+            fprintf(stderr, "FAIL %s:%d: %s == %d, expected %d\n",            \
+                    __FILE__, __LINE__, #actual, _a, _e);                     \
+            g_tests_failed++;                                                 \
+            return;                                                           \
+        }                                                                     \
+    } while (0)
+
+#define RUN_TEST(fn)                                                          \
+    do {                                                                      \
+        int _before = g_tests_failed;                                         \
+        g_tests_run++;                                                        \
+        fn();                                                                 \
+        if (g_tests_failed == _before) {                                      \
+            printf("PASS %s\n", #fn);                                         \
+        }                                                                     \
+    } while (0)
+
+/* =========================================================================
+ * 1. CRC16 (src/ycbt/crc16.c)
+ * ========================================================================= */
+static void test_crc16_vectors_and_streaming(void)
+{
+    /* Empty / NULL / explicit seed */
+    uint16_t custom_seed = 0x1234u;
+    EXPECT_EQ_U32(tk5_ycbt_crc16(NULL, 0u, NULL), 0xFFFFu);
+    EXPECT_EQ_U32(tk5_ycbt_crc16(NULL, 5u, NULL), 0xFFFFu);
+    EXPECT_EQ_U32(tk5_ycbt_crc16(NULL, 0u, &custom_seed), 0x1234u);
+
+    /* Known YCBT frames (verified against stock fn_01e092f0) */
+    const uint8_t devinfo_req[] = { 0x02, 0x00, 0x08, 0x00, 0x47, 0x43 };
+    EXPECT_EQ_U32(tk5_ycbt_crc16(devinfo_req, sizeof(devinfo_req), NULL), 0xEC6Fu);
+
+    const uint8_t gdl_req[] = { 0x02, 0x08, 0x07, 0x00, 0x00 };
+    EXPECT_EQ_U32(tk5_ycbt_crc16(gdl_req, sizeof(gdl_req), NULL), 0x55DCu);
+
+    const uint8_t sleep_req[] = { 0x05, 0x04, 0x06, 0x00 };
+    EXPECT_EQ_U32(tk5_ycbt_crc16(sleep_req, sizeof(sleep_req), NULL), 0x4EE3u);
+
+    const uint8_t settime_req[] = {
+        0x01, 0x00, 0x0E, 0x00, 0xEA, 0x07, 0x0C, 0x10, 0x16, 0x31, 0x00, 0x02
+    };
+    EXPECT_EQ_U32(tk5_ycbt_crc16(settime_req, sizeof(settime_req), NULL), 0xA729u);
+
+    /* Seeded incremental CRC must equal single-shot CRC */
+    uint16_t partial = tk5_ycbt_crc16(settime_req, 4u, NULL);
+    uint16_t streamed = tk5_ycbt_crc16(settime_req + 4u, sizeof(settime_req) - 4u, &partial);
+    EXPECT_EQ_U32(streamed, 0xA729u);
+
+    /* tk5_ycbt_crc16_append: exact wire LE placement + short/NULL safety */
+    uint8_t wire[8] = { 0x02, 0x00, 0x08, 0x00, 0x47, 0x43, 0x00, 0x00 };
+    tk5_ycbt_crc16_append(wire, sizeof(wire));
+    EXPECT_EQ_U32(wire[6], 0x6Fu);
+    EXPECT_EQ_U32(wire[7], 0xECu);
+
+    /* Minimal 2-byte append (empty payload -> 0xFFFF LE) */
+    uint8_t min2[2] = { 0xAA, 0xBB };
+    tk5_ycbt_crc16_append(min2, sizeof(min2));
+    EXPECT_EQ_U32(min2[0], 0xFFu);
+    EXPECT_EQ_U32(min2[1], 0xFFu);
+
+    /* Must not crash or touch memory on invalid args */
+    tk5_ycbt_crc16_append(NULL, 8u);
+    uint8_t tiny[1] = { 0x5Au };
+    tk5_ycbt_crc16_append(tiny, 1u);
+    EXPECT_EQ_U32(tiny[0], 0x5Au);
+}
+
+/* =========================================================================
+ * 2. YCBT Frame (src/ycbt/frame.c)
+ * ========================================================================= */
+static void test_ycbt_frame_roundtrip_and_errors(void)
+{
+    uint8_t buf[300];
+    tk5_ycbt_frame_t f;
+
+    EXPECT_EQ_U32(tk5_ycbt_frame_total_len(0u), 6u);
+    EXPECT_EQ_U32(tk5_ycbt_frame_total_len(2u), 8u);
+    EXPECT_EQ_U32(tk5_ycbt_frame_total_len(24u), 30u);
+
+    /* Encode 0x0200 "GC" query */
+    const uint8_t gc[2] = { 'G', 'C' };
+    int n = tk5_ycbt_frame_encode(buf, sizeof(buf), 0x0200u, gc, 2u);
+    EXPECT_EQ_INT(n, 8);
+    const uint8_t expected_gc[8] = { 0x02, 0x00, 0x08, 0x00, 0x47, 0x43, 0x6F, 0xEC };
+    EXPECT_TRUE(memcmp(buf, expected_gc, 8u) == 0);
+    EXPECT_EQ_INT(tk5_ycbt_frame_validate_crc(buf, 8u), 1);
+
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(buf, 8u, &f), TK5_YCBT_OK);
+    EXPECT_EQ_U32(f.ftype, 0x0200u);
+    EXPECT_EQ_U32(f.total_len, 8u);
+    EXPECT_EQ_U32(f.payload_len, 2u);
+    EXPECT_TRUE(f.payload == buf + 4);
+    EXPECT_EQ_U32(f.crc, 0xEC6Fu);
+
+    /* Encode empty payload (0x0504 SLEEP query) */
+    n = tk5_ycbt_frame_encode(buf, sizeof(buf), 0x0504u, NULL, 0u);
+    EXPECT_EQ_INT(n, 6);
+    EXPECT_EQ_INT(tk5_ycbt_frame_validate_crc(buf, 6u), 1);
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(buf, 6u, &f), TK5_YCBT_OK);
+    EXPECT_EQ_U32(f.ftype, 0x0504u);
+    EXPECT_EQ_U32(f.payload_len, 0u);
+    EXPECT_TRUE(f.payload == NULL);
+
+    /* Multi-byte total_len (> 255 bytes) */
+    uint8_t big_payload[260];
+    for (size_t i = 0u; i < sizeof(big_payload); ++i) {
+        big_payload[i] = (uint8_t)(i & 0xFFu);
+    }
+    n = tk5_ycbt_frame_encode(buf, sizeof(buf), 0x0511u, big_payload, 260u);
+    EXPECT_EQ_INT(n, 266);
+    EXPECT_EQ_U32(buf[2], 266u & 0xFFu);
+    EXPECT_EQ_U32(buf[3], (266u >> 8) & 0xFFu);
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(buf, 266u, &f), TK5_YCBT_OK);
+    EXPECT_EQ_U32(f.payload_len, 260u);
+    EXPECT_TRUE(memcmp(f.payload, big_payload, 260u) == 0);
+
+    /* Bit-flip CRC rejection */
+    buf[10] ^= 0x01u;
+    EXPECT_EQ_INT(tk5_ycbt_frame_validate_crc(buf, 266u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(buf, 266u, &f), TK5_YCBT_ERR_BAD_CRC);
+
+    /* Stock bit-7 skip-CRC convention (fn_01e10ab8) */
+    uint8_t skip_crc_wire[8] = { 0x82, 0x00, 0x08, 0x00, 0x47, 0x43, 0x00, 0x00 };
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(skip_crc_wire, 8u, &f), TK5_YCBT_OK);
+    EXPECT_EQ_U32(f.ftype, 0x0200u);
+    EXPECT_EQ_U32(f.payload_len, 2u);
+
+    /* Error paths */
+    EXPECT_EQ_INT(tk5_ycbt_frame_encode(NULL, 16u, 0x0200u, gc, 2u), TK5_YCBT_ERR_NULL);
+    EXPECT_EQ_INT(tk5_ycbt_frame_encode(buf, 16u, 0x0200u, NULL, 2u), TK5_YCBT_ERR_NULL);
+    EXPECT_EQ_INT(tk5_ycbt_frame_encode(buf, 7u, 0x0200u, gc, 2u), TK5_YCBT_ERR_BUF_TOO_SMALL);
+    EXPECT_EQ_INT(tk5_ycbt_frame_encode(buf, sizeof(buf), 0x0200u, gc, 0xFFFAu), TK5_YCBT_ERR_OVERFLOW);
+
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(NULL, 8u, &f), TK5_YCBT_ERR_NULL);
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(expected_gc, 8u, NULL), TK5_YCBT_ERR_NULL);
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(expected_gc, 5u, &f), TK5_YCBT_ERR_TOO_SHORT);
+    EXPECT_EQ_INT(tk5_ycbt_frame_decode(expected_gc, 7u, &f), TK5_YCBT_ERR_LEN_MISMATCH);
+    EXPECT_EQ_INT(tk5_ycbt_frame_validate_crc(NULL, 8u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_frame_validate_crc(expected_gc, 5u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_frame_validate_crc(expected_gc, 7u), 0);
+}
+
+static void test_ycbt_history_delete_guard(void)
+{
+    for (uint32_t op = 0x0540u; op <= 0x054Fu; ++op) {
+        EXPECT_EQ_INT(tk5_ycbt_is_history_delete((uint16_t)op), 1);
+    }
+    EXPECT_EQ_INT(tk5_ycbt_is_history_delete(0x053Fu), 0);
+    EXPECT_EQ_INT(tk5_ycbt_is_history_delete(0x0550u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_is_history_delete(0x0504u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_is_history_delete(0x0200u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_is_history_delete(0x0000u), 0);
+    EXPECT_EQ_INT(tk5_ycbt_is_history_delete(0xFFFFu), 0);
+}
+
+/* =========================================================================
+ * 3. deviceInfo 0x0200 (src/ycbt/deviceinfo.c)
+ * ========================================================================= */
+static void test_deviceinfo_magic_and_reply_parity(void)
+{
+    const uint8_t ok1[2] = { 'G', 'C' };
+    const uint8_t ok2[4] = { 'G', 'C', 0x00, 0x01 };
+    const uint8_t bad1[2] = { 'C', 'G' };
+    const uint8_t bad2[2] = { 'g', 'c' };
+    const uint8_t short1[1] = { 'G' };
+
+    EXPECT_EQ_INT(tk5_deviceinfo_magic_ok(ok1, 2u), 1);
+    EXPECT_EQ_INT(tk5_deviceinfo_magic_ok(ok2, 4u), 1);
+    EXPECT_EQ_INT(tk5_deviceinfo_magic_ok(bad1, 2u), 0);
+    EXPECT_EQ_INT(tk5_deviceinfo_magic_ok(bad2, 2u), 0);
+    EXPECT_EQ_INT(tk5_deviceinfo_magic_ok(short1, 1u), 0);
+    EXPECT_EQ_INT(tk5_deviceinfo_magic_ok(NULL, 2u), 0);
+
+    /* Battery state logic matching .L_01e10cea lines 30531-30541 */
+    EXPECT_EQ_U32(tk5_deviceinfo_batt_state(0u, 1u), TK5_DEVICEINFO_BATT_CHARGING);
+    EXPECT_EQ_U32(tk5_deviceinfo_batt_state(100u, 1u), TK5_DEVICEINFO_BATT_CHARGING);
+    EXPECT_EQ_U32(tk5_deviceinfo_batt_state(0u, 0u), TK5_DEVICEINFO_BATT_LOW);
+    EXPECT_EQ_U32(tk5_deviceinfo_batt_state(9u, 0u), TK5_DEVICEINFO_BATT_LOW);
+    EXPECT_EQ_U32(tk5_deviceinfo_batt_state(10u, 0u), TK5_DEVICEINFO_BATT_NORMAL);
+    EXPECT_EQ_U32(tk5_deviceinfo_batt_state(85u, 0u), TK5_DEVICEINFO_BATT_NORMAL);
+
+    /* Exact 24-byte reply parity against stock .L_01e10cea (sp+204..sp+227) */
+    uint8_t out[TK5_DEVICEINFO_REPLY_LEN];
+    memset(out, 0xCC, sizeof(out));
+    EXPECT_EQ_INT(tk5_deviceinfo_build_reply(out, 85u, TK5_DEVICEINFO_BATT_NORMAL, 0u), 24);
+
+    const uint8_t expected[24] = {
+        0xA3, 0x00,
+        (uint8_t)CONFIG_TK5_FW_MINOR,
+        (uint8_t)CONFIG_TK5_FW_MAJOR,
+        0x00, /* batt_state */
+        85u,  /* battery_pct */
+        0x00,
+        0x01, /* flag_xor1 (0) ^ 1 @ +7 (sp+211) */
+        0x00, /* @ +8 (sp+212) */
+        0x03, /* @ +9 (sp+213) */
+        0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, /* h[sp+218] = 1 @ +14..+15 */
+        0x00, 0x00,
+        0x01, /* b[sp+222] = 1 @ +18 */
+        0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    EXPECT_TRUE(memcmp(out, expected, 24u) == 0);
+
+    /* flag_xor1 = 1 -> out[7] == 0; charging state == 2 */
+    EXPECT_EQ_INT(tk5_deviceinfo_build_reply(out, 100u, TK5_DEVICEINFO_BATT_CHARGING, 1u), 24);
+    EXPECT_EQ_U32(out[4], 2u);
+    EXPECT_EQ_U32(out[5], 100u);
+    EXPECT_EQ_U32(out[7], 0u);
+
+    /* Parse round-trip */
+    tk5_deviceinfo_t parsed;
+    EXPECT_EQ_INT(tk5_deviceinfo_parse_reply(out, &parsed), 0);
+    EXPECT_EQ_U32(parsed.device_id, 0x00A3u);
+    EXPECT_EQ_U32(parsed.fw_major, (uint8_t)CONFIG_TK5_FW_MAJOR);
+    EXPECT_EQ_U32(parsed.fw_minor, (uint8_t)CONFIG_TK5_FW_MINOR);
+    EXPECT_EQ_U32(parsed.batt_state, TK5_DEVICEINFO_BATT_CHARGING);
+    EXPECT_EQ_U32(parsed.battery_pct, 100u);
+    EXPECT_EQ_U32(parsed.flag_xor1, 1u);
+
+    /* NULL guards */
+    EXPECT_EQ_INT(tk5_deviceinfo_build_reply(NULL, 50u, 0u, 0u), -1);
+    EXPECT_EQ_INT(tk5_deviceinfo_parse_reply(NULL, &parsed), -1);
+    EXPECT_EQ_INT(tk5_deviceinfo_parse_reply(out, NULL), -1);
+}
+
+/* =========================================================================
+ * 4. Power / Fuel Gauge LUT, EMA, Hysteresis (src/power/fuel_lut.c)
+ * ========================================================================= */
+static void test_power_fuel_lut_and_filters(void)
+{
+    /* Verify all 12 stock LUT points (0x01E38550..0x01E385AF) */
+    const int32_t exp_mv[12]  = { 330, 360, 363, 367, 371, 375, 380, 385, 390, 396, 401, 406 };
+    const int32_t exp_pct[12] = {   0,   5,  10,  20,  30,  40,  50,  60,  70,  80,  90, 100 };
+    for (size_t i = 0u; i < TK5_POWER_LUT_POINTS; ++i) {
+        EXPECT_EQ_INT(tk5_power_fuel_lut[i].mv, exp_mv[i]);
+        EXPECT_EQ_INT(tk5_power_fuel_lut[i].pct, exp_pct[i]);
+        EXPECT_EQ_U32(tk5_power_pct_from_mv((uint32_t)exp_mv[i]), (uint32_t)exp_pct[i]);
+    }
+
+    /* Floor / ceiling edge cases matching fn_01e0774a */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(0u), 0u);
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(329u), 0u);
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(405u), 98u); /* 90 + (405-401)*10/5 */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(406u), 100u);
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(420u), 100u);
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(1000u), 100u);
+
+    /* Interior integer-division interpolation points */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(345u), 2u);  /* 0 + 15*5/30 */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(361u), 6u);  /* 5 + 1*5/3 */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(362u), 8u);  /* 5 + 2*5/3 */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(369u), 25u); /* 20 + 2*10/4 */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(393u), 75u); /* 70 + 3*10/6 */
+    EXPECT_EQ_U32(tk5_power_pct_from_mv(395u), 78u); /* 70 + 5*10/6 */
+
+    /* Monotonicity across 0..500 */
+    uint8_t prev = 0u;
+    for (uint32_t mv = 0u; mv <= 500u; ++mv) {
+        uint8_t cur = tk5_power_pct_from_mv(mv);
+        EXPECT_TRUE(cur >= prev);
+        EXPECT_TRUE(cur <= 100u);
+        prev = cur;
+    }
+
+    /* EMA step */
+    EXPECT_EQ_U32(tk5_power_ema_step(380u, 400u, 1u, 0u), 380u); /* denom=0 guard */
+    EXPECT_EQ_U32(tk5_power_ema_step(380u, 400u, 0u, 4u), 380u); /* num=0 -> hold */
+    EXPECT_EQ_U32(tk5_power_ema_step(380u, 400u, 4u, 4u), 400u); /* alpha=1 -> sample */
+    EXPECT_EQ_U32(tk5_power_ema_step(380u, 400u, 9u, 4u), 400u); /* alpha>1 -> sample */
+    EXPECT_EQ_U32(tk5_power_ema_step(380u, 400u, 1u, 4u), 385u); /* rising */
+    EXPECT_EQ_U32(tk5_power_ema_step(400u, 380u, 1u, 4u), 395u); /* falling symmetry */
+    EXPECT_EQ_U32(tk5_power_ema_step(390u, 390u, 1u, 1000u), 390u); /* steady state */
+
+    /* Q10 scaled mV with stock alpha = 1/1000 (0.001) */
+    uint32_t q_state = 380u << 10;
+    uint32_t q_target = 400u << 10;
+    uint32_t q_next = tk5_power_ema_step(q_state, q_target, 1u, 1000u);
+    EXPECT_EQ_U32(q_next, q_state + ((20u << 10) / 1000u));
+
+    /* VBAT 50/50 avg step (fn_01e077b6) */
+    EXPECT_EQ_U32(tk5_power_vbat_avg_step(0u, 390u), 390u);
+    EXPECT_EQ_U32(tk5_power_vbat_avg_step(390u, 400u), 395u);
+
+    /* Directional hysteresis (.L_01e07940) */
+    EXPECT_EQ_INT(tk5_power_hysteresis_should_write(80u, 79u, 0u), 1);
+    EXPECT_EQ_INT(tk5_power_hysteresis_should_write(80u, 80u, 0u), 0);
+    EXPECT_EQ_INT(tk5_power_hysteresis_should_write(80u, 81u, 0u), 0);
+    EXPECT_EQ_U32(tk5_power_hysteresis_step(80u, 79u, 0u), 79u);
+    EXPECT_EQ_U32(tk5_power_hysteresis_step(80u, 82u, 0u), 80u);
+
+    EXPECT_EQ_INT(tk5_power_hysteresis_should_write(80u, 81u, 1u), 1);
+    EXPECT_EQ_INT(tk5_power_hysteresis_should_write(80u, 80u, 1u), 0);
+    EXPECT_EQ_INT(tk5_power_hysteresis_should_write(80u, 79u, 1u), 0);
+    EXPECT_EQ_U32(tk5_power_hysteresis_step(80u, 85u, 1u), 85u);
+    EXPECT_EQ_U32(tk5_power_hysteresis_step(80u, 75u, 1u), 80u);
+
+    /* Scaled level (fn_01e0779a) */
+    EXPECT_EQ_U32(tk5_power_scaled_level(0u), 0u);
+    EXPECT_EQ_U32(tk5_power_scaled_level(4u), 0u);
+    EXPECT_EQ_U32(tk5_power_scaled_level(5u), 0u);
+    EXPECT_EQ_U32(tk5_power_scaled_level(14u), 0u);
+    EXPECT_EQ_U32(tk5_power_scaled_level(15u), 1u);
+    EXPECT_EQ_U32(tk5_power_scaled_level(95u), 9u);
+    EXPECT_EQ_U32(tk5_power_scaled_level(100u), 9u);
+}
+
+/* =========================================================================
+ * 5. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
+ * ========================================================================= */
+static void test_sleep_tags_records_and_midsleep(void)
+{
+    /* Stage enum constants */
+    EXPECT_EQ_U32(TK5_SLEEP_STAGE_LIGHT, 2u);
+    EXPECT_EQ_U32(TK5_SLEEP_STAGE_DEEP, 3u);
+    EXPECT_EQ_U32(TK5_SLEEP_STAGE_REM, 4u);
+    EXPECT_EQ_U32(TK5_SLEEP_STAGE_WAKE, 5u);
+    EXPECT_EQ_U32(TK5_SLEEP_STAGE_END, 6u);
+
+    /* Form tags F1..F4 <-> stage round-trip; Nap F5 is NOT a form tag */
+    EXPECT_EQ_INT(tk5_sleep_is_valid_form_tag(0xF0u), 0);
+    EXPECT_EQ_INT(tk5_sleep_is_valid_form_tag(0xF1u), 1);
+    EXPECT_EQ_INT(tk5_sleep_is_valid_form_tag(0xF2u), 1);
+    EXPECT_EQ_INT(tk5_sleep_is_valid_form_tag(0xF3u), 1);
+    EXPECT_EQ_INT(tk5_sleep_is_valid_form_tag(0xF4u), 1);
+    EXPECT_EQ_INT(tk5_sleep_is_valid_form_tag(0xF5u), 0);
+
+    EXPECT_EQ_U32(tk5_sleep_form_tag_to_stage(TK5_SLEEP_FORM_TAG_DEEP), TK5_SLEEP_STAGE_DEEP);
+    EXPECT_EQ_U32(tk5_sleep_form_tag_to_stage(TK5_SLEEP_FORM_TAG_LIGHT), TK5_SLEEP_STAGE_LIGHT);
+    EXPECT_EQ_U32(tk5_sleep_form_tag_to_stage(TK5_SLEEP_FORM_TAG_REM), TK5_SLEEP_STAGE_REM);
+    EXPECT_EQ_U32(tk5_sleep_form_tag_to_stage(TK5_SLEEP_FORM_TAG_AWAKE), TK5_SLEEP_STAGE_WAKE);
+    EXPECT_EQ_U32(tk5_sleep_form_tag_to_stage(TK5_SLEEP_WIRE_STAGE_NAP), TK5_SLEEP_STAGE_NONE);
+    EXPECT_EQ_U32(tk5_sleep_form_tag_to_stage(0x00u), TK5_SLEEP_STAGE_NONE);
+
+    EXPECT_EQ_U32(tk5_sleep_stage_to_form_tag(TK5_SLEEP_STAGE_DEEP), TK5_SLEEP_FORM_TAG_DEEP);
+    EXPECT_EQ_U32(tk5_sleep_stage_to_form_tag(TK5_SLEEP_STAGE_LIGHT), TK5_SLEEP_FORM_TAG_LIGHT);
+    EXPECT_EQ_U32(tk5_sleep_stage_to_form_tag(TK5_SLEEP_STAGE_REM), TK5_SLEEP_FORM_TAG_REM);
+    EXPECT_EQ_U32(tk5_sleep_stage_to_form_tag(TK5_SLEEP_STAGE_WAKE), TK5_SLEEP_FORM_TAG_AWAKE);
+    EXPECT_EQ_U32(tk5_sleep_stage_to_form_tag(TK5_SLEEP_STAGE_END), 0u);
+    EXPECT_EQ_U32(tk5_sleep_stage_to_form_tag(0u), 0u);
+
+    /* 12B form record pack / unpack parity with fn_01e043c2 */
+    tk5_sleep_form_record_t rec = {
+        .tag = TK5_SLEEP_FORM_TAG_REM,
+        .start_ts = 0x675F1234u,
+        .duration_s = 0x00010203u
+    };
+    uint8_t raw12[TK5_SLEEP_FORM_REC_SIZE];
+    EXPECT_EQ_INT(tk5_sleep_form_pack(raw12, &rec), 12);
+
+    const uint8_t exp12[12] = {
+        0x34, 0x12, 0xAA, 0x55, /* magic 0x55AA1234 LE */
+        0xF3,                   /* REM tag */
+        0x34, 0x12, 0x5F, 0x67, /* start_ts LE */
+        0x03, 0x02, 0x01        /* duration_s u24 LE */
+    };
+    EXPECT_TRUE(memcmp(raw12, exp12, 12u) == 0);
+
+    tk5_sleep_form_record_t out_rec;
+    EXPECT_EQ_INT(tk5_sleep_form_unpack(raw12, &out_rec), 0);
+    EXPECT_EQ_U32(out_rec.tag, TK5_SLEEP_FORM_TAG_REM);
+    EXPECT_EQ_U32(out_rec.start_ts, 0x675F1234u);
+    EXPECT_EQ_U32(out_rec.duration_s, 0x00010203u);
+
+    /* Form pack/unpack rejection paths */
+    tk5_sleep_form_record_t bad_nap = { TK5_SLEEP_WIRE_STAGE_NAP, 100u, 60u };
+    EXPECT_TRUE(tk5_sleep_form_pack(raw12, &bad_nap) < 0);
+    tk5_sleep_form_record_t bad_dur = { TK5_SLEEP_FORM_TAG_DEEP, 100u, 0x01000000u };
+    EXPECT_TRUE(tk5_sleep_form_pack(raw12, &bad_dur) < 0);
+    EXPECT_TRUE(tk5_sleep_form_pack(NULL, &rec) < 0);
+    EXPECT_TRUE(tk5_sleep_form_pack(raw12, NULL) < 0);
+
+    uint8_t bad_magic[12];
+    memcpy(bad_magic, exp12, 12u);
+    bad_magic[0] ^= 0xFFu;
+    EXPECT_TRUE(tk5_sleep_form_unpack(bad_magic, &out_rec) < 0);
+
+    uint8_t bad_tag12[12];
+    memcpy(bad_tag12, exp12, 12u);
+    bad_tag12[4] = TK5_SLEEP_WIRE_STAGE_NAP;
+    EXPECT_TRUE(tk5_sleep_form_unpack(bad_tag12, &out_rec) < 0);
+    EXPECT_TRUE(tk5_sleep_form_unpack(NULL, &out_rec) < 0);
+    EXPECT_TRUE(tk5_sleep_form_unpack(exp12, NULL) < 0);
+
+    /* 8B Nap F5 wire segment pack / unpack (.L_01e054f2) */
+    uint8_t nap8[TK5_SLEEP_SEG_REC_SIZE];
+    EXPECT_EQ_INT(tk5_sleep_nap_seg_pack(nap8, 0x11223344u, 0x00ABCDEFu), 8);
+    const uint8_t exp_nap8[8] = {
+        0xF5,
+        0x44, 0x33, 0x22, 0x11,
+        0xEF, 0xCD, 0xAB
+    };
+    EXPECT_TRUE(memcmp(nap8, exp_nap8, 8u) == 0);
+    EXPECT_EQ_INT(tk5_sleep_seg_unpack(nap8, &out_rec), 0);
+    EXPECT_EQ_U32(out_rec.tag, TK5_SLEEP_WIRE_STAGE_NAP);
+    EXPECT_EQ_U32(out_rec.start_ts, 0x11223344u);
+    EXPECT_EQ_U32(out_rec.duration_s, 0x00ABCDEFu);
+
+    /* Nap/seg error paths */
+    EXPECT_TRUE(tk5_sleep_nap_seg_pack(NULL, 0u, 0u) < 0);
+    EXPECT_TRUE(tk5_sleep_nap_seg_pack(nap8, 0u, 0x01000000u) < 0);
+    EXPECT_TRUE(tk5_sleep_seg_pack(nap8, 0xF6u, 0u, 10u) < 0);
+    nap8[0] = 0xF0u;
+    EXPECT_TRUE(tk5_sleep_seg_unpack(nap8, &out_rec) < 0);
+
+    /* Mid-sleep "S:%u" USERLOG formatter for stages 2..6 */
+    char logbuf[8];
+    const char *exp_logs[5] = { "S:2", "S:3", "S:4", "S:5", "S:6" };
+    for (uint8_t st = 2u; st <= 6u; ++st) {
+        EXPECT_EQ_INT(tk5_sleep_is_midsleep_stage(st), 1);
+        memset(logbuf, 'X', sizeof(logbuf));
+        EXPECT_EQ_INT(tk5_sleep_format_midsleep_log(st, logbuf, 4u), 3);
+        EXPECT_TRUE(strcmp(logbuf, exp_logs[st - 2u]) == 0);
+        EXPECT_EQ_U32((uint8_t)logbuf[4], (uint8_t)'X'); /* no overrun */
+    }
+
+    /* Out-of-range stages return 0 and leave buffer untouched */
+    const uint8_t skip_stages[4] = { 0u, 1u, 7u, 255u };
+    for (size_t i = 0u; i < 4u; ++i) {
+        EXPECT_EQ_INT(tk5_sleep_is_midsleep_stage(skip_stages[i]), 0);
+        memcpy(logbuf, "KEEP", 5u);
+        EXPECT_EQ_INT(tk5_sleep_format_midsleep_log(skip_stages[i], logbuf, sizeof(logbuf)), 0);
+        EXPECT_TRUE(strcmp(logbuf, "KEEP") == 0);
+    }
+
+    /* Buffer too small / NULL */
+    EXPECT_EQ_INT(tk5_sleep_format_midsleep_log(3u, NULL, 8u), -1);
+    EXPECT_EQ_INT(tk5_sleep_format_midsleep_log(3u, logbuf, 0u), -1);
+    EXPECT_EQ_INT(tk5_sleep_format_midsleep_log(3u, logbuf, 3u), -1);
+}
+
+/* =========================================================================
+ * 6. USERLOG Geometry (src/storage/userlog_geom.c)
+ * ========================================================================= */
+static void test_userlog_geometry(void)
+{
+    EXPECT_EQ_U32(tk5_userlog_seek_off(0u), 0u);
+    EXPECT_EQ_U32(tk5_userlog_seek_off(1u), 64u);
+    EXPECT_EQ_U32(tk5_userlog_seek_off(0x40u), 0x1000u);
+    EXPECT_EQ_U32(tk5_userlog_seek_off(0x7Fu), 0x1FC0u);
+    EXPECT_EQ_U32(tk5_userlog_seek_off(0x80u), 0x2000u);
+
+    EXPECT_EQ_INT(tk5_userlog_needs_rotate(0u), 0);
+    EXPECT_EQ_INT(tk5_userlog_needs_rotate(0x40u), 0);
+    EXPECT_EQ_INT(tk5_userlog_needs_rotate(0x7Fu), 0);
+    EXPECT_EQ_INT(tk5_userlog_needs_rotate(0x80u), 1);
+    EXPECT_EQ_INT(tk5_userlog_needs_rotate(0x81u), 1);
+    EXPECT_EQ_U32(tk5_userlog_after_rotate(), 0x40u);
+
+    EXPECT_EQ_INT(tk5_userlog_payload_ok(0u), 1);
+    EXPECT_EQ_INT(tk5_userlog_payload_ok(63u), 1);
+    EXPECT_EQ_INT(tk5_userlog_payload_ok(64u), 0);
+    EXPECT_EQ_U32(tk5_userlog_clamp_payload_len(0u), 0u);
+    EXPECT_EQ_U32(tk5_userlog_clamp_payload_len(63u), 63u);
+    EXPECT_EQ_U32(tk5_userlog_clamp_payload_len(64u), 63u);
+    EXPECT_EQ_U32(tk5_userlog_clamp_payload_len(200u), 63u);
+
+    EXPECT_EQ_INT(tk5_userlog_magic_ok(0x12345678u), 1);
+    EXPECT_EQ_INT(tk5_userlog_magic_ok(0x78563412u), 0);
+    EXPECT_EQ_INT(tk5_userlog_magic_ok(0u), 0);
+
+    tk5_userlog_hdr_t h_ok = { TK5_USERLOG_MAGIC, 0x80u };
+    tk5_userlog_hdr_t h_over = { TK5_USERLOG_MAGIC, 0x81u };
+    tk5_userlog_hdr_t h_badm = { 0xDEADBEEFu, 10u };
+    EXPECT_EQ_INT(tk5_userlog_hdr_valid(&h_ok), 1);
+    EXPECT_EQ_INT(tk5_userlog_hdr_valid(&h_over), 0);
+    EXPECT_EQ_INT(tk5_userlog_hdr_valid(&h_badm), 0);
+    EXPECT_EQ_INT(tk5_userlog_hdr_valid(NULL), 0);
+}
+
+/* =========================================================================
+ * 7. RCSP Mutual Auth (src/ota/rcsp_auth_core.c)
+ * ========================================================================= */
+static void test_rcsp_auth_core(void)
+{
+    uint8_t buf[32];
+    tk5_rcsp_auth_pkt_t pkt;
+
+    /* 02 || "pass" reply builder */
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_pass_reply(buf, sizeof(buf)), 5);
+    const uint8_t exp_pass[5] = { 0x02, 'p', 'a', 's', 's' };
+    EXPECT_TRUE(memcmp(buf, exp_pass, 5u) == 0);
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_pass_reply(NULL, 5u), -1);
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_pass_reply(buf, 4u), -1);
+
+    /* Type parser */
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(exp_pass, 5u), TK5_RCSP_AUTH_PKT_PASS);
+    const uint8_t t0 = 0u, t1 = 1u, t3 = 3u, tff = 0xFFu;
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(&t0, 1u), TK5_RCSP_AUTH_PKT_CHALLENGE);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(&t1, 1u), TK5_RCSP_AUTH_PKT_RESPONSE);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(&t3, 1u), TK5_RCSP_AUTH_PKT_UNKNOWN);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(&tff, 1u), TK5_RCSP_AUTH_PKT_UNKNOWN);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(NULL, 1u), TK5_RCSP_AUTH_PKT_UNKNOWN);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_type(&t0, 0u), TK5_RCSP_AUTH_PKT_UNKNOWN);
+
+    /* Challenge (type 0) & E1 native vector response (type 1) round-trip */
+    const uint8_t chal16[16] = {
+        0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+        0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F
+    };
+    const uint8_t e1_vec[16] = {
+        0xE5, 0x80, 0x7E, 0x88, 0x7B, 0xDE, 0x07, 0x63,
+        0x0B, 0x4D, 0x0E, 0x71, 0x5B, 0x3E, 0x89, 0x91
+    };
+
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_challenge_pkt(buf, sizeof(buf), chal16), 17);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_pkt(buf, 17u, &pkt), 0);
+    EXPECT_EQ_INT(pkt.type, TK5_RCSP_AUTH_PKT_CHALLENGE);
+    EXPECT_EQ_U32((uint32_t)pkt.payload_len, 16u);
+    EXPECT_TRUE(memcmp(pkt.payload, chal16, 16u) == 0);
+    EXPECT_TRUE(tk5_rcsp_auth_parse_pkt(buf, 16u, &pkt) < 0); /* truncated */
+
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_response_pkt(buf, sizeof(buf), e1_vec), 17);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_pkt(buf, 17u, &pkt), 0);
+    EXPECT_EQ_INT(pkt.type, TK5_RCSP_AUTH_PKT_RESPONSE);
+    EXPECT_EQ_U32((uint32_t)pkt.payload_len, 16u);
+    EXPECT_TRUE(memcmp(pkt.payload, e1_vec, 16u) == 0);
+    EXPECT_TRUE(tk5_rcsp_auth_parse_pkt(buf, 16u, &pkt) < 0); /* truncated */
+
+    /* Type 2 pass validation */
+    EXPECT_EQ_INT(tk5_rcsp_auth_is_pass_payload(exp_pass + 1, 4u), 1);
+    EXPECT_EQ_INT(tk5_rcsp_auth_is_pass_payload(exp_pass + 1, 3u), 0);
+    EXPECT_EQ_INT(tk5_rcsp_auth_is_pass_payload(NULL, 4u), 0);
+    EXPECT_EQ_INT(tk5_rcsp_auth_parse_pkt(exp_pass, 5u, &pkt), 0);
+    EXPECT_EQ_INT(pkt.type, TK5_RCSP_AUTH_PKT_PASS);
+    EXPECT_EQ_U32((uint32_t)pkt.payload_len, 4u);
+
+    const uint8_t bad_pass[5] = { 0x02, 'f', 'a', 'i', 'l' };
+    EXPECT_TRUE(tk5_rcsp_auth_parse_pkt(bad_pass, 5u, &pkt) < 0);
+    EXPECT_TRUE(tk5_rcsp_auth_parse_pkt(exp_pass, 4u, &pkt) < 0);
+    EXPECT_TRUE(tk5_rcsp_auth_parse_pkt(NULL, 5u, &pkt) < 0);
+    EXPECT_TRUE(tk5_rcsp_auth_parse_pkt(exp_pass, 5u, NULL) < 0);
+
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_challenge_pkt(buf, 16u, chal16), -1);
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_challenge_pkt(buf, 17u, NULL), -1);
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_response_pkt(buf, 16u, e1_vec), -1);
+    EXPECT_EQ_INT(tk5_rcsp_auth_build_response_pkt(buf, 17u, NULL), -1);
+}
+
+int main(void)
+{
+    RUN_TEST(test_crc16_vectors_and_streaming);
+    RUN_TEST(test_ycbt_frame_roundtrip_and_errors);
+    RUN_TEST(test_ycbt_history_delete_guard);
+    RUN_TEST(test_deviceinfo_magic_and_reply_parity);
+    RUN_TEST(test_power_fuel_lut_and_filters);
+    RUN_TEST(test_sleep_tags_records_and_midsleep);
+    RUN_TEST(test_userlog_geometry);
+    RUN_TEST(test_rcsp_auth_core);
+
+    printf("SUMMARY: %d/%d passed\n", g_tests_run - g_tests_failed, g_tests_run);
+    return (g_tests_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
+}
