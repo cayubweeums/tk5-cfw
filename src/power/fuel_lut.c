@@ -619,4 +619,54 @@ void tk5_algo_obj_method_mid(void *obj, uint32_t bit)
 {
     fn_01e40b34(obj, bit);
 }
+
+/* Stock fn_01e153a0: reverse byte copy dst[n-1]=src[0] … dst[0]=src[n-1]. */
+void fn_01e153a0(uint8_t *src, uint8_t *dst, uint32_t n)
+{
+    if ((int32_t)n < 1)
+        return;
+    n += (uint32_t)-1;
+    do {
+        dst[n] = *src++;
+        n += (uint32_t)-1;
+    } while (n != (uint32_t)-1);
+}
+
+void tk5_history_rev_copy_153a0(uint8_t *src, uint8_t *dst, uint32_t n)
+{
+    fn_01e153a0(src, dst, n);
+}
+
+/* Stock fn_01e21bbc: if [g_ram_3ab0+300]==0 → 0 else word[obj+184]. */
+uint32_t fn_01e21bbc(void)
+{
+    uint32_t obj =
+        *(volatile uint32_t *)(void *)(g_ram_3ab0 + 300);
+
+    if (obj == 0u)
+        return 0u;
+    return *(volatile uint32_t *)(uintptr_t)(obj + 184u);
+}
+
+uint32_t tk5_wear_obj_word184_load(void)
+{
+    return fn_01e21bbc();
+}
+
+/* Stock fn_01e05e86: null-guard then fill ±INT_MAX pairs + 10. */
+void fn_01e05e86(uint32_t *obj)
+{
+    if (obj == 0)
+        return;
+    obj[0] = 0x80000000u;
+    obj[1] = 0x7FFFFFFFu;
+    obj[2] = 0x80000000u;
+    obj[3] = 0x7FFFFFFFu;
+    obj[4] = 10u;
+}
+
+void tk5_adv_fill_bounds10_05e86(uint32_t *obj)
+{
+    fn_01e05e86(obj);
+}
 #endif /* !TK5_HOST_TEST */

@@ -155,6 +155,12 @@ uint32_t fn_01e33b9c(void *obj, uint32_t lim); /* REPLACE: span ge lim */
 uint32_t tk5_algo_obj_span_ge_33b9c(void *obj, uint32_t lim); /* alias */
 void    fn_01e40b34(void *obj, uint32_t bit); /* REPLACE: clear bit @obj+116 */
 void    tk5_algo_obj_method_mid(void *obj, uint32_t bit); /* stock .set alias */
+void    fn_01e153a0(uint8_t *src, uint8_t *dst, uint32_t n); /* REPLACE: rev byte copy */
+void    tk5_history_rev_copy_153a0(uint8_t *src, uint8_t *dst, uint32_t n); /* soft-name alias */
+uint32_t fn_01e21bbc(void); /* REPLACE: word[obj+184] via g_ram_3ab0[300] */
+uint32_t tk5_wear_obj_word184_load(void); /* soft-name alias */
+void    fn_01e05e86(uint32_t *obj); /* REPLACE: fill ±INT_MAX bounds +10 */
+void    tk5_adv_fill_bounds10_05e86(uint32_t *obj); /* stock .set alias */
 #endif
 
 #ifdef __cplusplus
