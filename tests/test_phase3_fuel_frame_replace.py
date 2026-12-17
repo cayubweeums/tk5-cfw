@@ -164,6 +164,14 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_adv_fill_bounds10_05e86" in replaced, (
         f"missing tk5_adv_fill_bounds10_05e86 in {info['replaced_syms']}"
     )
+    assert "fn_01e1024c" in replaced, f"missing fn_01e1024c in {info['replaced_syms']}"
+    assert "tk5_history_be_pack_1024c" in replaced, (
+        f"missing tk5_history_be_pack_1024c in {info['replaced_syms']}"
+    )
+    assert "fn_01e00cc8" in replaced, f"missing fn_01e00cc8 in {info['replaced_syms']}"
+    assert "tk5_boot_half_store_00cc8" in replaced, (
+        f"missing tk5_boot_half_store_00cc8 in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

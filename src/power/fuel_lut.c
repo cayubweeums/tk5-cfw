@@ -669,4 +669,33 @@ void tk5_adv_fill_bounds10_05e86(uint32_t *obj)
 {
     fn_01e05e86(obj);
 }
+
+/* Stock fn_01e1024c: LE pack obj[0..3] into one word. */
+uint32_t fn_01e1024c(const uint8_t *obj)
+{
+    return (uint32_t)obj[0]
+         | ((uint32_t)obj[1] << 8)
+         | ((uint32_t)obj[2] << 16)
+         | ((uint32_t)obj[3] << 24);
+}
+
+uint32_t tk5_history_be_pack_1024c(const uint8_t *obj)
+{
+    return fn_01e1024c(obj);
+}
+
+/* Stock fn_01e00cc8: half-store at g_ram_38b0+2*idx (+58 unless mode==1). */
+void fn_01e00cc8(uint16_t value, uint32_t mode, uint32_t index)
+{
+    uint8_t *base = g_ram_38b0 + (index << 1);
+
+    if (mode != 1u)
+        base += 58u;
+    *(volatile uint16_t *)(void *)base = value;
+}
+
+void tk5_boot_half_store_00cc8(uint16_t value, uint32_t mode, uint32_t index)
+{
+    fn_01e00cc8(value, mode, index);
+}
 #endif /* !TK5_HOST_TEST */

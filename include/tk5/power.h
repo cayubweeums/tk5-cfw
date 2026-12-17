@@ -161,6 +161,10 @@ uint32_t fn_01e21bbc(void); /* REPLACE: word[obj+184] via g_ram_3ab0[300] */
 uint32_t tk5_wear_obj_word184_load(void); /* soft-name alias */
 void    fn_01e05e86(uint32_t *obj); /* REPLACE: fill ±INT_MAX bounds +10 */
 void    tk5_adv_fill_bounds10_05e86(uint32_t *obj); /* stock .set alias */
+uint32_t fn_01e1024c(const uint8_t *obj); /* REPLACE: LE pack b0|b1<<8|b2<<16|b3<<24 */
+uint32_t tk5_history_be_pack_1024c(const uint8_t *obj); /* soft-name alias */
+void    fn_01e00cc8(uint16_t value, uint32_t mode, uint32_t index); /* REPLACE: half store @g_ram_38b0 */
+void    tk5_boot_half_store_00cc8(uint16_t value, uint32_t mode, uint32_t index); /* soft-name alias */
 #endif
 
 #ifdef __cplusplus
