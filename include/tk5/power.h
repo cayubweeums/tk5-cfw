@@ -329,6 +329,13 @@ void fn_01e2a98a(uint32_t v); /* REPLACE: store via *g_ram_0c90 */
 void tk5_fatfs_c90_store_a98a(uint32_t v); /* alias of fn_01e2a98a */
 uint32_t fn_01e2bfc4(uint8_t *base, uint32_t off); /* REPLACE: LE u16 pack */
 void fn_01e2c5b6(uint8_t *obj, uint32_t v); /* REPLACE: BE store u32 @+12 */
+void fn_01e2c5c6(void *base, uint32_t off, uint32_t v); /* REPLACE: LE u16 store */
+void tk5_fatfs_half_fill_c5c6(void *pkt, uint32_t n, uint32_t arg); /* alias */
+void fn_01e2c738(uint16_t *p); /* REPLACE: store half 16 */
+uint32_t fn_01e2cab4(void); /* REPLACE: 1 & ~g_ram_10c0[0] */
+void fn_01e2cae2(void); /* REPLACE: clear low3 g_ram_23b4[181] */
+void tk5_fatfs_flag_and_cae2(void); /* alias of fn_01e2cae2 */
+void fn_01e2cfb2(void *base, uint32_t off, uint32_t v); /* REPLACE: LE u16 twin */
 #endif
 
 #ifdef __cplusplus

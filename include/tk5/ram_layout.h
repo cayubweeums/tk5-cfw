@@ -253,6 +253,7 @@ extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
 extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
 extern uint8_t g_ram_0b6c[]; /* crypto cfg blob addr (fn_01e42c7e) */
 extern uint8_t g_ram_0c90[]; /* FatFS obj ptr slot (fn_01e2a98a) */
+extern uint8_t g_ram_10c0[]; /* FatFS flag byte (fn_01e2cab4) */
 extern uint8_t g_ram_1fc0[]; /* btstack/FatFS BSS1 base (fn_01e2f438 +533) */
 extern uint8_t g_ram_10cc[]; /* FatFS halfword slot (fn_01e2f40e) */
 extern uint8_t g_ram_1104[]; /* object pointer slot (fn_01e2f984) */
@@ -263,6 +264,7 @@ extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16dc[]; /* crypto word slot (fn_01e42706) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
+extern uint8_t g_ram_23b4[]; /* FatFS flag bank (fn_01e2cae2 +181) */
 extern uint8_t g_ram_248c[]; /* delay cb table base (fn_01e31ba0) */
 extern uint8_t g_ram_24d0[]; /* mirrored system-clock word (fn_01e00abc) */
 extern uint8_t g_ram_24d4[]; /* byte probe (fn_01e00b7e) */

@@ -1201,4 +1201,43 @@ void fn_01e2c5b6(uint8_t *obj, uint32_t v)
     obj[14] = (uint8_t)(v >> 8);
     obj[15] = (uint8_t)v;
 }
+
+/* Stock fn_01e2c5c6: LE u16 store at base+off. */
+void fn_01e2c5c6(void *base, uint32_t off, uint32_t v)
+{
+    uint8_t *b = (uint8_t *)base;
+
+    b[off] = (uint8_t)v;
+    b[off + 1u] = (uint8_t)(v >> 8);
+}
+void tk5_fatfs_half_fill_c5c6(void *pkt, uint32_t n, uint32_t arg)
+    __attribute__((alias("fn_01e2c5c6")));
+
+/* Stock fn_01e2c738: store halfword 16 at [r0]. */
+void fn_01e2c738(uint16_t *p)
+{
+    *p = 16u;
+}
+
+/* Stock fn_01e2cab4: return 1 & ~g_ram_10c0[0]. */
+uint32_t fn_01e2cab4(void)
+{
+    return 1u & ~(uint32_t)g_ram_10c0[0];
+}
+
+/* Stock fn_01e2cae2: clear low 3 bits of g_ram_23b4[181]. */
+void fn_01e2cae2(void)
+{
+    g_ram_23b4[181] = (uint8_t)(g_ram_23b4[181] & 0xf8u);
+}
+void tk5_fatfs_flag_and_cae2(void) __attribute__((alias("fn_01e2cae2")));
+
+/* Stock fn_01e2cfb2: LE u16 store twin of fn_01e2c5c6. */
+void fn_01e2cfb2(void *base, uint32_t off, uint32_t v)
+{
+    uint8_t *b = (uint8_t *)base;
+
+    b[off] = (uint8_t)v;
+    b[off + 1u] = (uint8_t)(v >> 8);
+}
 #endif /* !TK5_HOST_TEST */
