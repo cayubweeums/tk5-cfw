@@ -4328,4 +4328,10 @@ special:
 }
 uint32_t tk5_algo_f60_op_7226(uint32_t a, uint32_t b)
     __attribute__((alias("fn_01e2b95c")));
+
+/* Stock fn_01e2afae: 1 if either IEEE64 operand is NaN. */
+uint32_t fn_01e2afae(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+{
+    return (uint32_t)(tk5_ieee64_isnan(a_lo, a_hi) | tk5_ieee64_isnan(b_lo, b_hi));
+}
 #endif /* !TK5_HOST_TEST */
