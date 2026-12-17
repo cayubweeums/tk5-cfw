@@ -2112,4 +2112,68 @@ uint32_t fn_01e3fd54(uint32_t key)
 }
 uint32_t tk5_algo_list_find_by_half(uint32_t key)
     __attribute__((alias("fn_01e3fd54")));
+
+/* Stock fn_01e2c5d6: clear *g_ram_2350 slots where (h[+2]>>4)==key. */
+void fn_01e2c5d6(uint32_t key)
+{
+    uint8_t *tbl = *(uint8_t **)(void *)g_ram_2350;
+    uint32_t off;
+
+    if (tbl == 0)
+        return;
+    for (off = 0; off != 96u; off += 4u) {
+        uint16_t hi = *(uint16_t *)(void *)(tbl + off + 2u);
+
+        if ((uint32_t)(hi >> 4) != key)
+            continue;
+        *(uint16_t *)(void *)(tbl + off) = 0;
+        *(uint16_t *)(void *)(tbl + off + 2u) = 0;
+    }
+}
+
+/* Stock fn_01e426aa: scan g_ram_536d records for *ptr[+47]==key. */
+uint32_t fn_01e426aa(uint32_t key)
+{
+    uint8_t *base = g_ram_536d;
+    uint8_t *p = base;
+
+    for (;;) {
+        uint16_t half = *(const uint16_t *)(const void *)(p + 31);
+
+        if (half != 0u) {
+            uintptr_t ptr = *(const uint32_t *)(const void *)(p + 47);
+
+            if (ptr != 0u &&
+                *(const uint8_t *)(const void *)ptr == (uint8_t)key)
+                return (uint32_t)(uintptr_t)p;
+        }
+        {
+            uint8_t *mark = p + 99;
+
+            p += 280;
+            if (mark < base + 99)
+                continue;
+            return 0u;
+        }
+    }
+}
+
+/* Stock fn_01e00c9a: if arg==0 probe half@g_ram_38b0+58 else 255. */
+int32_t fn_01e00c9a(uint32_t arg)
+{
+    int32_t idx = 0;
+    int32_t limit = (arg == 0u) ? 1 : 0;
+    uint8_t *base = g_ram_38b0;
+    uint8_t *p = (arg == 0u) ? (base + 58) : base;
+
+    while ((int8_t)idx < limit) {
+        uint16_t half =
+            *(const uint16_t *)(const void *)(p + ((uint32_t)(int8_t)idx << 1));
+
+        if (half == 0u)
+            return (int32_t)(int8_t)idx;
+        idx++;
+    }
+    return (int32_t)(int8_t)255;
+}
 #endif /* !TK5_HOST_TEST */

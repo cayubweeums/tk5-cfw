@@ -414,6 +414,9 @@ void fn_01e2c8fc(uint32_t v); /* REPLACE: RMW bit18 @g_ram_10d0[+17] */
 uint32_t fn_01e3ab24(uint32_t thresh); /* REPLACE: scan g_ram_1148[+20..] */
 uint32_t fn_01e3fd54(uint32_t key); /* REPLACE: algo list find-by-half */
 uint32_t tk5_algo_list_find_by_half(uint32_t key); /* alias */
+void fn_01e2c5d6(uint32_t key); /* REPLACE: clear matching slots @*g_ram_2350 */
+uint32_t fn_01e426aa(uint32_t key); /* REPLACE: probe g_ram_536d slot */
+int32_t fn_01e00c9a(uint32_t arg); /* REPLACE: half probe @g_ram_38b0 */
 #endif
 
 #ifdef __cplusplus
