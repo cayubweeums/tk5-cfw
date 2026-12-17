@@ -634,6 +634,18 @@ tk5_u32x2 fn_01e26f3a(uint32_t lo, uint32_t hi); /* REPLACE: IEEE64 fabs (clear 
 tk5_u32x2 fn_01e2a88e(void); /* REPLACE: IEEE64 +qNaN pair */
 tk5_u32x2 fn_01e2a972(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: IEEE64 copysign */
 tk5_u32x2 fn_01e2ba9e(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 sub -> asm 2a9fe */
+void *fn_01e32b3a(uint32_t size); /* asm: leave alloc */
+void fn_01e2f6e2(int32_t idx, uint32_t *out_type, void *out6, void *out16); /* asm: leave rom_memcpy/memset */
+void fn_01e2f742(int32_t idx, void *out_h, void *out8, void *out16,
+                 void *out_a, void *out_b, void *out_c); /* asm: leave rom_memcpy */
+int32_t fn_01e33c9e(void); /* REPLACE: VFS/BLE 292B alloc+init via 32b3a/33b00 */
+int32_t fn_01e33cc2(void); /* REPLACE: -12 epilogue for 33c9e */
+void fn_01e2fc3c(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6, uint32_t idx); /* REPLACE: pkt19 -> 2fbce */
+uint32_t fn_01e19e6c(const uint32_t *src, int32_t n, uint32_t *dst); /* REPLACE: stride-16 to 8 copy */
+uint32_t fn_01e19e96(void); /* REPLACE: error epilogue for 19e6c */
+uint32_t fn_01e35c3a(const uint8_t *a, const uint8_t *b); /* REPLACE: wildcard '?'/'*' byte-walk cmp */
+uint32_t fn_01e35c6c(void); /* REPLACE: match-0 epilogue for 35c3a */
+void fn_01e2fc96(uint32_t status); /* REPLACE: head1104 state update -> 2fc3c/2fc0a */
 #endif
 
 #ifdef __cplusplus

@@ -6902,4 +6902,156 @@ tk5_u32x2 fn_01e2ba9e(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi
 {
     return fn_01e2a9fe(a_lo, a_hi, b_lo, b_hi ^ 2147483648u);
 }
+
+/* Stock fn_01e33c9e + epilogue fn_01e33cc2 (gates tu14.S:3, :21). */
+int32_t fn_01e33cc2(void)
+{
+    return -12;
+}
+
+int32_t fn_01e33c9e(void)
+{
+    void *p = fn_01e32b3a(292u);
+
+    *(void **)(void *)(g_ram_0a48 + 16) = p;
+    if (!p)
+        return -12;
+    fn_01e33b00(p, (uint32_t)(uintptr_t)((uint8_t *)p + 36), 256u);
+    return 0;
+}
+
+/* Stock fn_01e2fc3c: build 19B FatFS pkt via leave 2f6e2 + tip 2c5c6/2e9bc -> 2fbce
+ * (gate tu12.S:65). */
+void fn_01e2fc3c(uint32_t b0, uint32_t u16, uint32_t b4, void *obj6, uint32_t idx)
+{
+    uint32_t addr_type;
+    uint8_t addr6[6];
+    uint8_t pkt[19];
+
+    fn_01e2f6e2((int32_t)idx, &addr_type, addr6, (void *)0);
+    pkt[0] = (uint8_t)b0;
+    pkt[1] = 17u;
+    fn_01e2c5c6(pkt, 2u, u16);
+    pkt[4] = (uint8_t)b4;
+    fn_01e2e9bc(obj6, pkt + 5);
+    pkt[11] = (uint8_t)addr_type;
+    fn_01e2e9bc(addr6, pkt + 12);
+    pkt[18] = (uint8_t)idx;
+    fn_01e2fbce(pkt, 19u);
+}
+
+/* Stock fn_01e19e6c + epilogue fn_01e19e96: stride-16 -> stride-8 pair copy
+ * (gates tu00.S:46795, :46822). */
+uint32_t fn_01e19e96(void)
+{
+    return 420029957u;
+}
+
+uint32_t fn_01e19e6c(const uint32_t *src, int32_t n, uint32_t *dst)
+{
+    if (!src)
+        return 371202048u;
+    if (n < 1)
+        return 420029957u;
+    if (dst) {
+        while (n != 0) {
+            dst[1] = src[1];
+            dst[0] = src[0];
+            dst += 2;
+            src += 4;
+            n -= 1;
+        }
+    }
+    return 0u;
+}
+
+/* Stock fn_01e35c3a + epilogue fn_01e35c6c: wildcard ('*'/'?') byte-walk cmp
+ * (gates tu16.S:1847, :1875). */
+uint32_t fn_01e35c6c(void)
+{
+    return 0u;
+}
+
+uint32_t fn_01e35c3a(const uint8_t *a, const uint8_t *b)
+{
+    uint32_t i = 0u;
+
+    for (;;) {
+        uint8_t ca = a[i];
+        uint8_t cb = b[i];
+
+        if (ca == 0u) {
+            if (cb == 0u)
+                return 0u;
+            return i + 1u;
+        }
+        if (cb == 0u)
+            return i + 1u;
+        if (ca != 42u && ca != 63u && cb != 42u && ca != cb && cb != 63u)
+            return i + 1u;
+        i += 1u;
+        if (i == 0xFFFFFFFFu)
+            return 0u;
+    }
+}
+
+/* Stock fn_01e2fc96: head1104 state transition + notify via tip 2fc3c/2fc0a
+ * (gate tu12.S:108). */
+void fn_01e2fc96(uint32_t status)
+{
+    uint8_t *head = *(uint8_t **)(void *)g_ram_1104;
+    uint8_t *slot = head + 340;
+    uint8_t *obj = *(uint8_t **)(void *)(slot + 16);
+    uint32_t mode = *(uint32_t *)(void *)(slot + 20);
+    uint32_t idx = *(uint32_t *)(void *)(slot + 0);
+    uint32_t u16 = 0u;
+
+    *(uint32_t *)(void *)(slot + 20) = 0u;
+    *(uint32_t *)(void *)(slot + 16) = 0u;
+    *(uint32_t *)(void *)(slot + 0) = 0xFFFFFFFFu;
+    if (mode == 2u) {
+        u16 = *(uint16_t *)(void *)(obj + 0);
+        if (status == 1u) {
+            *(uint32_t *)(void *)(obj + 16) = 4u;
+            if (obj[2] != 0u) {
+                if (*(uint32_t *)(void *)(obj + 12) == 38u)
+                    *(uint32_t *)(void *)(obj + 12) = 39u;
+            } else if (obj[4] != 0u || obj[3] != 0u) {
+                obj[3] = 0u;
+                obj[4] = 0u;
+                *(uint32_t *)(void *)(obj + 12) = 56u;
+            }
+        } else if (status == 0u) {
+            *(uint32_t *)(void *)(obj + 16) = 3u;
+            *(uint32_t *)(void *)(obj + 48) = idx;
+            if (obj[2] != 0u) {
+                if (*(uint32_t *)(void *)(obj + 12) == 38u)
+                    *(uint32_t *)(void *)(obj + 12) = 37u;
+            } else if (obj[4] != 0u || obj[3] != 0u) {
+                uint8_t key16[16];
+                int32_t i;
+                uint32_t st = 56u;
+
+                obj[3] = 0u;
+                obj[4] = 0u;
+                fn_01e2f742((int32_t)idx, (void *)0, (void *)0, key16,
+                            (void *)0, (void *)0, (void *)0);
+                for (i = 0; i <= 15; i++) {
+                    if (key16[i] != 0u) {
+                        st = 53u;
+                        break;
+                    }
+                }
+                *(uint32_t *)(void *)(obj + 12) = st;
+            }
+        }
+    }
+    if (status == 1u) {
+        head = *(uint8_t **)(void *)g_ram_1104;
+        fn_01e2fc0a(217u, u16, head[348], head + 349);
+    } else if (status == 0u) {
+        head = *(uint8_t **)(void *)g_ram_1104;
+        fn_01e2fc3c(218u, u16, head[348], head + 349, idx & 0xFFFFu);
+    }
+}
 #endif /* !TK5_HOST_TEST */

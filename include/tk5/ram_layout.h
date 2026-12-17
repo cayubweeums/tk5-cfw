@@ -248,6 +248,7 @@ extern uint8_t __rom_high_end[];
 
 /* Relocatable stock RAM anchors exported by asm/reloc/40_data.S & 60_bss_syms.S
  * (use these linker symbols in lifted C instead of raw hex address casts). */
+extern uint8_t g_ram_0a48[]; /* VFS/BLE alloc ctx slot (fn_01e33c9e) */
 extern uint8_t g_ram_0a74[]; /* VFS scale word (fn_01e32676) */
 extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
 extern uint8_t g_ram_0ad5[]; /* spo2/sleep hour window bytes (fn_01e21f10) */
