@@ -4843,4 +4843,48 @@ uint32_t fn_01e17566(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v)
     }
     return acc;
 }
+
+/* Stock fn_01e297e0: softfloat poly via tip mul/add/sub; mode selects branch. */
+uint32_t fn_01e297e0(uint32_t x, uint32_t y, uint32_t mode)
+{
+    uint32_t x2;
+    uint32_t x3;
+    uint32_t p;
+    uint32_t out = x;
+
+    if (fn_01e2b57c(x) == 0) {
+        if ((x & 2113929216u) < 838860800u)
+            return x;
+    }
+
+    x2 = fn_01e2b95c(x, x);
+    x3 = fn_01e2b95c(x2, x);
+    p = fn_01e2b95c(x2, 791595475u);
+    p = fn_01e2ad0c(p, 3000446772u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 909700891u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 3109031169u);
+    p = fn_01e2b95c(x2, p);
+    p = fn_01e2ad0c(p, 1007192201u);
+
+    if (mode != 0u) {
+        uint32_t t = fn_01e2b95c(y, 1056964608u); /* 0.5f */
+        uint32_t u = fn_01e2b95c(x3, p);
+
+        u = fn_01e2baa6(t, u);
+        u = fn_01e2b95c(x2, u);
+        u = fn_01e2baa6(u, y);
+        t = fn_01e2b95c(x3, 1042983595u);
+        t = fn_01e2ad0c(t, u);
+        out = fn_01e2baa6(x, t);
+    } else {
+        uint32_t t = fn_01e2b95c(x2, p);
+
+        t = fn_01e2ad0c(t, 3190467243u);
+        t = fn_01e2b95c(x3, t);
+        out = fn_01e2ad0c(t, x);
+    }
+    return out;
+}
 #endif /* !TK5_HOST_TEST */
