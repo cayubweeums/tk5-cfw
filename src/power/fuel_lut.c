@@ -53,6 +53,21 @@ uint8_t tk5_power_pct_from_mv(uint32_t mv_10mv)
     return 0u;
 }
 
+uint8_t tk5_power_scaled_level(uint8_t pct)
+{
+    if (pct < 5u) {
+        return 0u;
+    }
+    return (uint8_t)(((int32_t)pct - 5) / 10);
+}
+
+int tk5_power_charge_from_status(uint8_t status_byte)
+{
+    return (int)((status_byte >> 3) & 1u);
+}
+
+#if defined(TK5_HOST_TEST)
+/* Host-only filters — tip-dead (no fn_* reachability); keep out of tip TUs. */
 uint32_t tk5_power_ema_step(uint32_t prev, uint32_t sample,
                             uint32_t alpha_num, uint32_t alpha_den)
 {
@@ -98,14 +113,6 @@ uint8_t tk5_power_hysteresis_step(uint8_t stored_pct,
                : stored_pct;
 }
 
-uint8_t tk5_power_scaled_level(uint8_t pct)
-{
-    if (pct < 5u) {
-        return 0u;
-    }
-    return (uint8_t)(((int32_t)pct - 5) / 10);
-}
-
 int tk5_power_pct_in_range(uint16_t mv_10mv)
 {
     if (mv_10mv < (uint16_t)TK5_POWER_MV_FLOOR) {
@@ -116,11 +123,7 @@ int tk5_power_pct_in_range(uint16_t mv_10mv)
     }
     return -1;
 }
-
-int tk5_power_charge_from_status(uint8_t status_byte)
-{
-    return (int)((status_byte >> 3) & 1u);
-}
+#endif /* TK5_HOST_TEST */
 
 /* Stock fn_01e0f01c / fn_01e0f068 word ops at g_ram_38b0+312. */
 uint32_t tk5_power_mask_or(uint32_t word, uint32_t mask)

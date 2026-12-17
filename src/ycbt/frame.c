@@ -6,6 +6,8 @@
  */
 #include "tk5/ycbt.h"
 
+#if defined(TK5_HOST_TEST)
+/* Host-only wire helpers — tip-dead; tip uses fn_01e0f07c path. */
 uint16_t tk5_ycbt_frame_total_len(uint16_t payload_len)
 {
     return (uint16_t)(payload_len + TK5_YCBT_FRAME_OVERHEAD);
@@ -92,6 +94,7 @@ int tk5_ycbt_is_history_delete(uint16_t ftype)
 {
     return (ftype >= TK5_YCBT_HIST_DEL_MIN && ftype <= TK5_YCBT_HIST_DEL_MAX) ? 1 : 0;
 }
+#endif /* TK5_HOST_TEST */
 
 #if !defined(TK5_HOST_TEST)
 #include "ac632n/rom_api.h"
