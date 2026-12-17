@@ -1240,4 +1240,39 @@ void fn_01e2cfb2(void *base, uint32_t off, uint32_t v)
     b[off] = (uint8_t)v;
     b[off + 1u] = (uint8_t)(v >> 8);
 }
+
+/* Stock fn_01e2e4e0: OR bit8 into g_ram_2220[+274]; return 0. */
+uint32_t fn_01e2e4e0(void)
+{
+    volatile uint16_t *p =
+        (volatile uint16_t *)(void *)(g_ram_2220 + 274);
+
+    *p = (uint16_t)(*p | 256u);
+    return 0u;
+}
+
+/* Stock fn_01e2e4f6: clear bit8 of g_ram_2220[+274]; return 0. */
+uint32_t fn_01e2e4f6(void)
+{
+    volatile uint16_t *p =
+        (volatile uint16_t *)(void *)(g_ram_2220 + 274);
+
+    *p = (uint16_t)(*p & (uint16_t)~256u);
+    return 0u;
+}
+
+/* Stock fn_01e2e9aa: reverse-copy 16 bytes obj→buf[15..0]. */
+void fn_01e2e9aa(void *obj, void *buf)
+{
+    uint8_t *o = (uint8_t *)obj;
+    uint8_t *b = (uint8_t *)buf;
+    uint32_t i = 15u;
+
+    do {
+        b[i] = *o++;
+        i += (uint32_t)-1;
+    } while (i != (uint32_t)-1);
+}
+void tk5_fatfs_obj_pack_e9aa(void *obj, void *buf)
+    __attribute__((alias("fn_01e2e9aa")));
 #endif /* !TK5_HOST_TEST */

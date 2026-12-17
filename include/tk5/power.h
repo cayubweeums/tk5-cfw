@@ -336,6 +336,10 @@ uint32_t fn_01e2cab4(void); /* REPLACE: 1 & ~g_ram_10c0[0] */
 void fn_01e2cae2(void); /* REPLACE: clear low3 g_ram_23b4[181] */
 void tk5_fatfs_flag_and_cae2(void); /* alias of fn_01e2cae2 */
 void fn_01e2cfb2(void *base, uint32_t off, uint32_t v); /* REPLACE: LE u16 twin */
+uint32_t fn_01e2e4e0(void); /* REPLACE: OR bit8 g_ram_2220+274; return 0 */
+uint32_t fn_01e2e4f6(void); /* REPLACE: clear bit8 g_ram_2220+274; return 0 */
+void fn_01e2e9aa(void *obj, void *buf); /* REPLACE: reverse-copy 16B */
+void tk5_fatfs_obj_pack_e9aa(void *obj, void *buf); /* alias */
 #endif
 
 #ifdef __cplusplus
