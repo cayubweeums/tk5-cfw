@@ -1000,6 +1000,24 @@ static void test_rcsp_auth_core(void)
     EXPECT_EQ_INT(tk5_rcsp_auth_build_response_pkt(buf, 17u, NULL), -1);
 }
 
+/* =========================================================================
+ * 10. ADV restart policy (src/ble/advt.c — Slice 3.6)
+ * ========================================================================= */
+static void test_advt_policy_host(void)
+{
+    EXPECT_EQ_U32(tk5_advt_period_ms(), TK5_ADVT_PERIOD_MS);
+    EXPECT_EQ_U32(tk5_adv_interval_raw(), TK5_ADV_INTERVAL_RAW);
+
+    EXPECT_EQ_INT(tk5_adv_rescan_wait_ok(29u), 0);
+    EXPECT_EQ_INT(tk5_adv_rescan_wait_ok(30u), 1);
+    EXPECT_EQ_INT(tk5_adv_rescan_wait_ok(60u), 1);
+    EXPECT_EQ_INT(tk5_adv_rescan_wait_ok(61u), 0);
+
+    EXPECT_EQ_INT(tk5_adv_case_prompt(2u), 0);
+    EXPECT_EQ_INT(tk5_adv_case_prompt(3u), 1);
+    EXPECT_EQ_INT(tk5_adv_case_prompt(9u), 1);
+}
+
 int main(void)
 {
     RUN_TEST(test_crc16_vectors_and_streaming);
@@ -1020,6 +1038,7 @@ int main(void)
     RUN_TEST(test_history_stream_host);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);
+    RUN_TEST(test_advt_policy_host);
 
     printf("SUMMARY: %d/%d passed\n", g_tests_run - g_tests_failed, g_tests_run);
     return (g_tests_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;

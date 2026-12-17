@@ -158,6 +158,18 @@ int    tk5_getdevicelog_is_final_payload(const uint8_t *payload, size_t len);
 int    tk5_getdevicelog_is_status_ack(const uint8_t *payload, size_t len);
 size_t tk5_getdevicelog_text_offset(const uint8_t *payload, size_t len);
 
+/* ADV soft-timer restart policy (src/ble/advt.c; soft advt_fw.h). */
+#define TK5_ADVT_PERIOD_MS       60000u
+#define TK5_ADV_INTERVAL_RAW     0x640u
+#define TK5_ADV_RESCAN_FLOOR_S   30u
+#define TK5_ADV_RESCAN_CEIL_S    60u
+#define TK5_ADV_CASE_PROMPT_MISS 3u
+
+uint32_t tk5_advt_period_ms(void);
+uint32_t tk5_adv_interval_raw(void);
+int      tk5_adv_rescan_wait_ok(uint32_t seconds);
+int      tk5_adv_case_prompt(uint32_t consecutive_misses);
+
 #ifdef __cplusplus
 }
 #endif

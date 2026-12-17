@@ -178,6 +178,7 @@ Safety invariants across all phases:
 6. **Slice 3.6 — BLE, Boot & RCSP OTA (`src/ble/`, `src/boot/`, `src/ota/`)**
    - Lift task bring-up (`misc_task`, `bphr_task`, `gs_task`), GATT/ATT definitions, `ADVT`/`CUS_ADVT`, `btctrler` glue, RCSP `E1` auth, and RCSP OTA data plane.
    - Scheduled last in Phase 3 because regressions here affect BLE connectivity and OTA recovery; prefer testing on a spare ring first.
+   - **Done so far (host-only):** prior `rcsp_auth_core.c` + `advt.c` (`tk5_advt_period_ms` / interval / rescan wait / case-prompt). GATT/task bring-up still soft/asm. No tip REPLACE (flash full).
 
 ### Per-Slice Definition of Done
 
