@@ -1566,4 +1566,90 @@ uint32_t fn_01e0eab6(void)
         r0 = 0u;
     return r0 & 0xffu;
 }
+
+/* Stock fn_01e44126: mode0/1 update g_ram_3ab0[+124] + flag g_ram_38b0[37]. */
+uint32_t fn_01e44126(uint32_t unused, uint32_t mode, uint32_t val)
+{
+    (void)unused;
+
+    if (mode == 0u) {
+        *(volatile uint32_t *)(void *)(g_ram_3ab0 + 124) = val;
+        g_ram_38b0[37] = 1u;
+    } else if (mode == 1u) {
+        uint32_t cur =
+            *(const uint32_t *)(const void *)(g_ram_3ab0 + 124);
+
+        *(volatile uint32_t *)(void *)(g_ram_3ab0 + 124) = cur + val;
+        g_ram_38b0[37] = 2u;
+    }
+    return 0u;
+}
+
+/* Stock fn_01e2c208: first non-zero (half>>6) across 8 slots @ *g_ram_2350+96. */
+uint32_t fn_01e2c208(void)
+{
+    uint8_t *base = *(uint8_t *volatile *)(void *)g_ram_2350;
+    uint32_t i;
+    uint32_t v = 0u;
+
+    if (base == 0)
+        return 0u;
+    base += 96;
+    for (i = 0u; i < 8u; i++) {
+        uint16_t h =
+            *(const volatile uint16_t *)(const void *)(base + (i * 4u));
+
+        v = (uint32_t)(h >> 6);
+        if (v != 0u)
+            break;
+    }
+    if (i == 8u)
+        v = 0u;
+    return v & 0xffffu;
+}
+
+/* Stock fn_01e01020: match key vs g_ram_38ea[0] → 0 else -1. */
+int32_t fn_01e01020(uint32_t key)
+{
+    uint16_t slot =
+        *(const volatile uint16_t *)(const void *)g_ram_38ea;
+
+    if (slot == (uint16_t)key)
+        return 0;
+    return -1;
+}
+
+/* Stock fn_01e02e9c: if mode==3 and obj empty, set g_ram_38b0[136]=1. */
+void fn_01e02e9c(uint32_t unused, uint32_t mode, uint8_t *obj)
+{
+    (void)unused;
+
+    if (mode != 3u)
+        return;
+    if (*(const uint32_t *)(const void *)obj != 0u)
+        return;
+    if (obj[4] != 0u)
+        return;
+    g_ram_38b0[136] = 1u;
+}
+
+/* Stock fn_01e2cf44: prepend node onto *head if not already linked. */
+void fn_01e2cf44(uint32_t **head, uint32_t *node)
+{
+    uint32_t *cur = *head;
+
+    if (cur != 0) {
+        uint32_t *walk = cur;
+
+        for (;;) {
+            if (walk == node)
+                return;
+            walk = *(uint32_t *volatile *)(void *)walk;
+            if (walk == 0)
+                break;
+        }
+    }
+    *(volatile uint32_t *)(void *)node = (uint32_t)(uintptr_t)cur;
+    *head = node;
+}
 #endif /* !TK5_HOST_TEST */

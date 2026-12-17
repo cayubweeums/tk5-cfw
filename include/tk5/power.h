@@ -370,6 +370,11 @@ uint32_t fn_01e444b8(uint32_t thresh); /* REPLACE: fuel LUT band → g_ram_5604 
 uint32_t fn_01e0c84c(void); /* REPLACE: measure gate */
 uint32_t tk5_meas_gate(void); /* alias */
 uint32_t fn_01e0eab6(void); /* REPLACE: g_ram_38b0[452] ? 3 : 0 */
+uint32_t fn_01e44126(uint32_t unused, uint32_t mode, uint32_t val); /* REPLACE: 3ab0[+124] */
+uint32_t fn_01e2c208(void); /* REPLACE: scan *g_ram_2350+96 */
+int32_t fn_01e01020(uint32_t key); /* REPLACE: match g_ram_38ea */
+void fn_01e02e9c(uint32_t unused, uint32_t mode, uint8_t *obj); /* REPLACE: arm 38b0[136] */
+void fn_01e2cf44(uint32_t **head, uint32_t *node); /* REPLACE: list prepend */
 #endif
 
 #ifdef __cplusplus

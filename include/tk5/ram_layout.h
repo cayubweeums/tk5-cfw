@@ -268,6 +268,7 @@ extern uint8_t g_ram_1710[]; /* fuel LUT stride-20 table (fn_01e444b8) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
 extern uint8_t g_ram_2208[]; /* FatFS slot table (fn_01e2cce4) */
 extern uint8_t g_ram_2220[]; /* FatFS halfword bank (fn_01e2e4e0 +274) */
+extern uint8_t g_ram_2350[]; /* FatFS obj ptr (fn_01e2c208) */
 extern uint8_t g_ram_23b4[]; /* FatFS flag bank (fn_01e2cae2 +181) */
 extern uint8_t g_ram_246c[]; /* FatFS ptr table (fn_01e2f6cc/f874) */
 extern uint8_t g_ram_248c[]; /* delay cb table base (fn_01e31ba0) */
@@ -282,6 +283,7 @@ extern uint8_t g_ram_32cc[]; /* byte load (fn_01e0ed6e) */
 extern uint8_t g_ram_32e8[]; /* measure soft-timer handle/state cluster */
 extern uint8_t g_ram_32f0[]; /* measure active soft-timer callback ptr */
 extern uint8_t g_ram_38b0[]; /* global device/product state block */
+extern uint8_t g_ram_38ea[]; /* board/OTA halfword key slot (fn_01e01020) */
 extern uint8_t g_ram_3ab0[]; /* system/sleep/algo root pointers */
 extern uint8_t g_ram_3b04[]; /* RCSP OTA receive arena */
 extern uint8_t g_ram_3cb0[]; /* bphr callback registration slot */
