@@ -3179,4 +3179,44 @@ uint32_t fn_01e2ec3a(uint32_t key)
         return 3u;
     return cls;
 }
+
+/* Stock fn_01e2c73e: first (half>>6) @*g_ram_2350+96 → 2c00e; 0 if live else 1. */
+uint32_t fn_01e2c73e(void)
+{
+    uint8_t *base = *(uint8_t *volatile *)(void *)g_ram_2350;
+    uint32_t i;
+    uint32_t key = 0u;
+
+    if (base == 0)
+        return 1u;
+    base += 96;
+    for (i = 0u; i < 8u; i++) {
+        uint16_t h =
+            *(const volatile uint16_t *)(const void *)(base + (i * 4u));
+
+        key = (uint32_t)(h >> 6);
+        if (key != 0u)
+            break;
+    }
+    if (i == 8u)
+        return 1u;
+    return (fn_01e2c00e(key & 0xffffu) == 0u) ? 1u : 0u;
+}
+
+/* Stock fn_01e31bfa: uextra(b[+579],p:2,l:3) via 31b56; clamp <3 else 0. */
+uint32_t fn_01e31bfa(uint32_t key)
+{
+    uint32_t p;
+    uint8_t b;
+    uint32_t bits;
+
+    if (key == 0u)
+        return 0u;
+    p = fn_01e31b56(key);
+    if (p == 0u)
+        return 0u;
+    b = *(const uint8_t *)(const void *)((const uint8_t *)(uintptr_t)p + 579);
+    bits = ((uint32_t)b >> 2) & 7u;
+    return (bits < 3u) ? bits : 0u;
+}
 #endif /* !TK5_HOST_TEST */
