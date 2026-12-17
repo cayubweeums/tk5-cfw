@@ -2737,4 +2737,11 @@ int32_t fn_01e09b0c(uint32_t *obj, int32_t sample, uint8_t *flag)
     }
     return ret;
 }
+
+/* Stock fn_01e3e2ea: [obj+480]=a; [obj+484]=b. */
+void fn_01e3e2ea(uint32_t *obj, uint32_t a, uint32_t b)
+{
+    obj[120] = a;
+    obj[121] = b;
+}
 #endif /* !TK5_HOST_TEST */
