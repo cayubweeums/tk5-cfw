@@ -581,7 +581,8 @@ uint32_t fn_01e16f9e(void); /* REPLACE: mid-entry stub for 16f24 */
 uint32_t fn_01e2803e(uint32_t f); /* REPLACE: IEEE float sqrt */
 uint32_t fn_01e280c8(uint32_t f); /* REPLACE: mid-entry stub (neg path) */
 uint32_t fn_01e27410(uint32_t f); /* REPLACE: trampoline → 2803e */
-uint32_t fn_01e2b3c2(uint32_t a, uint32_t b); /* asm: softfloat div (HOLD for tip) */
+uint32_t fn_01e2b3c2(uint32_t a, uint32_t b); /* REPLACE: softfloat float32 div */
+uint32_t fn_01e2b534(uint32_t a, uint32_t b); /* REPLACE: mid-entry stub (0/x) */
 #endif
 
 #ifdef __cplusplus

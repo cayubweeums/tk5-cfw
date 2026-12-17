@@ -5230,7 +5230,114 @@ uint32_t fn_01e16f9e(void)
     return 0u;
 }
 
-/* Stock fn_01e2803e: IEEE float sqrt; neg → 0/0 via asm 2b3c2. */
+/* Stock fn_01e2b3c2: IEEE float32 divide (softfloat); flushes underflow to ±0. */
+uint32_t fn_01e2b3c2(uint32_t a, uint32_t b)
+{
+    const uint32_t mant_mask = 0x7fffffu;
+    uint32_t mant_b = b & mant_mask;
+    uint32_t mant_a = a & mant_mask;
+    uint32_t sign = (b ^ a) & 0x80000000u;
+    uint32_t exp_a = (a >> 23) & 0xffu;
+    uint32_t exp_b = (b >> 23) & 0xffu;
+    int32_t denorm_adj = 0;
+    uint32_t denom;
+    uint32_t scaled;
+    uint32_t recip;
+    uint32_t lo;
+    uint32_t hi;
+    uint32_t quot;
+    uint32_t rem;
+    int32_t exp;
+    uint32_t round_bit;
+    uint32_t packed;
+
+    if ((exp_a - 1u) > 253u || (exp_b - 1u) >= 254u) {
+        uint32_t abs_a = a & 0x7fffffffu;
+        uint32_t abs_b;
+
+        if (abs_a >= 0x7f800001u)
+            return a | 0x400000u;
+        abs_b = b & 0x7fffffffu;
+        if (abs_b >= 0x7f800001u)
+            return b | 0x400000u;
+        if (abs_a == 0x7f800000u) {
+            if (abs_b == 0x7f800000u)
+                return 0x7fc00000u;
+            return (b & 0x80000000u) ^ a;
+        }
+        if (abs_b == 0x7f800000u)
+            return sign;
+        if (abs_a == 0u) {
+            if (abs_b == 0u)
+                return 0x7fc00000u;
+            return sign;
+        }
+        if (abs_b == 0u)
+            return sign | 0x7f800000u;
+        if ((abs_a >> 23) == 0u) {
+            uint32_t lz = (uint32_t)__builtin_clz(mant_a);
+            uint32_t sh = lz - 8u;
+
+            mant_a <<= sh;
+            denorm_adj = (int32_t)(9u - lz);
+        }
+        if ((abs_b >> 23) == 0u) {
+            uint32_t lz = (uint32_t)__builtin_clz(mant_b);
+            uint32_t sh = lz - 8u;
+
+            mant_b <<= sh;
+            denorm_adj = (int32_t)lz + denorm_adj - 9;
+        }
+        exp_a = (a >> 23) & 0xffu;
+        exp_b = (b >> 23) & 0xffu;
+    }
+
+    denom = mant_b | 0x800000u;
+    scaled = denom << 8;
+    recip = 1963258675u - scaled;
+    {
+        uint32_t i;
+
+        for (i = 0u; i < 3u; i++) {
+            uint32_t nlo;
+            uint32_t nhi;
+
+            tk5_cross_mul_dual(recip, 0u, scaled, 0u, &lo, &hi);
+            tk5_cross_mul_dual((0u - hi), 0u, recip, 0u, &nlo, &nhi);
+            recip = (nlo >> 31) | ((nhi & 0x7fffffffu) << 1);
+        }
+    }
+    recip -= 2u;
+
+    tk5_cross_mul_dual(recip, 0u, (mant_a << 1) | 0x1000000u, 0u, &lo, &hi);
+    exp = (int32_t)exp_a - (int32_t)exp_b + denorm_adj;
+    if ((hi >> 24) != 0u) {
+        quot = hi >> 1;
+        rem = (mant_a << 23) - quot * denom;
+    } else {
+        quot = hi;
+        rem = (mant_a << 24) - hi * denom;
+        exp -= 1;
+    }
+    exp += 127;
+    if (!(exp < 255))
+        return sign | 0x7f800000u;
+    if (!(exp > 0))
+        return sign;
+    round_bit = (((rem << 1) > denom) ? 1u : 0u);
+    packed = (quot & mant_mask) | ((uint32_t)exp << 23);
+    return sign | (packed + round_bit);
+}
+
+/* Mid-entry from 2b3c2 only; zero-dividend path folded above. */
+uint32_t fn_01e2b534(uint32_t a, uint32_t b)
+{
+    (void)a;
+    (void)b;
+    return 0u;
+}
+
+/* Stock fn_01e2803e: IEEE float sqrt; neg → 0/0 via tip 2b3c2. */
 uint32_t fn_01e2803e(uint32_t f)
 {
     uint32_t absf = f & 0x7fffffffu;
