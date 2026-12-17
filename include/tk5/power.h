@@ -565,6 +565,8 @@ uint32_t fn_01e164e6(uint32_t seed, uint32_t *vals, uint32_t n); /* REPLACE: wal
 void fn_01e07650(uint32_t a, uint32_t b, uint32_t *slot); /* REPLACE: EMA blend a*b+(1-b)*slot */
 uint32_t fn_01e26f3e(uint32_t f); /* REPLACE: OEM float trunc/round twin */
 uint32_t fn_01e2a750(uint32_t f); /* REPLACE: libgcc float trunc/round twin */
+uint32_t fn_01e178dc(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v); /* REPLACE: mul/add slot walk */
+uint32_t fn_01e17566(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v); /* REPLACE: twin mul/add walk */
 #endif
 
 #ifdef __cplusplus

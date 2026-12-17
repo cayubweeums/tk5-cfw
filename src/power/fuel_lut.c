@@ -4744,4 +4744,103 @@ uint32_t fn_01e2a750(uint32_t f)
     }
     return out;
 }
+
+/* Stock fn_01e178dc: poly slot walk via tip mul/add; shift history; return -acc. */
+uint32_t fn_01e178dc(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v)
+{
+    uint32_t slot = obj[1];
+    uint32_t acc = 0u;
+    uint32_t n;
+    uint32_t i;
+
+    if (slot != 0u) {
+        slot -= 1u;
+        obj[1] = slot;
+        a[slot] = 0u;
+        b[slot] = 0u;
+        return acc ^ 0x80000000u;
+    }
+
+    acc = fn_01e2b95c(obj[2], v);
+    n = obj[0];
+    for (i = 1u; i <= n; i++) {
+        uint32_t term = fn_01e2b95c(obj[3 + (i - 1u)], a[(i - 1u) * 2u]);
+
+        acc = fn_01e2ad0c(acc, term);
+    }
+    {
+        uint32_t *tail = &obj[3 + n];
+        uint32_t lim = n * 2u;
+
+        for (i = 0u; i < lim; i++) {
+            uint32_t term = fn_01e2b95c(tail[i], b[i]);
+
+            acc = fn_01e2ad0c(acc, term);
+        }
+        {
+            int32_t k = (int32_t)lim - 1;
+            int32_t off = (int32_t)(n * 8u);
+
+            while (k >= 1) {
+                off -= 4;
+                a[off / 4] = a[(off / 4) - 1];
+                b[off / 4] = b[(off / 4) - 1];
+                k -= 1;
+            }
+        }
+        a[0] = v;
+        b[0] = acc;
+    }
+    return acc ^ 0x80000000u;
+}
+
+/* Stock fn_01e17566: twin walk; when slot!=0 and flag==0 store v into both arrays. */
+uint32_t fn_01e17566(uint32_t *obj, uint32_t *a, uint32_t *b, uint32_t v)
+{
+    uint32_t slot = obj[1];
+    uint32_t acc = v;
+    uint32_t n;
+    uint32_t i;
+
+    if (slot != 0u) {
+        slot -= 1u;
+        obj[1] = slot;
+        if (obj[2] == 0u) {
+            b[slot] = v;
+            a[slot] = v;
+            return v;
+        }
+        a[slot] = 0u;
+        b[slot] = 0u;
+        return 0u;
+    }
+
+    n = obj[0];
+    {
+        uint32_t *hi = &obj[n];
+
+        acc = fn_01e2b95c(obj[3], v);
+        for (i = 1u; i <= n; i++) {
+            uint32_t term_a = fn_01e2b95c(obj[4 + (i - 1u)], a[i - 1u]);
+            uint32_t sum = fn_01e2ad0c(acc, term_a);
+            uint32_t term_b = fn_01e2b95c(hi[4 + (i - 1u)], b[i - 1u]);
+
+            acc = fn_01e2ad0c(sum, term_b);
+        }
+    }
+    {
+        int32_t k = (int32_t)n - 1;
+        int32_t off = (int32_t)(n * 4u) - 4;
+
+        while (k >= 1) {
+            a[off / 4] = a[(off / 4) - 1];
+            b[off / 4] = b[(off / 4) - 1];
+            off -= 4;
+            k -= 1;
+        }
+        a[0] = v;
+        b[0] = acc;
+    }
+    return acc;
+}
 #endif /* !TK5_HOST_TEST */
