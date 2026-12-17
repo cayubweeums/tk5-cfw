@@ -288,6 +288,17 @@ void fn_01e09a24(uint32_t bits); /* REPLACE: AND-NOT into h[g_ram_38b0+72] */
 void fn_01e0c574(void); /* REPLACE: clear g_ram_38b0[22] */
 void fn_01e137c8(void); /* REPLACE: clear g_ram_7020[52] */
 uint32_t fn_01e02d9a(void); /* REPLACE: clear [g_ram_38b0+104]; return 1 */
+void fn_01e00518(uint32_t v); /* REPLACE: store byte g_ram_3344[0] */
+uint32_t fn_01e01516(uint32_t unused, uint32_t v); /* REPLACE: [g_ram_3ea0+80]=r1; return 0 */
+uint32_t fn_01e015a2(uint32_t unused, uint32_t v); /* REPLACE: [g_ram_3ea0+76]=r1; return 0 */
+uint32_t fn_01e015ae(uint32_t unused, uint32_t v); /* REPLACE: [g_ram_3ea0+72]=r1; return 0 */
+uint32_t fn_01e015be(uint32_t unused, uint32_t v); /* REPLACE: [g_ram_2530]=r1; return 0 */
+void fn_01e3cd22(uint32_t v); /* REPLACE: [g_ram_4e74]=r0 */
+uint32_t fn_01e00b7e(void); /* REPLACE: return g_ram_24d4[0]==0 */
+uint32_t fn_01e036d8(void); /* REPLACE: return g_ram_38b0[7]==0 */
+void fn_01e042be(void); /* REPLACE: clear g_ram_4548 fields */
+void tk5_crc_obj_clear_05700(void); /* alias of fn_01e042be */
+uint32_t fn_01e1271e(uint32_t v); /* REPLACE: (uint16_t)(v-1)<127 */
 #endif
 
 #ifdef __cplusplus

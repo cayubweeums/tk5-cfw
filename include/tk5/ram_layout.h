@@ -260,7 +260,10 @@ extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
 extern uint8_t g_ram_248c[]; /* delay cb table base (fn_01e31ba0) */
 extern uint8_t g_ram_24d0[]; /* mirrored system-clock word (fn_01e00abc) */
+extern uint8_t g_ram_24d4[]; /* byte probe (fn_01e00b7e) */
+extern uint8_t g_ram_2530[]; /* word store slot (fn_01e015be) */
 extern uint8_t g_ram_2534[]; /* pointer-return leaf (fn_01e0383a) */
+extern uint8_t g_ram_3344[]; /* byte store (fn_01e00518) */
 extern uint8_t g_ram_253c[]; /* settime half-fill bank (fn_01e09204) */
 extern uint8_t g_ram_29d8[]; /* word load base (fn_01e0e4b4 +248) */
 extern uint8_t g_ram_32cc[]; /* byte load (fn_01e0ed6e) */
@@ -277,7 +280,9 @@ extern uint8_t g_ram_4100[]; /* OS semaphore (OTA/worker) */
 extern uint8_t g_ram_4150[]; /* I2C bus OS mutex */
 extern uint8_t g_ram_4240[]; /* BLE ADVT state & mode block */
 extern uint8_t g_ram_4400[]; /* measure / LED shared state object */
+extern uint8_t g_ram_4548[]; /* crc obj clear fields (fn_01e042be) */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
+extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */

@@ -902,4 +902,69 @@ uint32_t fn_01e02d9a(void)
     *(volatile uint32_t *)(void *)(g_ram_38b0 + 104) = 0;
     return 1u;
 }
+
+/* Stock fn_01e00518: b[g_ram_3344]=r0. */
+void fn_01e00518(uint32_t v) { g_ram_3344[0] = (uint8_t)v; }
+
+/* Stock fn_01e01516: [g_ram_3ea0+80]=r1; return 0. */
+uint32_t fn_01e01516(uint32_t unused, uint32_t v)
+{
+    (void)unused;
+    *(volatile uint32_t *)(void *)(g_ram_3ea0 + 80) = v;
+    return 0u;
+}
+
+/* Stock fn_01e015a2: [g_ram_3ea0+76]=r1; return 0. */
+uint32_t fn_01e015a2(uint32_t unused, uint32_t v)
+{
+    (void)unused;
+    *(volatile uint32_t *)(void *)(g_ram_3ea0 + 76) = v;
+    return 0u;
+}
+
+/* Stock fn_01e015ae: [g_ram_3ea0+72]=r1; return 0. */
+uint32_t fn_01e015ae(uint32_t unused, uint32_t v)
+{
+    (void)unused;
+    *(volatile uint32_t *)(void *)(g_ram_3ea0 + 72) = v;
+    return 0u;
+}
+
+/* Stock fn_01e015be: [g_ram_2530]=r1; return 0. */
+uint32_t fn_01e015be(uint32_t unused, uint32_t v)
+{
+    (void)unused;
+    *(volatile uint32_t *)(void *)g_ram_2530 = v;
+    return 0u;
+}
+
+/* Stock fn_01e3cd22: [g_ram_4e74]=r0. */
+void fn_01e3cd22(uint32_t v)
+{
+    *(volatile uint32_t *)(void *)g_ram_4e74 = v;
+}
+
+/* Stock fn_01e00b7e: return g_ram_24d4[0]==0. */
+uint32_t fn_01e00b7e(void) { return g_ram_24d4[0] == 0u ? 1u : 0u; }
+
+/* Stock fn_01e036d8: return g_ram_38b0[7]==0. */
+uint32_t fn_01e036d8(void) { return g_ram_38b0[7] == 0u ? 1u : 0u; }
+
+/* Stock fn_01e042be: clear h[+2]/[+4] and b[+12]/[+0] of g_ram_4548. */
+void fn_01e042be(void)
+{
+    volatile uint8_t *p = (volatile uint8_t *)(void *)g_ram_4548;
+
+    *(volatile uint16_t *)(void *)(p + 2) = 0;
+    *(volatile uint16_t *)(void *)(p + 4) = 0;
+    p[12] = 0;
+    p[0] = 0;
+}
+void tk5_crc_obj_clear_05700(void) __attribute__((alias("fn_01e042be")));
+
+/* Stock fn_01e1271e: return ((uint16_t)(v-1) < 127). */
+uint32_t fn_01e1271e(uint32_t v)
+{
+    return ((uint16_t)(v - 1u) < 127u) ? 1u : 0u;
+}
 #endif /* !TK5_HOST_TEST */
