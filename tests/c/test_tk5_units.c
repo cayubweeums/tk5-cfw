@@ -626,6 +626,51 @@ static void test_sensors_measure_wear_host(void)
 }
 
 /* =========================================================================
+ * 6g. LIVE TX framing + HR monitor (Slice 3.3)
+ * ========================================================================= */
+static void test_sensors_live_hrmon_host(void)
+{
+    uint8_t hdr[8];
+    uint8_t pay[2];
+
+    EXPECT_TRUE(tk5_live_ftype_name(TK5_LIVE_FTYPE_HR) != NULL);
+    EXPECT_TRUE(tk5_live_ftype_name(TK5_LIVE_FTYPE_SPO2) != NULL);
+    EXPECT_TRUE(tk5_live_ftype_name(TK5_LIVE_FTYPE_BP_HRV) != NULL);
+    EXPECT_TRUE(tk5_live_ftype_name(TK5_LIVE_FTYPE_STRESS) != NULL);
+    EXPECT_TRUE(tk5_live_ftype_name(0u) == NULL);
+
+    EXPECT_EQ_INT(tk5_live_hdr_fill(NULL, 8u, 1u, 7u), -1);
+    EXPECT_EQ_INT(tk5_live_hdr_fill(hdr, 3u, 1u, 7u), -1);
+    memset(hdr, 0xff, sizeof(hdr));
+    EXPECT_EQ_INT(tk5_live_hdr_fill(hdr, sizeof(hdr), 1u, (uint8_t)TK5_LIVE_LEN_HR), 0);
+    EXPECT_EQ_U32(hdr[0], 6u);
+    EXPECT_EQ_U32(hdr[1], 1u);
+    EXPECT_EQ_U32(hdr[2], TK5_LIVE_LEN_HR);
+    EXPECT_EQ_U32(hdr[3], 0u);
+
+    EXPECT_EQ_INT(tk5_live_hr_ready_to_tx(30u, 0u), 0);
+    EXPECT_EQ_INT(tk5_live_hr_ready_to_tx(31u, 0u), 1);
+    EXPECT_EQ_INT(tk5_live_hr_ready_to_tx(80u, 2u), 1);
+    EXPECT_EQ_INT(tk5_live_hr_ready_to_tx(80u, 3u), 0);
+
+    tk5_hrmon_payload(1u, 15u, pay);
+    EXPECT_EQ_U32(pay[0], 1u);
+    EXPECT_EQ_U32(pay[1], 15u);
+    tk5_hrmon_payload(0u, 5u, pay);
+    EXPECT_EQ_U32(pay[0], 0u);
+    EXPECT_EQ_U32(pay[1], 5u);
+
+    EXPECT_EQ_U32(tk5_hrmon_apply_flags(0u, 1u) & TK5_SENSOR_HRMON_FLAG_BIT,
+                  TK5_SENSOR_HRMON_FLAG_BIT);
+    EXPECT_EQ_U32(tk5_hrmon_apply_flags(TK5_SENSOR_HRMON_FLAG_BIT, 0u) &
+                      TK5_SENSOR_HRMON_FLAG_BIT,
+                  0u);
+
+    EXPECT_EQ_INT(tk5_spo2mon_unsupported_status(0u), 0);
+    EXPECT_EQ_INT(tk5_spo2mon_unsupported_status(TK5_SENSOR_STATUS_UNSUPPORTED), 1);
+}
+
+/* =========================================================================
  * 7. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
  * ========================================================================= */
 static void test_sleep_tags_records_and_midsleep(void)
@@ -910,6 +955,7 @@ int main(void)
     RUN_TEST(test_sensors_i2c_host);
     RUN_TEST(test_sensors_led_meas_host);
     RUN_TEST(test_sensors_measure_wear_host);
+    RUN_TEST(test_sensors_live_hrmon_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);

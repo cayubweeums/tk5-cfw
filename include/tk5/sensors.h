@@ -228,6 +228,16 @@ uint16_t tk5_meas_mask_apply(uint16_t mask, uint8_t mtype, int set_bit);
 int      tk5_sleep_wear_abandoned(uint8_t abandon_flag);
 int      tk5_charge_wear_failed(uint32_t query_rc);
 
+/* LIVE TX 0x06xx framing (src/sensors/live.c). */
+const char *tk5_live_ftype_name(uint16_t ftype);
+int         tk5_live_hdr_fill(uint8_t *buf, uint32_t buflen, uint8_t lo, uint8_t len);
+int         tk5_live_hr_ready_to_tx(uint8_t hr_bpm, uint8_t tick);
+
+/* Auto-HR 0x010C / SpO2 mon ACK (src/sensors/hrmon.c). */
+void     tk5_hrmon_payload(uint8_t enable, uint8_t minutes, uint8_t out[2]);
+uint32_t tk5_hrmon_apply_flags(uint32_t flags38, uint8_t enable);
+int      tk5_spo2mon_unsupported_status(uint8_t status);
+
 /* -------------------------------------------------------------------------
  * Phase 3 C module declarations
  * ------------------------------------------------------------------------- */
