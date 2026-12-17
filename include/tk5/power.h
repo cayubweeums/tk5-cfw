@@ -650,6 +650,9 @@ void fn_01e2fd74(uint32_t u16, uint32_t b4, void *obj6, uint32_t w11); /* REPLAC
 void tk5_fatfs_pkt_sp_fill14(uint32_t u16, uint32_t b4, void *obj6, uint32_t w11);
 tk5_u32x2 fn_01e2b68a(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 mul */
 void fn_01e2b8cc(void); /* REPLACE: inert mid-entry of 2b68a */
+tk5_u32x2 fn_01e2a9fe(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 add */
+void fn_01e2acac(void); /* REPLACE: inert mid-entry of 2a9fe */
+void fn_01e2acc0(void); /* REPLACE: inert mid-entry of 2a9fe */
 #endif
 
 #ifdef __cplusplus
