@@ -1045,4 +1045,86 @@ void fn_01e13d70(void)
     *(volatile uint32_t *)(void *)(g_ram_3ab0 + 8) =
         (uint32_t)(uintptr_t)&fn_01e1235e;
 }
+
+/* Stock fn_01e2f984: b[[g_ram_1104]+320] = r0. */
+void fn_01e2f984(uint32_t v)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+
+    obj[320] = (uint8_t)v;
+}
+
+/* Stock fn_01e157ac: LE u16 from bytes at base+off. */
+uint32_t fn_01e157ac(uint8_t *base, uint32_t off)
+{
+    const uint8_t *p = base + off;
+
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8);
+}
+
+/* Stock fn_01e137a8: install three cbs into g_ram_7350. */
+extern void fn_01e1229a(void);
+extern void fn_01e122c4(void);
+
+void fn_01e137a8(void)
+{
+    volatile uint32_t *t = (volatile uint32_t *)(void *)g_ram_7350;
+
+    t[0] = (uint32_t)(uintptr_t)&fn_01e1229a;
+    t[1] = (uint32_t)(uintptr_t)&fn_01e122a4;
+    *(volatile uint32_t *)(void *)(g_ram_7350 + 16) =
+        (uint32_t)(uintptr_t)&fn_01e122c4;
+}
+
+/* Stock fn_01e12e78: return bit5 of P11_SYS_1F53. */
+uint32_t fn_01e12e78(void)
+{
+    const uint8_t v =
+        *(const volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F53;
+
+    return (uint32_t)((v >> 5) & 1u);
+}
+
+/* Stock fn_01e1302e: OR bit6 into P11_SYS_1F08. */
+void fn_01e1302e(void)
+{
+    volatile uint8_t *p =
+        (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F08;
+
+    *p = (uint8_t)(*p | 64u);
+}
+
+/* Stock fn_01e1303c: clear bit4 of P11_SYS_1F08. */
+void fn_01e1303c(void)
+{
+    volatile uint8_t *p =
+        (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F08;
+
+    *p = (uint8_t)(*p & (uint8_t)~16u);
+}
+
+/* Stock fn_01e130f2: store 28,0 into P11_SYS_1F08[+0/+1]. */
+void fn_01e130f2(void)
+{
+    volatile uint8_t *p =
+        (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F08;
+
+    p[0] = 28u;
+    p[1] = 0u;
+}
+
+/* Stock fn_01e1378e: clear P33_REG_17C8. */
+void fn_01e1378e(void)
+{
+    *(volatile uint8_t *)(uintptr_t)AC632N_MMIO_P33_REG_17C8 = 0u;
+}
+
+/* Stock fn_01e1379a: clear bit3 of P33_REG_1812. */
+void fn_01e1379a(void)
+{
+    volatile uint8_t *p =
+        (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P33_REG_1812;
+
+    *p = (uint8_t)(*p & (uint8_t)~8u);
+}
 #endif /* !TK5_HOST_TEST */

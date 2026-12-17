@@ -309,6 +309,15 @@ void fn_01e0cbea(uint32_t *obj, uint32_t v); /* REPLACE: init obj if v!=0 */
 uint32_t fn_01e02cf4(uint32_t unused, uint32_t mode, uint32_t addend); /* REPLACE: accum store */
 void fn_01e13d60(void); /* REPLACE: [g_ram_3ab0+12]=&fn_01e12304 */
 void fn_01e13d70(void); /* REPLACE: [g_ram_3ab0+8]=&fn_01e1235e */
+void fn_01e2f984(uint32_t v); /* REPLACE: b[[g_ram_1104]+320]=r0 */
+uint32_t fn_01e157ac(uint8_t *base, uint32_t off); /* REPLACE: LE u16 pack */
+void fn_01e137a8(void); /* REPLACE: install cbs into g_ram_7350 */
+uint32_t fn_01e12e78(void); /* REPLACE: bit5 of P11_SYS_1F53 */
+void fn_01e1302e(void); /* REPLACE: OR bit6 P11_SYS_1F08 */
+void fn_01e1303c(void); /* REPLACE: clear bit4 P11_SYS_1F08 */
+void fn_01e130f2(void); /* REPLACE: store 28,0 to P11_SYS_1F08 */
+void fn_01e1378e(void); /* REPLACE: clear P33_REG_17C8 */
+void fn_01e1379a(void); /* REPLACE: clear bit3 P33_REG_1812 */
 #endif
 
 #ifdef __cplusplus

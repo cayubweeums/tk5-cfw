@@ -254,6 +254,7 @@ extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
 extern uint8_t g_ram_0b6c[]; /* crypto cfg blob addr (fn_01e42c7e) */
 extern uint8_t g_ram_1fc0[]; /* btstack/FatFS BSS1 base (fn_01e2f438 +533) */
 extern uint8_t g_ram_10cc[]; /* FatFS halfword slot (fn_01e2f40e) */
+extern uint8_t g_ram_1104[]; /* object pointer slot (fn_01e2f984) */
 extern uint8_t g_ram_1148[]; /* algo table1148 gate/half (fn_01e3c904) */
 extern uint8_t g_ram_1548[]; /* algo slot cb word (fn_01e3ca18) */
 extern uint8_t g_ram_1608[]; /* btctrler halfword slot (fn_01e410ba) */
@@ -292,6 +293,7 @@ extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
+extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
 
 #ifdef __cplusplus
 }
