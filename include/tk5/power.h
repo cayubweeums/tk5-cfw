@@ -653,6 +653,9 @@ void fn_01e2b8cc(void); /* REPLACE: inert mid-entry of 2b68a */
 tk5_u32x2 fn_01e2a9fe(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 add */
 void fn_01e2acac(void); /* REPLACE: inert mid-entry of 2a9fe */
 void fn_01e2acc0(void); /* REPLACE: inert mid-entry of 2a9fe */
+tk5_u32x2 fn_01e2b094(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 div */
+void fn_01e2b356(void); /* REPLACE: inert mid-entry of 2b094 */
+void fn_01e2b390(void); /* REPLACE: inert mid-entry of 2b094 */
 #endif
 
 #ifdef __cplusplus

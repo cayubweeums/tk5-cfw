@@ -7357,4 +7357,100 @@ tk5_u32x2 fn_01e2a9fe(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi
         }
     }
 }
+
+/* Stock fn_01e2b356 / fn_01e2b390: internal special/subnormal blocks folded into
+ * fn_01e2b094 (gates tu05.S:279, :311). */
+void fn_01e2b356(void) {}
+void fn_01e2b390(void) {}
+
+/* Stock fn_01e2b094: IEEE64 div (__divdf3) with OEM flush-underflow via tipped
+ * fn_01e2acd4 (gate tu05.S:8; dissolves whole 10_text1_tu05.S). */
+tk5_u32x2 fn_01e2b094(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+{
+    uint32_t sign = (a_hi ^ b_hi) & 2147483648u;
+    uint32_t a_abs_hi = a_hi & 2147483647u;
+    uint32_t b_abs_hi = b_hi & 2147483647u;
+    int32_t a_exp = (int32_t)((a_hi >> 20) & 2047u);
+    int32_t b_exp = (int32_t)((b_hi >> 20) & 2047u);
+    const uint32_t inf_hi = 2146435072u;
+    uint32_t a_frac_lo = a_lo;
+    uint32_t a_frac_hi = a_hi & 1048575u;
+    uint32_t b_frac_lo = b_lo;
+    uint32_t b_frac_hi = b_hi & 1048575u;
+
+    if (a_exp == 0 || a_exp == 2047 || b_exp == 0 || b_exp == 2047) {
+        if (a_abs_hi > inf_hi || (a_abs_hi == inf_hi && a_lo != 0u))
+            return tip_u32x2(a_lo, a_hi | 524288u);
+        if (b_abs_hi > inf_hi || (b_abs_hi == inf_hi && b_lo != 0u))
+            return tip_u32x2(b_lo, b_hi | 524288u);
+        if (a_abs_hi == inf_hi && a_lo == 0u) {
+            if (b_abs_hi == inf_hi && b_lo == 0u)
+                return tip_u32x2(0u, 2146959360u);
+            return tip_u32x2(0u, sign | inf_hi);
+        }
+        if (b_abs_hi == inf_hi && b_lo == 0u)
+            return tip_u32x2(0u, sign);
+        if ((a_lo | a_abs_hi) == 0u) {
+            if ((b_lo | b_abs_hi) == 0u)
+                return tip_u32x2(0u, 2146959360u);
+            return tip_u32x2(0u, sign);
+        }
+        if ((b_lo | b_abs_hi) == 0u)
+            return tip_u32x2(0u, sign | inf_hi);
+        if (a_exp == 0) {
+            uint32_t pair[2] = { a_frac_lo, a_frac_hi };
+            a_exp = (int32_t)fn_01e2acd4(pair);
+            a_frac_lo = pair[0];
+            a_frac_hi = pair[1];
+        }
+        if (b_exp == 0) {
+            uint32_t pair[2] = { b_frac_lo, b_frac_hi };
+            b_exp = (int32_t)fn_01e2acd4(pair);
+            b_frac_lo = pair[0];
+            b_frac_hi = pair[1];
+        }
+    }
+
+    {
+        uint32_t rem_lo = a_frac_lo;
+        uint32_t rem_hi = a_frac_hi | 1048576u;
+        uint32_t bm_lo = b_frac_lo;
+        uint32_t bm_hi = b_frac_hi | 1048576u;
+        int32_t out_exp = a_exp - b_exp + 1023;
+        uint32_t q_lo = 0u, q_hi = 0u;
+        uint32_t i;
+
+        if (rem_hi < bm_hi || (rem_hi == bm_hi && rem_lo < bm_lo)) {
+            rem_hi = (rem_hi << 1) | (rem_lo >> 31);
+            rem_lo <<= 1;
+            out_exp -= 1;
+        }
+        if (out_exp >= 2047)
+            return tip_u32x2(0u, sign | inf_hi);
+        if (out_exp <= 0)
+            return tip_u32x2(0u, sign);
+
+        for (i = 0u; i < 53u; i++) {
+            q_hi = (q_hi << 1) | (q_lo >> 31);
+            q_lo <<= 1;
+            if (rem_hi > bm_hi || (rem_hi == bm_hi && rem_lo >= bm_lo)) {
+                uint32_t borrow = (rem_lo < bm_lo) ? 1u : 0u;
+                rem_lo -= bm_lo;
+                rem_hi -= bm_hi + borrow;
+                q_lo |= 1u;
+            }
+            rem_hi = (rem_hi << 1) | (rem_lo >> 31);
+            rem_lo <<= 1;
+        }
+
+        {
+            uint32_t inc = (rem_hi > bm_hi || (rem_hi == bm_hi && rem_lo > bm_lo)) ? 1u : 0u;
+            uint32_t out_hi = (q_hi & 1048575u) | ((uint32_t)out_exp << 20);
+            uint32_t out_lo = q_lo + inc;
+            if (out_lo < q_lo)
+                out_hi += 1u;
+            return tip_u32x2(out_lo, sign | out_hi);
+        }
+    }
+}
 #endif /* !TK5_HOST_TEST */
