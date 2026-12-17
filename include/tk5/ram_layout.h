@@ -250,6 +250,7 @@ extern uint8_t __rom_high_end[];
  * (use these linker symbols in lifted C instead of raw hex address casts). */
 extern uint8_t g_ram_0a74[]; /* VFS scale word (fn_01e32676) */
 extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
+extern uint8_t g_ram_0ad5[]; /* spo2/sleep hour window bytes (fn_01e21f10) */
 extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
 extern uint8_t g_ram_0b6c[]; /* crypto cfg blob addr (fn_01e42c7e) */
 extern uint8_t g_ram_0c90[]; /* FatFS obj ptr slot (fn_01e2a98a) */

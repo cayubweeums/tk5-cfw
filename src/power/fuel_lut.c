@@ -2373,4 +2373,47 @@ void fn_01e32314(void *node, void *sentinel)
 }
 void tk5_settime_list_insert_key24(void *node, void *sentinel)
     __attribute__((alias("fn_01e32314")));
+
+/* Stock fn_01e21f10: hour-of-day window gate; secondary writes g_ram_3ab0 bank. */
+uint32_t fn_01e21f10(uint32_t ts)
+{
+    uint8_t *cfg = g_ram_0ad5;
+    uint32_t h0 = cfg[0];
+    uint32_t h1 = cfg[1];
+    uint32_t hour = (ts % 86400u) / 3600u;
+    uint8_t *slot;
+    uint32_t w0;
+    uint32_t w1;
+    uint32_t in;
+
+    if (h1 > h0) {
+        if (hour < h1 && hour >= h0)
+            return 1u;
+    } else {
+        if (hour < h1 || hour >= h0)
+            return 1u;
+    }
+
+    slot = *(uint8_t **)(void *)(g_ram_3ab0 + 236) + 239;
+    if (slot[0] == 0u)
+        return 0u;
+
+    w0 = cfg[2];
+    w1 = cfg[3];
+    if (w1 > w0) {
+        if (hour >= w1)
+            in = 0u;
+        else if (hour >= w0)
+            in = 1u;
+        else
+            in = 0u;
+    } else {
+        if (hour < w1 || hour >= w0)
+            in = 1u;
+        else
+            in = 0u;
+    }
+    slot[2] = (uint8_t)in;
+    return in;
+}
 #endif /* !TK5_HOST_TEST */
