@@ -510,6 +510,11 @@ void fn_01e2cad8(void *node); /* REPLACE: 2cac4(g_ram_1fc4, node) */
 void fn_01e2cd08(void); /* REPLACE: install 0109c cb then 2cac4 */
 uint32_t fn_01e21bce(void); /* REPLACE: return 0 (tip-only inbound) */
 uint32_t fn_01e33bae(void); /* REPLACE: return 0 (tip-only inbound) */
+void fn_01e2fb36(void *node); /* REPLACE: 2cac4(*g_ram_1104+396, node) */
+void fn_01e2fb48(void); /* REPLACE: install 00be6 cb then 2fb36 */
+uint32_t fn_01e2bd84(uint32_t d); /* REPLACE: float60 prep clz/mantissa */
+uint32_t tk5_algo_f60_prep(uint32_t d); /* alias of fn_01e2bd84 */
+uint32_t fn_01e0cbd2(void); /* REPLACE: tipcall 32676 then 2bd84 */
 #endif
 
 #ifdef __cplusplus

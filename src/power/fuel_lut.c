@@ -3689,4 +3689,62 @@ uint32_t fn_01e33bae(void)
 {
     return 0u;
 }
+
+/* Stock fn_01e2fb36: tip-call 2cac4(*g_ram_1104+396, node). */
+void fn_01e2fb36(void *node)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+
+    fn_01e2cac4((void **)(void *)(obj + 396), node);
+}
+
+/* Stock fn_01e2fb48: [obj+392]=&fn_01e00be6; tip-call 2fb36(obj+388). */
+void fn_01e00be6(void);
+void fn_01e2fb48(void)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+
+    *(uint32_t *)(void *)(obj + 392) =
+        (uint32_t)(uintptr_t)fn_01e00be6;
+    fn_01e2fb36((void *)(obj + 388));
+}
+
+/* Stock fn_01e2bd84: integer→IEEE-ish float60 prep (soft draft). */
+uint32_t fn_01e2bd84(uint32_t d)
+{
+    uint32_t r1, r2, r3, r4;
+
+    if (d == 0u)
+        return 0u;
+    r1 = (uint32_t)__builtin_clz(d);
+    r1 ^= 31u;
+    if (r1 > 23u) {
+        r2 = 55u - r1;
+        r3 = d << r2;
+        r2 = 1u;
+        if (!(r3 > 0x80000000u))
+            r2 = 0u;
+        r4 = r1 - 23u;
+        d >>= r4;
+        r4 = (r2 + d) & 1u;
+        if (r3 != 0x80000000u)
+            r4 = 0u;
+        d ^= 0x800000u;
+        d = d + r2 + r4;
+    } else {
+        r2 = 23u - r1;
+        d <<= r2;
+        d ^= 0x800000u;
+    }
+    r1 <<= 23;
+    return d + r1 + 0x3F800000u;
+}
+uint32_t tk5_algo_f60_prep(uint32_t d) __attribute__((alias("fn_01e2bd84")));
+
+/* Stock fn_01e0cbd2: tip-call 32676 then tip-call 2bd84 (r0 from 32676). */
+uint32_t fn_01e32676(void);
+uint32_t fn_01e0cbd2(void)
+{
+    return fn_01e2bd84(fn_01e32676());
+}
 #endif /* !TK5_HOST_TEST */
