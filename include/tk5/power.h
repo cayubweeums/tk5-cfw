@@ -608,6 +608,12 @@ uint32_t fn_01e27408(uint32_t x); /* REPLACE: trampoline → 2741c */
 void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out); /* REPLACE: slot→0cc0c */
 uint32_t fn_01e2703e(uint32_t x); /* REPLACE: log-poly then /const via 2b3c2 */
 void fn_01e24da6(void); /* REPLACE: IMU sleep SpO2 gate via 1ad62 */
+typedef struct {
+    uint32_t lo;
+    uint32_t hi;
+} tk5_u32x2;
+tk5_u32x2 fn_01e2babe(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi,
+                      uint32_t *rem); /* REPLACE: udivmoddi4 dual-out */
 #endif
 
 #ifdef __cplusplus

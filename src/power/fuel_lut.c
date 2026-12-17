@@ -6338,4 +6338,166 @@ void fn_01e24da6(void)
     }
     (void)fn_01e1ad62(obj + 68u, 0u, 5u, a164, arg);
 }
+
+/* Stock fn_01e2babe: unsigned 64-bit divmod (libgcc softfloat helper).
+ * Gate asm/reloc/10_text1_tu10.S:3. Dual-return quot in r0:r1 via tk5_u32x2;
+ * optional rem[0]/rem[1]. No uint64_t/libgcc. */
+static uint32_t tip_clz32(uint32_t x)
+{
+    return x ? (uint32_t)__builtin_clz(x) : 32u;
+}
+
+static uint32_t tip_ctz_pow2(uint32_t d)
+{
+    return 32u - tip_clz32((d - 1u) & ~d);
+}
+
+static tk5_u32x2 tip_u32x2(uint32_t lo, uint32_t hi)
+{
+    tk5_u32x2 v;
+
+    v.lo = lo;
+    v.hi = hi;
+    return v;
+}
+
+static void tip_store_rem(uint32_t *rem, uint32_t lo, uint32_t hi)
+{
+    if (rem) {
+        rem[0] = lo;
+        rem[1] = hi;
+    }
+}
+
+tk5_u32x2 fn_01e2babe(uint32_t n_lo, uint32_t n_hi,
+                      uint32_t d_lo, uint32_t d_hi,
+                      uint32_t *rem)
+{
+    uint32_t q_lo;
+    uint32_t q_hi;
+    uint32_t r_lo;
+    uint32_t r_hi;
+    uint32_t sr;
+    uint32_t sh;
+    uint32_t carry;
+    uint32_t sr0;
+
+    if (n_hi == 0u) {
+        if (d_hi == 0u) {
+            if (d_lo == 0u) {
+                tip_store_rem(rem, 0u, 0u);
+                return tip_u32x2(0u, 0u);
+            }
+            tip_store_rem(rem, n_lo % d_lo, 0u);
+            return tip_u32x2(n_lo / d_lo, 0u);
+        }
+        tip_store_rem(rem, n_lo, 0u);
+        return tip_u32x2(0u, 0u);
+    }
+
+    if (d_lo == 0u) {
+        if (d_hi == 0u) {
+            tip_store_rem(rem, 0u, 0u);
+            return tip_u32x2(0u, 0u);
+        }
+        if (n_lo == 0u) {
+            tip_store_rem(rem, 0u, n_hi % d_hi);
+            return tip_u32x2(n_hi / d_hi, 0u);
+        }
+        if ((d_hi & (d_hi - 1u)) == 0u) {
+            tip_store_rem(rem, n_lo, n_hi & (d_hi - 1u));
+            return tip_u32x2(n_hi >> tip_ctz_pow2(d_hi), 0u);
+        }
+        sr0 = tip_clz32(d_hi) - tip_clz32(n_hi);
+        if ((int32_t)sr0 >= 31) {
+            tip_store_rem(rem, n_lo, n_hi);
+            return tip_u32x2(0u, 0u);
+        }
+        sr = sr0 + 1u;
+        sh = 32u - sr;
+        q_lo = 0u;
+        q_hi = n_lo << sh;
+        r_hi = n_hi >> sr;
+        r_lo = (n_hi << sh) | (n_lo >> sr);
+    } else if (d_hi == 0u) {
+        if ((d_lo & (d_lo - 1u)) == 0u) {
+            tip_store_rem(rem, n_lo & (d_lo - 1u), 0u);
+            if (d_lo == 1u)
+                return tip_u32x2(n_lo, n_hi);
+            sr = tip_ctz_pow2(d_lo);
+            sh = 32u - sr;
+            q_hi = n_hi >> sr;
+            q_lo = (n_hi << sh) | (n_lo >> sr);
+            return tip_u32x2(q_lo, q_hi);
+        }
+        sr = 1u + 32u + tip_clz32(d_lo) - tip_clz32(n_hi);
+        if (sr == 32u) {
+            q_lo = 0u;
+            q_hi = n_lo;
+            r_hi = 0u;
+            r_lo = n_hi;
+        } else if (sr < 32u) {
+            sh = 32u - sr;
+            q_lo = 0u;
+            q_hi = n_lo << sh;
+            r_hi = n_hi >> sr;
+            r_lo = (n_hi << sh) | (n_lo >> sr);
+        } else {
+            sh = 64u - sr;
+            q_lo = n_lo << sh;
+            q_hi = (n_hi << sh) | (n_lo >> (sr - 32u));
+            r_hi = 0u;
+            r_lo = n_hi >> (sr - 32u);
+        }
+    } else {
+        sr0 = tip_clz32(d_hi) - tip_clz32(n_hi);
+        if ((int32_t)sr0 >= 32) {
+            tip_store_rem(rem, n_lo, n_hi);
+            return tip_u32x2(0u, 0u);
+        }
+        sr = sr0 + 1u;
+        q_lo = 0u;
+        if (sr == 32u) {
+            q_hi = n_lo;
+            r_hi = 0u;
+            r_lo = n_hi;
+        } else {
+            sh = 32u - sr;
+            q_hi = n_lo << sh;
+            r_hi = n_hi >> sr;
+            r_lo = (n_hi << sh) | (n_lo >> sr);
+        }
+    }
+
+    carry = 0u;
+    while (sr > 0u) {
+        uint32_t new_r_hi = (r_hi << 1) | (r_lo >> 31);
+        uint32_t new_r_lo = (r_lo << 1) | (q_hi >> 31);
+        uint32_t new_q_hi = (q_hi << 1) | (q_lo >> 31);
+        uint32_t new_q_lo = (q_lo << 1) | carry;
+        uint32_t d1_lo = d_lo - 1u;
+        uint32_t d1_hi = d_hi - (d_lo == 0u ? 1u : 0u);
+        uint32_t sub_borrow = d1_lo < new_r_lo ? 1u : 0u;
+        uint32_t sub_hi = d1_hi - new_r_hi - sub_borrow;
+        uint32_t s = sub_hi >> 31;
+        uint32_t sub_d_lo = s ? d_lo : 0u;
+        uint32_t sub_d_hi = s ? d_hi : 0u;
+        uint32_t rb = new_r_lo < sub_d_lo ? 1u : 0u;
+
+        r_lo = new_r_lo - sub_d_lo;
+        r_hi = new_r_hi - sub_d_hi - rb;
+        q_lo = new_q_lo;
+        q_hi = new_q_hi;
+        carry = s;
+        sr -= 1u;
+    }
+
+    {
+        uint32_t out_lo = (q_lo << 1) | carry;
+        uint32_t out_hi = (q_hi << 1) | (q_lo >> 31);
+
+        tip_store_rem(rem, r_lo, r_hi);
+        return tip_u32x2(out_lo, out_hi);
+    }
+}
 #endif /* !TK5_HOST_TEST */
