@@ -323,6 +323,12 @@ uint32_t fn_01e1bddc(uint32_t *obj); /* REPLACE: obj[2]-obj[1] */
 uint32_t fn_01e1dac6(void); /* REPLACE: clear g_ram_46f0 fields; return 0 */
 uint32_t fn_01e26e9e(void); /* REPLACE: clear [g_ram_3ab0+336]; return 0 */
 uint32_t fn_01e2703a(uint32_t v); /* REPLACE: clear sign bit */
+uint32_t fn_01e2a97a(uint32_t a, uint32_t b); /* REPLACE: insert sign bit */
+uint32_t fn_01e2a982(uint32_t v); /* REPLACE: abs */
+void fn_01e2a98a(uint32_t v); /* REPLACE: store via *g_ram_0c90 */
+void tk5_fatfs_c90_store_a98a(uint32_t v); /* alias of fn_01e2a98a */
+uint32_t fn_01e2bfc4(uint8_t *base, uint32_t off); /* REPLACE: LE u16 pack */
+void fn_01e2c5b6(uint8_t *obj, uint32_t v); /* REPLACE: BE store u32 @+12 */
 #endif
 
 #ifdef __cplusplus

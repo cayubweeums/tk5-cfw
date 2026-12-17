@@ -1160,4 +1160,45 @@ uint32_t fn_01e2703a(uint32_t v)
 {
     return v & 0x7fffffffu;
 }
+
+/* Stock fn_01e2a97a: insert sign of r1 into bit31 of r0. */
+uint32_t fn_01e2a97a(uint32_t a, uint32_t b)
+{
+    return (a & 0x7fffffffu) | ((b >> 31) << 31);
+}
+
+/* Stock fn_01e2a982: abs via (v+(v>>>31))^(v>>>31). */
+uint32_t fn_01e2a982(uint32_t v)
+{
+    uint32_t s = v >> 31;
+
+    return (v + s) ^ s;
+}
+
+/* Stock fn_01e2a98a: [obj+168]=0; [obj+164]=r0 via *g_ram_0c90. */
+void fn_01e2a98a(uint32_t v)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_0c90;
+
+    *(volatile uint32_t *)(void *)(obj + 168) = 0u;
+    *(volatile uint32_t *)(void *)(obj + 164) = v;
+}
+void tk5_fatfs_c90_store_a98a(uint32_t v) __attribute__((alias("fn_01e2a98a")));
+
+/* Stock fn_01e2bfc4: LE u16 from bytes at base+off. */
+uint32_t fn_01e2bfc4(uint8_t *base, uint32_t off)
+{
+    const uint8_t *p = base + off;
+
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8);
+}
+
+/* Stock fn_01e2c5b6: BE store u32 into obj[+12..+15]. */
+void fn_01e2c5b6(uint8_t *obj, uint32_t v)
+{
+    obj[12] = (uint8_t)(v >> 24);
+    obj[13] = (uint8_t)(v >> 16);
+    obj[14] = (uint8_t)(v >> 8);
+    obj[15] = (uint8_t)v;
+}
 #endif /* !TK5_HOST_TEST */
