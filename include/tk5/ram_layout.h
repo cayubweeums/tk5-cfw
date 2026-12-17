@@ -333,6 +333,8 @@ extern uint8_t g_ram_4e55[]; /* BT RF 8-rail LDO trim blob (15 B, syscfg ID 93) 
 extern uint8_t g_ram_4e64[]; /* BT RF sleep save ptr (1020 B ANA/WL/RF regs) */
 extern uint8_t g_ram_4e68[]; /* BT RF sleep save ptr (352 B BLE baseband regs) */
 extern uint8_t g_ram_4e70[]; /* active HCI H4 transport ops vtable ptr */
+extern uint8_t g_ram_33c4[]; /* sys_timer/usr_timer static node pool (10x32 B) */
+extern uint8_t g_ram_3d54[]; /* sys_timer dual list head (16 B) */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_536d[]; /* crypto slot table (fn_01e426aa) */
