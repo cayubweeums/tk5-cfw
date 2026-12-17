@@ -173,6 +173,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "ble_glue.c",
         "board_adc_pwr.c",
         "board_sys.c",
+        "board_hal_pmu.c",
         "userlog_fs.c",
         "rcsp_ota.c",
         "ycbt_cmd_sys.c",
