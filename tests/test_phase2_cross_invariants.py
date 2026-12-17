@@ -185,6 +185,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "hrm_algo_core.c",
         "hrm_filter.c",
         "hrv_fft.c",
+        "spo2_algo_core.c",
         "spo2_algo_tail.c",
     }
     c_srcs = [p for p in discovered if p.name in tip_names]
