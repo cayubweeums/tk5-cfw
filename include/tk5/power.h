@@ -546,6 +546,9 @@ uint32_t fn_01e2b95c(uint32_t a, uint32_t b); /* REPLACE: IEEE float32 mul */
 uint32_t fn_01e2ba9a(uint32_t v); /* REPLACE: softfloat mul epilogue return */
 uint32_t tk5_algo_f60_op_7226(uint32_t a, uint32_t b); /* alias of 2b95c */
 uint32_t fn_01e2afae(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 either-NaN */
+uint32_t fn_01e04076(void); /* REPLACE: rtc epoch → g_ram_38b0+268 */
+uint32_t fn_01e04088(void); /* REPLACE: load g_ram_38b0+268 (dissolves goto from 04076) */
+void fn_01e0c47c(void); /* REPLACE: 10-min charge pulse via 04076/09590 */
 #endif
 
 #ifdef __cplusplus

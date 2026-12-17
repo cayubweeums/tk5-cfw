@@ -4334,4 +4334,35 @@ uint32_t fn_01e2afae(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
 {
     return (uint32_t)(tk5_ieee64_isnan(a_lo, a_hi) | tk5_ieee64_isnan(b_lo, b_hi));
 }
+
+/* Stock fn_01e04088: return cached epoch @ g_ram_38b0+268. */
+uint32_t fn_01e04088(void)
+{
+    return *(volatile uint32_t *)(void *)(g_ram_38b0 + 268);
+}
+
+/* Stock fn_01e04076 / tk5_settime_prior: store rtc epoch or fall through to 04088. */
+uint32_t fn_01e04076(void)
+{
+    uint32_t ts = fn_01e03cf6();
+
+    if (ts == 0u)
+        return fn_01e04088();
+    *(volatile uint32_t *)(void *)(g_ram_38b0 + 268) = ts;
+    return ts;
+}
+uint32_t tk5_settime_prior(void) __attribute__((alias("fn_01e04076")));
+
+/* Stock fn_01e0c47c: every 10 minutes of uptime, tip-call charge flag 09590. */
+void fn_01e0c47c(void)
+{
+    uint32_t ts = fn_01e04076();
+    uint8_t flag = *(const volatile uint8_t *)(const void *)(g_ram_29d8 + 1608);
+
+    if (flag == 0u)
+        return;
+    if (((ts / 60u) % 10u) != 0u)
+        return;
+    fn_01e09590();
+}
 #endif /* !TK5_HOST_TEST */
