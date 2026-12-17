@@ -557,6 +557,10 @@ uint32_t fn_01e1821c(void); /* REPLACE: return 0 (pair with 1820a) */
 uint32_t fn_01e1820a(void); /* REPLACE: indirect fn @g_ram_3ab0[+184]+204 */
 uint32_t fn_01e182d8(void); /* REPLACE: return 0 (pair with 182c6) */
 uint32_t fn_01e182c6(void); /* REPLACE: indirect fn @g_ram_3ab0[+184]+200 */
+uint32_t fn_01e2ad0c(uint32_t a, uint32_t b); /* REPLACE: IEEE float32 add */
+uint32_t fn_01e2baa6(uint32_t a, uint32_t b); /* REPLACE: float32 sub via 2ad0c */
+uint32_t fn_01e2ae64(uint32_t a, uint32_t b); /* REPLACE stub: mid-entry folded */
+uint32_t fn_01e2ae6c(uint32_t a, uint32_t b); /* REPLACE stub: mid-entry folded */
 #endif
 
 #ifdef __cplusplus

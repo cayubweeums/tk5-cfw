@@ -4458,4 +4458,167 @@ uint32_t fn_01e182c6(void)
         return fn_01e182d8();
     return fn();
 }
+
+/* Stock fn_01e2ad0c: IEEE float32 add (softfloat). Epilogue mid-entries folded. */
+uint32_t fn_01e2ad0c(uint32_t a, uint32_t b)
+{
+    uint32_t abs_a = a & 0x7fffffffu;
+    uint32_t abs_b = b & 0x7fffffffu;
+    uint32_t larger;
+    uint32_t smaller;
+    uint32_t mant_l;
+    uint32_t mant_s;
+    uint32_t mant_l_raw;
+    int32_t exp_l;
+    int32_t exp_s;
+    int32_t exp_diff;
+    int32_t exp;
+    uint32_t sign_xor;
+    uint32_t aligned;
+    uint32_t result_mant;
+    uint32_t sign;
+    uint32_t grs;
+    uint32_t round_up;
+    uint32_t packed;
+    uint32_t tie;
+
+    if ((abs_a - 1u) > 0x7f7ffffeu || (abs_b - 1u) >= 0x7f7fffffu) {
+        if (abs_a >= 0x7f800001u)
+            return a | 0x400000u;
+        if (abs_b >= 0x7f800001u)
+            return b | 0x400000u;
+        if (abs_a == 0x7f800000u) {
+            if ((a ^ b) == 0x80000000u)
+                return 0x7fc00000u;
+            return a;
+        }
+        if (abs_b == 0x7f800000u)
+            return b;
+        if (abs_a == 0u) {
+            if (abs_b != 0u)
+                return b;
+            return a & b;
+        }
+        return a;
+    }
+
+    if (abs_b > abs_a) {
+        larger = b;
+        smaller = a;
+    } else {
+        larger = a;
+        smaller = b;
+    }
+
+    mant_s = smaller & 0x7fffffu;
+    mant_l = larger & 0x7fffffu;
+    exp_l = (int32_t)((larger >> 23) & 0xffu);
+    exp_s = (int32_t)((smaller >> 23) & 0xffu);
+
+    if (exp_l == 0) {
+        uint32_t lz = (uint32_t)__builtin_clz(mant_l);
+
+        mant_l <<= lz - 8u;
+        exp_l = (int32_t)(9u - lz);
+        if (exp_s == 0) {
+            lz = (uint32_t)__builtin_clz(mant_s);
+            mant_s <<= lz - 8u;
+            exp_s = (int32_t)(9u - lz);
+        }
+    } else if (exp_s == 0) {
+        uint32_t lz = (uint32_t)__builtin_clz(mant_s);
+
+        mant_s <<= lz - 8u;
+        exp_s = (int32_t)(9u - lz);
+    }
+
+    exp_diff = exp_l - exp_s;
+    sign_xor = smaller ^ larger;
+    mant_s = (mant_s << 3) | 0x4000000u;
+    mant_l_raw = mant_l << 3;
+
+    if (exp_diff == 0)
+        aligned = mant_s;
+    else if (exp_diff > 31)
+        aligned = 1u;
+    else {
+        uint32_t shifted_out = mant_s << (uint32_t)(32 - exp_diff);
+        uint32_t sticky = (shifted_out != 0u) ? 1u : 0u;
+
+        aligned = (mant_s >> (uint32_t)exp_diff) | sticky;
+    }
+
+    mant_l = mant_l_raw | 0x4000000u;
+    exp = exp_l;
+
+    if ((sign_xor & 0x80000000u) != 0u) {
+        uint32_t diff = mant_l - aligned;
+
+        if (diff == 0u)
+            return 0u;
+        if ((diff >> 26) == 0u) {
+            uint32_t lz = (uint32_t)__builtin_clz(diff);
+            uint32_t sh = lz - 5u;
+
+            exp -= (int32_t)sh;
+            diff <<= sh;
+        }
+        result_mant = diff;
+    } else {
+        uint32_t s = mant_l + aligned;
+
+        if ((s & 0x8000000u) != 0u) {
+            uint32_t sticky = (mant_l_raw + aligned) & 1u;
+
+            s = (s >> 1) | sticky;
+            exp += 1;
+        }
+        result_mant = s;
+    }
+
+    sign = larger & 0x80000000u;
+    if (exp >= 255)
+        return sign | 0x7f800000u;
+    if (exp <= 0) {
+        uint32_t sh = (uint32_t)(1 - exp);
+
+        if (sh >= 32u)
+            result_mant = (result_mant != 0u) ? 1u : 0u;
+        else {
+            uint32_t sticky_src = result_mant << (32u - sh);
+            uint32_t sticky = (sticky_src != 0u) ? 1u : 0u;
+
+            result_mant = (result_mant >> sh) | sticky;
+        }
+        exp = 0;
+    }
+
+    grs = result_mant & 7u;
+    round_up = (grs > 4u) ? 1u : 0u;
+    packed = ((uint32_t)exp << 23) | sign | ((result_mant >> 3) & 0x7fffffu);
+    packed += round_up;
+    tie = (grs == 4u) ? (packed & 1u) : 0u;
+    return packed + tie;
+}
+
+/* Stock fn_01e2baa6: negate b then tip-add (float sub). */
+uint32_t fn_01e2baa6(uint32_t a, uint32_t b)
+{
+    return fn_01e2ad0c(a, b ^ 0x80000000u);
+}
+
+/* Mid-entry helpers folded into fn_01e2ad0c; REPLACE symbols only. */
+uint32_t fn_01e2ae64(uint32_t a, uint32_t b)
+{
+    (void)a;
+    (void)b;
+    return 0u;
+}
+
+uint32_t fn_01e2ae6c(uint32_t a, uint32_t b)
+{
+    (void)a;
+    (void)b;
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */
