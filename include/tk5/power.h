@@ -127,6 +127,10 @@ void    tk5_led_clear_bytes_04d88(void); /* alias of fn_01e04d88 */
 void    fn_01e0cbfa(void); /* REPLACE: set g_ram_4a70[33]/[113]=1 */
 uint32_t fn_01e03782(void); /* REPLACE: mode probe h[+152]==0x5A02 */
 uint32_t tk5_delay_mode_probe_5a02(void); /* alias of fn_01e03782 */
+uint32_t fn_01e0387a(void); /* REPLACE: g_ram_3ab0[477] */
+uint32_t tk5_adv_call_0387a(void); /* alias of fn_01e0387a */
+void    fn_01e158ce(void); /* REPLACE: arm g_ram_7020[48] if [50] */
+void    tk5_led_slot7020_arm_158ce(void); /* alias of fn_01e158ce */
 #endif
 
 #ifdef __cplusplus

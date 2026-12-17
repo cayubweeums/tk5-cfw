@@ -98,6 +98,14 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_delay_mode_probe_5a02" in replaced, (
         f"missing tk5_delay_mode_probe_5a02 in {info['replaced_syms']}"
     )
+    assert "fn_01e0387a" in replaced, f"missing fn_01e0387a in {info['replaced_syms']}"
+    assert "tk5_adv_call_0387a" in replaced, (
+        f"missing tk5_adv_call_0387a in {info['replaced_syms']}"
+    )
+    assert "fn_01e158ce" in replaced, f"missing fn_01e158ce in {info['replaced_syms']}"
+    assert "tk5_led_slot7020_arm_158ce" in replaced, (
+        f"missing tk5_led_slot7020_arm_158ce in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

@@ -398,4 +398,28 @@ uint32_t tk5_delay_mode_probe_5a02(void)
 {
     return fn_01e03782();
 }
+
+/* Stock fn_01e0387a: return g_ram_3ab0[477]. */
+uint32_t fn_01e0387a(void)
+{
+    return (uint32_t)g_ram_3ab0[477];
+}
+
+uint32_t tk5_adv_call_0387a(void)
+{
+    return fn_01e0387a();
+}
+
+/* Stock fn_01e158ce: if g_ram_7020[50]!=0 then [48]=1. */
+void fn_01e158ce(void)
+{
+    if (g_ram_7020[50] == 0u)
+        return;
+    g_ram_7020[48] = 1u;
+}
+
+void tk5_led_slot7020_arm_158ce(void)
+{
+    fn_01e158ce();
+}
 #endif /* !TK5_HOST_TEST */

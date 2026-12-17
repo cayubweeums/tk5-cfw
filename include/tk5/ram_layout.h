@@ -270,6 +270,7 @@ extern uint8_t g_ram_4400[]; /* measure / LED shared state object */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
+extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 
 #ifdef __cplusplus
 }
