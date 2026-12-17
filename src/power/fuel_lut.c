@@ -5229,4 +5229,80 @@ uint32_t fn_01e16f9e(void)
 {
     return 0u;
 }
+
+/* Stock fn_01e2803e: IEEE float sqrt; neg → 0/0 via asm 2b3c2. */
+uint32_t fn_01e2803e(uint32_t f)
+{
+    uint32_t absf = f & 0x7fffffffu;
+    int32_t exp;
+    uint32_t mant;
+    uint32_t bits = f;
+    uint32_t rem;
+    uint32_t trial;
+    uint32_t acc;
+    uint32_t bit;
+    uint32_t sticky;
+
+    if (absf >= 2139095040u) { /* Inf/NaN */
+        uint32_t t = fn_01e2b95c(f, f);
+
+        return fn_01e2ad0c(t, f);
+    }
+    if (absf == 0u)
+        return f;
+    if ((int32_t)f < 0) {
+        uint32_t z = fn_01e2baa6(f, f); /* 0.0 */
+
+        return fn_01e2b3c2(z, z); /* 0/0 → NaN */
+    }
+
+    exp = (int32_t)(absf >> 23);
+    if (exp == 0) {
+        exp = 1;
+        while ((bits & 0x800000u) == 0u) {
+            exp -= 1;
+            bits <<= 1;
+        }
+    }
+    mant = (bits & 0x7fffffu) | 0x800000u;
+    exp -= 127;
+    rem = mant << (uint32_t)(exp & 1);
+    trial = 0x1000000u;
+    acc = 0u;
+    bit = 0u;
+    while (trial != 0u) {
+        uint32_t sum = trial + acc;
+
+        rem <<= 1;
+        if (!((int32_t)rem < (int32_t)sum)) {
+            bit += trial;
+            rem -= sum;
+            acc = sum + trial;
+        }
+        trial >>= 1;
+    }
+    sticky = bit & 1u;
+    {
+        uint32_t nz = 0u;
+
+        if (rem != 0u)
+            nz = sticky;
+        bit += nz;
+    }
+    bit >>= 1;
+    {
+        uint32_t e = ((uint32_t)exp << 22) & 0xff800000u; /* 4286578688 */
+
+        return e + bit + 1056964608u;
+    }
+}
+
+/* Mid-entry from 2803e only; neg path folded above. */
+uint32_t fn_01e280c8(uint32_t f)
+{
+    (void)f;
+    return 0u;
+}
+
+uint32_t fn_01e27410(uint32_t f) __attribute__((alias("fn_01e2803e")));
 #endif /* !TK5_HOST_TEST */

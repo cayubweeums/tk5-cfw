@@ -578,6 +578,10 @@ void fn_01e0b0c4(uint32_t key, uint32_t val); /* REPLACE: PPG measure-time slot 
 void fn_01e0b0e2(uint32_t val, uint32_t *slot); /* REPLACE: PPG slot store (with 0b0c4) */
 uint32_t fn_01e16f24(uint32_t *obj, uint32_t v); /* REPLACE: BLE glue float ring */
 uint32_t fn_01e16f9e(void); /* REPLACE: mid-entry stub for 16f24 */
+uint32_t fn_01e2803e(uint32_t f); /* REPLACE: IEEE float sqrt */
+uint32_t fn_01e280c8(uint32_t f); /* REPLACE: mid-entry stub (neg path) */
+uint32_t fn_01e27410(uint32_t f); /* REPLACE: trampoline → 2803e */
+uint32_t fn_01e2b3c2(uint32_t a, uint32_t b); /* asm: softfloat div (HOLD for tip) */
 #endif
 
 #ifdef __cplusplus
