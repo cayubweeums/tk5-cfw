@@ -114,7 +114,7 @@ uint8_t fn_01e040ae(void)
     return *(const volatile uint8_t *)(void *)(g_ram_3cb0 + 144);
 }
 
-/* Stock fn_01e35084 stays asm; trampoline forwards r2/r3 untouched. */
+/* Printf core fn_01e35084 lives in src/sdk/device.c; forwards r2/r3 untouched. */
 extern int fn_01e35084(char **p_dst, char *end, const char *fmt, void *ap);
 
 int fn_01e352e4(char *dst, int remain, const char *fmt, void *ap)
@@ -231,7 +231,7 @@ uint32_t fn_01e34fd0(uint8_t **cursor_slot, uint32_t lim, uint32_t value,
     }
 
     if (need_minus != 0u) {
-        if (width != 0 && (flags & 2u) == 0u) {
+        if (width != 0 && (flags & 2u) != 0u) {
             minus_written =
                 (fn_01e34f22(cursor_slot, lim, 45u) != 0u) ? 1u : 0u;
             width -= (int32_t)minus_written;

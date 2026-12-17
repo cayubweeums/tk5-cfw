@@ -9214,7 +9214,7 @@ extern void fn_01e32b90(void *ptr);
 extern uint32_t fn_01e33b18(void *cbuf, const void *buf, uint32_t len);
 extern uint32_t fn_01e33c2c(void *cbuf, void *buf, uint32_t len);
 extern void fn_01e34224(void (*entry)(void), void *arg, const char *name);
-extern void fn_01e35c02(void);
+extern void fn_01e35c02(void *event);
 extern const char *fn_020056a8(void);
 extern void fn_0200587e(void);
 extern uint32_t fn_0200588e(void);
@@ -9496,7 +9496,7 @@ void fn_01e33faa(void)
     }
     node[20] = 0u;
     *(uint32_t *)(node + 24) = 0u;
-    *(void (**)(void))(node + 12) = fn_01e35c02;
+    *(void (**)(void *))(node + 12) = fn_01e35c02;
     *(uint16_t *)(node + 22) = 0xFFFFu;
     node[21] = 0u;
     task = fn_020056a8();
