@@ -691,6 +691,13 @@ static void test_userlog_geometry(void)
     EXPECT_EQ_U32(tk5_userlog_magic_gate_byte(0u), 0u);
     EXPECT_EQ_U32(tk5_userlog_magic_gate_byte(1u), 1u);
     EXPECT_EQ_U32(tk5_userlog_magic_gate_byte(0xAAu), 0xAAu);
+
+    /* Stock fn_01e352e4 end = dst + remain */
+    {
+        char buf[8];
+        EXPECT_EQ_U32((uintptr_t)tk5_userlog_fmt_end(buf, 0), (uintptr_t)buf);
+        EXPECT_EQ_U32((uintptr_t)tk5_userlog_fmt_end(buf, 7), (uintptr_t)(buf + 7));
+    }
 }
 
 /* =========================================================================

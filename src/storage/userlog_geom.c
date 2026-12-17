@@ -90,4 +90,15 @@ uint8_t fn_01e040ae(void)
     /* Stock: r0=g_ram_3cb0; r0=b[r0+144]; rts. */
     return *(const volatile uint8_t *)(void *)(g_ram_3cb0 + 144);
 }
+
+/* Stock fn_01e35084 stays asm; trampoline forwards r2/r3 untouched. */
+extern int fn_01e35084(char **p_dst, char *end, const char *fmt, void *ap);
+
+int fn_01e352e4(char *dst, int remain, const char *fmt, void *ap)
+{
+    /* Stock: spill dst; end=dst+remain; call 35084(&local, end, fmt, ap). */
+    char *local = dst;
+
+    return fn_01e35084(&local, dst + remain, fmt, ap);
+}
 #endif /* !TK5_HOST_TEST */

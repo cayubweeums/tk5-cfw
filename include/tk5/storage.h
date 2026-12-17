@@ -61,10 +61,17 @@ static inline uint8_t tk5_userlog_magic_gate_byte(uint8_t slot144)
     return slot144;
 }
 
+/* Stock fn_01e352e4 end pointer: dst + remain (before &local trampoline). */
+static inline char *tk5_userlog_fmt_end(char *dst, int remain)
+{
+    return dst + remain;
+}
+
 #if !defined(TK5_HOST_TEST)
 uint32_t fn_01e343ac(uint32_t v); /* REPLACE: g_ram_3cb0[+260]/[+264] */
 void     fn_01e023ae(void);       /* REPLACE: *0x1A1F88 |= 64 */
 uint8_t  fn_01e040ae(void);       /* REPLACE: g_ram_3cb0[144] */
+int      fn_01e352e4(char *dst, int remain, const char *fmt, void *ap);
 #endif
 
 #ifdef __cplusplus
