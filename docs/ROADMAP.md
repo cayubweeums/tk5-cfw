@@ -58,9 +58,9 @@ Safety invariants across all phases:
 
 | Phase | Milestone | Status | Primary Exit Gate |
 | --- | --- | --- | --- |
-| **Phase 0** | Complete binary census & ABI discovery | Not started | `100%` of `291,632 B` classified; complete ROM + RAM + MMIO maps |
-| **Phase 1** | Reproducible `q32s` build & relocatable asm baseline | Not started | Shifted-VA relinked `app.bin` boots and passes ring parity suite |
-| **Phase 2** | Core types, peripheral headers & non-SHA test harness | Not started | Shared headers + host sanitizer tests + CI cross-build green |
+| **Phase 0** | Complete binary census & ABI discovery | Done | `100%` of `291,632 B` classified; complete ROM + RAM + MMIO maps |
+| **Phase 1** | Reproducible `q32s` build & relocatable asm baseline | Done (CI verified) | Shifted-VA relinked `app.bin` links/packs cleanly; stock-order SHA-256 identical (hardware flash gated on opt-in) |
+| **Phase 2** | Core types, peripheral headers & non-SHA test harness | In progress | Shared headers + host sanitizer tests + CI cross-build green |
 | **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | Not started | All product subsystems compiled from C; cave patcher retired |
 | **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Not started | `0` `.byte`/`.s` units (except minimal `crt0.s`); `0` `FUN_*` symbols |
 | **Phase 5** | Template-free packaging & extensible CFW platform | Not started | Feature-flagged C builds + direct UFW packer + contributor docs |

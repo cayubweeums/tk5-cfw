@@ -16,6 +16,17 @@ jobs:
           python-version: "3.12"
       - name: Install test deps
         run: pip install pytest crcmod
+      - name: Cache JieLi q32s toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tk5-cfw/jieli-toolchain
+          key: jieli-q32s-20260730.1-a1545cdd
+      - name: Fetch/verify JieLi q32s toolchain
+        run: |
+          Q32S_BIN="$(python3 tools/fetch_q32s_toolchain.py --print-bin)"
+          echo "TK5_Q32S_BIN=$Q32S_BIN" >> "$GITHUB_ENV"
+          "$Q32S_BIN/clang" --version | head -n 1
+          "$Q32S_BIN/ld" --version | head -n 1
       - name: Validate firmware.json
         run: python3 scripts/validate_firmware_json.py
       - name: Syntax-check flasher

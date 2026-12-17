@@ -98,6 +98,12 @@ def main() -> int:
     )
     ap.add_argument("--asm", type=Path, default=ROOT / "asm")
     ap.add_argument(
+        "--app-bin",
+        type=Path,
+        default=None,
+        help="pack a prebuilt/compiled app.bin directly (supports dynamic size)",
+    )
+    ap.add_argument(
         "--require-tip-match",
         action="store_true",
         help="exit 1 unless rebuilt UFW sha == TIP_UFW_SHA256",
@@ -115,44 +121,49 @@ def main() -> int:
 
     flash = extract_flash(template)
     decrypted = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
-    tip_app = extract_app(decrypted)
-    print(f"template_app_sha256={sha256(tip_app)}")
 
-    units = json.loads(args.units.read_text(encoding="utf-8"))
-    stitched, stitch_report = stitch(tip_app, units, args.asm)
-    print(
-        "stitch",
-        {
-            k: stitch_report[k]
-            for k in (
-                "units",
-                "patched",
-                "missing_n",
-                "size_mism_n",
-                "out_sha256",
-            )
-        },
-    )
-    if stitch_report["missing_n"] or stitch_report["size_mism_n"]:
-        raise SystemExit("stitch incomplete — refuse tip rebuild")
+    if args.app_bin is not None:
+        intent_b = args.app_bin.read_bytes()
+        print(f"app_bin={args.app_bin} size={len(intent_b)} sha256={sha256(intent_b)}")
+    else:
+        tip_app = extract_app(decrypted)
+        print(f"template_app_sha256={sha256(tip_app)}")
 
-    stock = bytearray(stitched)
-    clear_intent_caves(stock)  # wrap/fmt sit outside units.json
-    stock_b = bytes(stock)
-    stock_sha = sha256(stock_b)
-    print(f"stock_app_sha256={stock_sha} match={stock_sha == STOCK_APP_SHA256}")
-    if stock_sha != STOCK_APP_SHA256:
-        raise SystemExit("stock normalize failed — refuse")
+        units = json.loads(args.units.read_text(encoding="utf-8"))
+        stitched, stitch_report = stitch(tip_app, units, args.asm)
+        print(
+            "stitch",
+            {
+                k: stitch_report[k]
+                for k in (
+                    "units",
+                    "patched",
+                    "missing_n",
+                    "size_mism_n",
+                    "out_sha256",
+                )
+            },
+        )
+        if stitch_report["missing_n"] or stitch_report["size_mism_n"]:
+            raise SystemExit("stitch incomplete — refuse tip rebuild")
 
-    intent = bytearray(stock_b)
-    report = patch_app(intent, bump_version=True)
-    for k, v in report.items():
-        print(f"  patch {k}: {v}")
-    intent_b = bytes(intent)
-    intent_sha = sha256(intent_b)
-    print(f"intent_app_sha256={intent_sha} match={intent_sha == INTENT_APP_SHA256}")
-    if intent_sha != INTENT_APP_SHA256:
-        raise SystemExit("intent patch sha mismatch — refuse")
+        stock = bytearray(stitched)
+        clear_intent_caves(stock)  # wrap/fmt sit outside units.json
+        stock_b = bytes(stock)
+        stock_sha = sha256(stock_b)
+        print(f"stock_app_sha256={stock_sha} match={stock_sha == STOCK_APP_SHA256}")
+        if stock_sha != STOCK_APP_SHA256:
+            raise SystemExit("stock normalize failed — refuse")
+
+        intent = bytearray(stock_b)
+        report = patch_app(intent, bump_version=True)
+        for k, v in report.items():
+            print(f"  patch {k}: {v}")
+        intent_b = bytes(intent)
+        intent_sha = sha256(intent_b)
+        print(f"intent_app_sha256={intent_sha} match={intent_sha == INTENT_APP_SHA256}")
+        if intent_sha != INTENT_APP_SHA256:
+            raise SystemExit("intent patch sha mismatch — refuse")
 
     flash_new = patch_flash(flash, decrypted, intent_b, app_off=APP_OFF)
     sealed = seal_ufw(parse_ufw(template), flash_new)
