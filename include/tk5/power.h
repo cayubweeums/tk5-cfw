@@ -499,6 +499,11 @@ uint32_t fn_01e00438(void *obj); /* REPLACE: mean of 16 halfs @obj+2 */
 void fn_01e182ec(void *obj); /* REPLACE: algo buf reset */
 void tk5_algo_buf_reset(void *obj); /* alias of fn_01e182ec */
 void fn_01e18318(void); /* REPLACE: clear+reset via 182dc/182ec */
+uint32_t fn_01e03c42(uint32_t year, uint32_t month); /* REPLACE: leap-adj day xor */
+uint32_t fn_01e03c38(uint32_t year, uint32_t month); /* REPLACE: month days via 03c42 */
+uint32_t tk5_month_days(uint32_t year, uint32_t month); /* alias of fn_01e03c38 */
+void fn_01e2cad0(void **head, void *node); /* REPLACE: empty-list init */
+void fn_01e2cac4(void **head, void *node); /* REPLACE: find-or-init via 2cad0 */
 #endif
 
 #ifdef __cplusplus

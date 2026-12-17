@@ -3583,4 +3583,54 @@ void fn_01e18318(void)
     fn_01e182dc(*(void **)(void *)(ctl + 252));
     fn_01e182ec(*(void **)(void *)(ctl + 256));
 }
+
+/* Stock fn_01e03c42: non-Feb month length via (base+idx)&1 ^ 31. */
+uint32_t fn_01e03c42(uint32_t year, uint32_t month)
+{
+    uint32_t base = (month > 6u) ? 1u : 0u;
+
+    (void)year;
+    return ((base + month) & 1u) ^ 31u;
+}
+
+/* Stock fn_01e03c38: Feb → 28+leap; else tip-call 03c42. */
+uint32_t fn_01e03c38(uint32_t year, uint32_t month)
+{
+    if (month == 1u)
+        return (28u + (year & 0xffu)) & 0xffu;
+    return fn_01e03c42(year, month);
+}
+uint32_t tk5_month_days(uint32_t year, uint32_t month)
+    __attribute__((alias("fn_01e03c38")));
+
+/* Stock fn_01e2cad0: node->next=0; *slot=node. */
+void fn_01e2cad0(void **slot, void *node)
+{
+    *(void **)node = 0;
+    *slot = node;
+}
+
+/* Stock fn_01e2cac4: walk *slot list; append via 2cad0 if missing. */
+void fn_01e2cac4(void **slot, void *node)
+{
+    void *cur = *slot;
+
+    if (cur == 0) {
+        fn_01e2cad0(slot, node);
+        return;
+    }
+    for (;;) {
+        if (cur == node)
+            return;
+        {
+            void *next = *(void **)cur;
+
+            if (next == 0) {
+                fn_01e2cad0((void **)cur, node);
+                return;
+            }
+            cur = next;
+        }
+    }
+}
 #endif /* !TK5_HOST_TEST */
