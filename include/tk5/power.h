@@ -623,6 +623,8 @@ void fn_01e3000a(uint8_t *pkt); /* REPLACE: FatFS pkt state demux→2fc0a/2ffd0 
 tk5_u32x2 fn_01e2ae76(uint32_t lo, uint32_t hi, uint32_t count); /* REPLACE: ashldi64 */
 tk5_u32x2 fn_01e2b662(uint32_t lo, uint32_t hi, uint32_t count); /* REPLACE: lshrdi64 */
 uint32_t fn_01e2acd4(uint32_t *obj); /* REPLACE: obj renorm12 via 2acfc+2ae76 */
+uint32_t fn_01e2b396(uint32_t *obj); /* REPLACE: alias → 2acd4 (inline-clz twin) */
+uint32_t fn_01e2b8fa(uint32_t *obj); /* REPLACE: alias → 2acd4 (soft clz_normalize_b) */
 #endif
 
 #ifdef __cplusplus

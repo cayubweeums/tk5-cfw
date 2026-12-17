@@ -6658,4 +6658,13 @@ uint32_t fn_01e2acd4(uint32_t *obj)
     obj[0] = sh.lo;
     return 12u - n;
 }
+
+/* Stock fn_01e2b396 / fn_01e2b8fa: same renorm12 with inlined clz ≡ tip 2acfc.
+ * Gates tu05.S:315 / tu07.S:264. Soft names clz_normalize / clz_normalize_b. */
+uint32_t fn_01e2b396(uint32_t *obj) __attribute__((alias("fn_01e2acd4")));
+uint32_t fn_01e2b8fa(uint32_t *obj) __attribute__((alias("fn_01e2acd4")));
+uint32_t tk5_fatfs_clz_normalize(uint32_t *obj)
+    __attribute__((alias("fn_01e2acd4")));
+uint32_t tk5_fatfs_clz_normalize_b(uint32_t *obj)
+    __attribute__((alias("fn_01e2acd4")));
 #endif /* !TK5_HOST_TEST */
