@@ -250,6 +250,8 @@ extern uint8_t __rom_high_end[];
  * (use these linker symbols in lifted C instead of raw hex address casts). */
 extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
 extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
+extern uint8_t g_ram_1148[]; /* algo table1148 gate/half (fn_01e3c904) */
+extern uint8_t g_ram_1548[]; /* algo slot cb word (fn_01e3ca18) */
 extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
@@ -269,6 +271,7 @@ extern uint8_t g_ram_4240[]; /* BLE ADVT state & mode block */
 extern uint8_t g_ram_4400[]; /* measure / LED shared state object */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
+extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 

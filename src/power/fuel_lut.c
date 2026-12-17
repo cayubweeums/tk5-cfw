@@ -491,4 +491,69 @@ void tk5_algo_obj_clear_fields_182dc(void *obj)
 {
     fn_01e182dc(obj);
 }
+
+/* Stock fn_01e24bf8: clear [obj+4]/[obj+8]; if (v<=1) v=0; [obj+0]=v. */
+void fn_01e24bf8(void *obj, uint32_t v)
+{
+    uint32_t *o = (uint32_t *)obj;
+
+    o[1] = 0u;
+    o[2] = 0u;
+    if (!(v > 1u))
+        v = 0u;
+    o[0] = v;
+}
+
+void tk5_wear_obj_fields_init_24bf8(void *obj, uint32_t v)
+{
+    fn_01e24bf8(obj, v);
+}
+
+/* Stock fn_01e3ca18: [g_ram_1548] = &fn_01e033e6 (held asm). */
+extern void fn_01e033e6(void);
+
+void fn_01e3ca18(void)
+{
+    *(volatile uint32_t *)(void *)g_ram_1548 =
+        (uint32_t)(uintptr_t)&fn_01e033e6;
+}
+
+void tk5_algo_slot_cb_3ca18(void)
+{
+    fn_01e3ca18();
+}
+
+/* Stock fn_01e3caf6: if *g_ram_4e6c != 255 then bump. */
+void fn_01e3caf6(void)
+{
+    uint8_t v = g_ram_4e6c[0];
+
+    if (v == 255u)
+        return;
+    g_ram_4e6c[0] = (uint8_t)(v + 1u);
+}
+
+void tk5_algo_byte_bump_caf6(void)
+{
+    fn_01e3caf6();
+}
+
+/* Stock fn_01e3c904: if g_ram_1148[12]==0 then h[+10]+=v.
+ * Reloc .set tk5_algo_table1148_half_pack_emit — keep stock alias. */
+void fn_01e3c904(uint32_t v)
+{
+    if (g_ram_1148[12] != 0u)
+        return;
+    {
+        volatile uint16_t *half =
+            (volatile uint16_t *)(void *)(g_ram_1148 + 10);
+
+        *half = (uint16_t)(v + (uint32_t)*half);
+    }
+}
+
+void tk5_algo_table1148_half_pack_emit(uint32_t v)
+{
+    fn_01e3c904(v);
+}
 #endif /* !TK5_HOST_TEST */

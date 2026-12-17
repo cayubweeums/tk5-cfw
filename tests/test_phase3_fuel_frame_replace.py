@@ -124,6 +124,22 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_algo_obj_clear_fields_182dc" in replaced, (
         f"missing tk5_algo_obj_clear_fields_182dc in {info['replaced_syms']}"
     )
+    assert "fn_01e24bf8" in replaced, f"missing fn_01e24bf8 in {info['replaced_syms']}"
+    assert "tk5_wear_obj_fields_init_24bf8" in replaced, (
+        f"missing tk5_wear_obj_fields_init_24bf8 in {info['replaced_syms']}"
+    )
+    assert "fn_01e3ca18" in replaced, f"missing fn_01e3ca18 in {info['replaced_syms']}"
+    assert "tk5_algo_slot_cb_3ca18" in replaced, (
+        f"missing tk5_algo_slot_cb_3ca18 in {info['replaced_syms']}"
+    )
+    assert "fn_01e3caf6" in replaced, f"missing fn_01e3caf6 in {info['replaced_syms']}"
+    assert "tk5_algo_byte_bump_caf6" in replaced, (
+        f"missing tk5_algo_byte_bump_caf6 in {info['replaced_syms']}"
+    )
+    assert "fn_01e3c904" in replaced, f"missing fn_01e3c904 in {info['replaced_syms']}"
+    assert "tk5_algo_table1148_half_pack_emit" in replaced, (
+        f"missing tk5_algo_table1148_half_pack_emit in {info['replaced_syms']}"
+    )
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"

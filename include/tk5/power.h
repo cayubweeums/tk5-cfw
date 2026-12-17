@@ -141,6 +141,14 @@ uint32_t fn_01e16690(uint32_t a, uint32_t b, uint32_t c); /* REPLACE: pack3 BE *
 uint32_t tk5_algo_pack3_16690(uint32_t a, uint32_t b, uint32_t c); /* alias */
 void    fn_01e182dc(void *obj); /* REPLACE: clear algo obj fields */
 void    tk5_algo_obj_clear_fields_182dc(void *obj); /* alias of fn_01e182dc */
+void    fn_01e24bf8(void *obj, uint32_t v); /* REPLACE: wear obj fields init */
+void    tk5_wear_obj_fields_init_24bf8(void *obj, uint32_t v); /* alias */
+void    fn_01e3ca18(void); /* REPLACE: store fn_01e033e6 @g_ram_1548 */
+void    tk5_algo_slot_cb_3ca18(void); /* alias of fn_01e3ca18 */
+void    fn_01e3caf6(void); /* REPLACE: saturate-bump @g_ram_4e6c */
+void    tk5_algo_byte_bump_caf6(void); /* alias of fn_01e3caf6 */
+void    fn_01e3c904(uint32_t v); /* REPLACE: gated half-add @g_ram_1148 */
+void    tk5_algo_table1148_half_pack_emit(uint32_t v); /* stock .set alias */
 #endif
 
 #ifdef __cplusplus
