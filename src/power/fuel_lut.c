@@ -4409,4 +4409,53 @@ uint32_t fn_01e0e2d0(uint32_t hour, uint32_t mode)
     }
     return out;
 }
+
+/* Stock return-0 sinks — co-ship with indirect callers (dissolves short goto). */
+uint32_t fn_01e17c16(void)
+{
+    return 0u;
+}
+
+uint32_t fn_01e1821c(void)
+{
+    return 0u;
+}
+
+uint32_t fn_01e182d8(void)
+{
+    return 0u;
+}
+
+/* Stock fn_01e17c04: tail-call [*[*g_ram_3ab0+184]+208] or return 0. */
+uint32_t fn_01e17c04(void)
+{
+    uint8_t *mid = *(uint8_t **)(void *)(g_ram_3ab0 + 184);
+    uint32_t (*fn)(void) = *(uint32_t (**)(void))(void *)(mid + 208);
+
+    if (fn == 0)
+        return fn_01e17c16();
+    return fn();
+}
+
+/* Stock fn_01e1820a: tail-call [*[*g_ram_3ab0+184]+204] or return 0. */
+uint32_t fn_01e1820a(void)
+{
+    uint8_t *mid = *(uint8_t **)(void *)(g_ram_3ab0 + 184);
+    uint32_t (*fn)(void) = *(uint32_t (**)(void))(void *)(mid + 204);
+
+    if (fn == 0)
+        return fn_01e1821c();
+    return fn();
+}
+
+/* Stock fn_01e182c6: tail-call [*[*g_ram_3ab0+184]+200] or return 0. */
+uint32_t fn_01e182c6(void)
+{
+    uint8_t *mid = *(uint8_t **)(void *)(g_ram_3ab0 + 184);
+    uint32_t (*fn)(void) = *(uint32_t (**)(void))(void *)(mid + 200);
+
+    if (fn == 0)
+        return fn_01e182d8();
+    return fn();
+}
 #endif /* !TK5_HOST_TEST */
