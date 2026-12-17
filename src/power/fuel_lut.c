@@ -1652,4 +1652,75 @@ void fn_01e2cf44(uint32_t **head, uint32_t *node)
     *(volatile uint32_t *)(void *)node = (uint32_t)(uintptr_t)cur;
     *head = node;
 }
+
+/* Stock fn_01e2ceac: prepend node onto *g_ram_21f4 list if slot live. */
+void fn_01e2ceac(uint32_t *node)
+{
+    uint32_t *head = *(uint32_t *volatile *)(void *)g_ram_21f4;
+    uint32_t *first;
+
+    if (head == 0)
+        return;
+    if (*(const uint32_t *)(const void *)(head + 2) == 0u)
+        return;
+    first = *(uint32_t *volatile *)(void *)head;
+    if (first != 0) {
+        uint32_t *walk = first;
+
+        for (;;) {
+            if (walk == node)
+                return;
+            walk = *(uint32_t *volatile *)(void *)walk;
+            if (walk == 0)
+                break;
+        }
+    }
+    *(volatile uint32_t *)(void *)node = (uint32_t)(uintptr_t)first;
+    *(volatile uint32_t *)(void *)head = (uint32_t)(uintptr_t)node;
+}
+
+/* Stock fn_01e2bfd2 / tk5_fatfs_half_probe: live half? → 0/1. */
+uint32_t fn_01e2bfd2(uint32_t *stk)
+{
+    uint32_t r1;
+
+    if (stk[0] == 0u) {
+        r1 = stk[2];
+    } else {
+        r1 = *(const uint32_t *)(const void *)(uintptr_t)stk[1];
+        if (r1 == stk[2])
+            r1 = *(const uint32_t *)(const void *)(uintptr_t)r1;
+    }
+    return (r1 != 0u) ? 1u : 0u;
+}
+void *tk5_fatfs_half_probe(void *stk) __attribute__((alias("fn_01e2bfd2")));
+
+/* Stock fn_01e2bfee / tk5_fatfs_half_open: advance half-open cursor. */
+uint32_t fn_01e2bfee(uint32_t *stk)
+{
+    uint32_t r1;
+
+    if (stk[0] == 0u) {
+        stk[0] = 1u;
+        r1 = stk[2];
+    } else {
+        r1 = *(const uint32_t *)(const void *)(uintptr_t)stk[1];
+        if (r1 == stk[2]) {
+            stk[1] = r1;
+            r1 = *(const uint32_t *)(const void *)(uintptr_t)r1;
+        }
+        stk[2] = r1;
+    }
+    return r1;
+}
+void *tk5_fatfs_half_open(void *stk) __attribute__((alias("fn_01e2bfee")));
+
+/* Stock fn_01e2b06c: softfloat NaN-ish abs(r0)|abs(r1) > 0x7F800000 → flags OR. */
+uint32_t fn_01e2b06c(uint32_t a, uint32_t b)
+{
+    uint32_t f1 = ((b & 2147483647u) > 2139095040u) ? 1u : 0u;
+    uint32_t f0 = ((a & 2147483647u) > 2139095040u) ? 1u : 0u;
+
+    return f0 | f1;
+}
 #endif /* !TK5_HOST_TEST */

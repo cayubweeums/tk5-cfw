@@ -265,6 +265,7 @@ extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16dc[]; /* crypto word slot (fn_01e42706) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
 extern uint8_t g_ram_1710[]; /* fuel LUT stride-20 table (fn_01e444b8) */
+extern uint8_t g_ram_21f4[]; /* FatFS list head (fn_01e2ceac) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
 extern uint8_t g_ram_2208[]; /* FatFS slot table (fn_01e2cce4) */
 extern uint8_t g_ram_2220[]; /* FatFS halfword bank (fn_01e2e4e0 +274) */

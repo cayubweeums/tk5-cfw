@@ -375,6 +375,12 @@ uint32_t fn_01e2c208(void); /* REPLACE: scan *g_ram_2350+96 */
 int32_t fn_01e01020(uint32_t key); /* REPLACE: match g_ram_38ea */
 void fn_01e02e9c(uint32_t unused, uint32_t mode, uint8_t *obj); /* REPLACE: arm 38b0[136] */
 void fn_01e2cf44(uint32_t **head, uint32_t *node); /* REPLACE: list prepend */
+void fn_01e2ceac(uint32_t *node); /* REPLACE: prepend onto *g_ram_21f4 */
+uint32_t fn_01e2bfd2(uint32_t *stk); /* REPLACE: fatfs half_probe */
+void *tk5_fatfs_half_probe(void *stk); /* alias */
+uint32_t fn_01e2bfee(uint32_t *stk); /* REPLACE: fatfs half_open */
+void *tk5_fatfs_half_open(void *stk); /* alias */
+uint32_t fn_01e2b06c(uint32_t a, uint32_t b); /* REPLACE: softfloat NaN flags OR */
 #endif
 
 #ifdef __cplusplus
