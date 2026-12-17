@@ -127,4 +127,55 @@ uint32_t fn_01e34f22(uint8_t **cursor_slot, uint32_t lim, uint32_t byte)
 }
 uint32_t tk5_userlog_buf_put_34f22(uint8_t **cursor_slot, uint32_t lim,
                                   uint32_t byte) __attribute__((alias("fn_01e34f22")));
+
+/* Stock fn_01e34f40: printf-style pad + emit str via fn_01e34f22. */
+uint32_t fn_01e34f40(uint8_t **cursor_slot, uint32_t lim, const char *str,
+                     int32_t width, uint32_t flags)
+{
+    uint32_t written = 0u;
+    uint32_t pad_byte = 32u;
+    int32_t pad_rem;
+    uint32_t slen = 0u;
+    const uint8_t *p;
+    uint32_t ch;
+
+    if (width < 1) {
+        pad_rem = 0;
+    } else {
+        p = (const uint8_t *)str;
+        ch = *p++;
+        if (ch != 0u) {
+            while (p[slen] != 0u)
+                slen++;
+            slen++; /* include first byte already consumed */
+        }
+        pad_rem = (int32_t)slen < width ? width - (int32_t)slen : 0;
+        pad_byte = 32u | (((flags << 3) & 16u));
+        if ((flags & 1u) == 0u && pad_rem > 0) {
+            while (pad_rem > 0) {
+                if (fn_01e34f22(cursor_slot, lim, pad_byte) == 0u)
+                    break;
+                pad_rem--;
+                written++;
+            }
+        }
+    }
+
+    p = (const uint8_t *)str;
+    ch = *p++;
+    while (ch != 0u) {
+        if (fn_01e34f22(cursor_slot, lim, (uint32_t)(int32_t)(int8_t)ch) == 0u)
+            break;
+        written++;
+        ch = *p++;
+    }
+
+    while (pad_rem > 0) {
+        if (fn_01e34f22(cursor_slot, lim, pad_byte) == 0u)
+            break;
+        pad_rem--;
+        written++;
+    }
+    return written;
+}
 #endif /* !TK5_HOST_TEST */
