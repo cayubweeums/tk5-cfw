@@ -6500,4 +6500,14 @@ tk5_u32x2 fn_01e2babe(uint32_t n_lo, uint32_t n_hi,
         return tip_u32x2(out_lo, out_hi);
     }
 }
+
+/* Stock fn_01e2bcb6: rem pair via tip 2babe (gate tu11.S:3). Leave 2baae asm
+ * (inbound goto 12ef8 → abs-addr 12f1a/12fba chain). */
+tk5_u32x2 fn_01e2bcb6(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi)
+{
+    uint32_t rem[2];
+
+    (void)fn_01e2babe(n_lo, n_hi, d_lo, d_hi, rem);
+    return tip_u32x2(rem[0], rem[1]);
+}
 #endif /* !TK5_HOST_TEST */
