@@ -103,6 +103,7 @@ static inline char *tk5_userlog_fmt_end(char *dst, int remain)
 #if !defined(TK5_HOST_TEST)
 uint32_t fn_01e343ac(uint32_t v); /* REPLACE: g_ram_3cb0[+260]/[+264] */
 void     fn_01e023ae(void);       /* REPLACE: *0x1A1F88 |= 64 */
+void     fn_01e04c64(void);       /* REPLACE: alias → 023ae */
 uint8_t  fn_01e040ae(void);       /* REPLACE: g_ram_3cb0[144] */
 int      fn_01e352e4(char *dst, int remain, const char *fmt, void *ap);
 uint32_t fn_01e34f22(uint8_t **cursor_slot, uint32_t lim, uint32_t byte);

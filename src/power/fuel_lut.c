@@ -3444,4 +3444,30 @@ void fn_01e442a0(uint32_t a, uint32_t b)
     *(uint32_t *)(void *)(g_ram_3ab0 + 144) = b;
     fn_01e41a3e(a);
 }
+
+/* Pure goto trampolines → tip/asm targets (stock 1-insn). */
+uint32_t fn_01e09d0a(void) __attribute__((alias("fn_01e09cf6")));
+
+uint32_t fn_01e0c4ea(void)
+{
+    return fn_01e07678();
+}
+
+/* Stock fn_01e2d420: r1=g_ram_1fc0; goto tip 2d414. */
+void fn_01e2d420(uint32_t *obj)
+{
+    fn_01e2d414(obj, (uint32_t *)(void *)g_ram_1fc0);
+}
+
+/* Stock fn_01e2c2fe: unlink node from g_ram_10c8 list via tip 2c2ec. */
+void fn_01e2c2fe(void *node)
+{
+    fn_01e2c2ec((void *)g_ram_10c8, node);
+}
+
+/* Stock fn_01e2f0e4: unlink node from g_ram_1fc4 list via tip 2c2ec. */
+void fn_01e2f0e4(void *node)
+{
+    fn_01e2c2ec((void *)g_ram_1fc4, node);
+}
 #endif /* !TK5_HOST_TEST */

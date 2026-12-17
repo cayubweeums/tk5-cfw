@@ -103,6 +103,7 @@ void fn_01e023ae(void)
         (volatile uint8_t *)(uintptr_t)AC632N_MMIO_P11_SYS_1F88;
     *p = tk5_userlog_or_flag64(*p);
 }
+void fn_01e04c64(void) __attribute__((alias("fn_01e023ae")));
 
 uint8_t fn_01e040ae(void)
 {

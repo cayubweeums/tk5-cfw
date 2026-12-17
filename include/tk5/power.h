@@ -484,6 +484,11 @@ void fn_01e07a3c(uint16_t *ymd, uint32_t mask); /* REPLACE: next-day via 079f0/0
 void fn_01e41a3e(uint32_t ctx); /* REPLACE: install cb via 3fd54 */
 void fn_01e44290(void); /* REPLACE: clear +140 then 41a22 */
 void fn_01e442a0(uint32_t a, uint32_t b); /* REPLACE: store then 41a3e */
+uint32_t fn_01e09d0a(void); /* REPLACE: alias → 09cf6 */
+uint32_t fn_01e0c4ea(void); /* REPLACE: call → 07678 */
+void fn_01e2d420(uint32_t *obj); /* REPLACE: 2d414(obj, g_ram_1fc0) */
+void fn_01e2c2fe(void *node); /* REPLACE: 2c2ec(g_ram_10c8, node) */
+void fn_01e2f0e4(void *node); /* REPLACE: 2c2ec(g_ram_1fc4, node) */
 #endif
 
 #ifdef __cplusplus
