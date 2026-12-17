@@ -87,3 +87,33 @@ int tk5_deviceinfo_parse_reply(const uint8_t in[TK5_DEVICEINFO_REPLY_LEN],
     out->flag_xor1   = (uint8_t)(in[7] ^ 1u);
     return 0;
 }
+
+#if !defined(TK5_HOST_TEST)
+#include "tk5/power.h"
+
+/* Stock .L_01e10cea carved as REPLACE leaf: magic GC, pack 24B, TX or NACK 0xFE. */
+void fn_01e10cea(uint8_t *frame, uint8_t *ram4240, uint8_t *ram0b10)
+{
+    uint8_t type2[2];
+    uint8_t reply[TK5_DEVICEINFO_REPLY_LEN];
+    uint8_t nack;
+    uint8_t pct;
+    uint8_t state;
+
+    (void)ram0b10;
+    type2[0] = (uint8_t)(frame[0] & 0x7fu);
+    type2[1] = frame[1];
+
+    if (tk5_deviceinfo_magic_ok(frame + 4, 2u) == 0) {
+        nack = 254u;
+        fn_01e0f07c(type2, &nack, 1u);
+        return;
+    }
+
+    pct = fn_01e075ea();
+    state = tk5_deviceinfo_batt_state(
+        pct, (uint8_t)(fn_01e09590() != 0));
+    (void)tk5_deviceinfo_build_reply(reply, pct, state, ram4240[272]);
+    fn_01e0f07c(type2, reply, (uint32_t)TK5_DEVICEINFO_REPLY_LEN);
+}
+#endif /* !TK5_HOST_TEST */

@@ -139,6 +139,9 @@ int     tk5_deviceinfo_build_reply(uint8_t out[TK5_DEVICEINFO_REPLY_LEN],
                                    uint8_t flag_xor1);
 int     tk5_deviceinfo_parse_reply(const uint8_t in[TK5_DEVICEINFO_REPLY_LEN],
                                    tk5_deviceinfo_t *out);
+#if !defined(TK5_HOST_TEST)
+void    fn_01e10cea(uint8_t *frame, uint8_t *ram4240, uint8_t *ram0b10);
+#endif
 
 /* --- 0x0100 setTime (src/ycbt/settime.c) — host-safe; no stock fn_* yet --- */
 int tk5_settime_fields_ok(const tk5_settime_t *dt);

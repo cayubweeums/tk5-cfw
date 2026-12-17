@@ -124,8 +124,8 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
 ) -> None:
     """Phase 2 Layer 2 gate: tip REPLACE TUs compile+link within flash/RAM and pack a CRC-valid UFW.
 
-    Host-only modules (deviceinfo/settime/delay/…) stay in discover_c_sources for inventory
-    but are not linked here — tip policy keeps them out until they gain stock REPLACE leaves
+    Host-only modules (settime/delay/…) stay in discover_c_sources for inventory but are not
+    linked here — tip policy keeps them out until they gain stock REPLACE leaves
     (full discover already overflows MAX_APP_SIZE after Phase 3 tip growth).
     """
     pytest.importorskip("crcmod")
@@ -142,6 +142,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "midsleep_userlog.c",
         "crc16.c",
         "frame.c",
+        "deviceinfo.c",
         "fuel_lut.c",
         "userlog_geom.c",
     }
