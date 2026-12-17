@@ -350,6 +350,15 @@ void fn_01e2f4be(void *obj, void *buf); /* REPLACE: reverse-copy 3B */
 uint32_t fn_01e2f4d0(uint8_t *base, uint32_t off); /* REPLACE: BE u16 pack */
 uint32_t fn_01e2f6cc(void); /* REPLACE: probe *g_ram_246c[0]==255 */
 void fn_01e2f874(int32_t idx); /* REPLACE: store 255 via g_ram_246c[idx] */
+uint32_t fn_01e0437e(const uint8_t *p); /* REPLACE: LE u32 load */
+uint32_t tk5_store_u24(const uint8_t *p); /* alias (misnamed stock .set) */
+uint32_t fn_01e2ca9c(uint8_t *base, uint32_t off); /* REPLACE: LE u32 pack */
+uint32_t fn_01e2eaf0(uint8_t *base, uint32_t off); /* REPLACE: BE u32 pack */
+void fn_01e2fafc(uint32_t v); /* REPLACE: bit14 RMW via *g_ram_1104+314 */
+void tk5_fatfs_head1104_half_rmw(uint32_t v); /* alias */
+void fn_01e2fb18(uint32_t v); /* REPLACE: bits8-11 RMW via *g_ram_1104+314 */
+uint32_t fn_01e2c8dc(uint32_t v); /* REPLACE: clamp [23,517] → g_ram_10cc */
+void tk5_settime_half_clamp_store_c8dc(uint32_t v); /* alias */
 #endif
 
 #ifdef __cplusplus

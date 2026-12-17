@@ -1379,4 +1379,70 @@ void fn_01e2f874(int32_t idx)
     obj = (uint32_t *)(uintptr_t)table[idx];
     *obj = 255u;
 }
+
+/* Stock fn_01e0437e: LE u32 from bytes[0..3]. */
+uint32_t fn_01e0437e(const uint8_t *p)
+{
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
+}
+uint32_t tk5_store_u24(const uint8_t *p) __attribute__((alias("fn_01e0437e")));
+
+/* Stock fn_01e2ca9c: LE u32 from bytes at base+off. */
+uint32_t fn_01e2ca9c(uint8_t *base, uint32_t off)
+{
+    const uint8_t *p = base + off;
+
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
+}
+
+/* Stock fn_01e2eaf0: BE u32 from bytes at base+off. */
+uint32_t fn_01e2eaf0(uint8_t *base, uint32_t off)
+{
+    const uint8_t *p = base + off;
+
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+           ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+
+/* Stock fn_01e2fafc: install bit14 of *g_ram_1104[+314] from r0. */
+void fn_01e2fafc(uint32_t v)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+    volatile uint16_t *p = (volatile uint16_t *)(void *)(obj + 314);
+    uint16_t bit = (uint16_t)((v << 14) & 16384u);
+
+    *p = (uint16_t)((*p & (uint16_t)~16384u) | bit);
+}
+void tk5_fatfs_head1104_half_rmw(uint32_t v)
+    __attribute__((alias("fn_01e2fafc")));
+
+/* Stock fn_01e2fb18: install bits8-11 of *g_ram_1104[+314] from r0. */
+void fn_01e2fb18(uint32_t v)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+    volatile uint16_t *p = (volatile uint16_t *)(void *)(obj + 314);
+    uint16_t bits = (uint16_t)((v << 8) & 3840u);
+
+    *p = (uint16_t)((*p & (uint16_t)~3840u) | bits);
+}
+
+/* Stock fn_01e2c8dc: clamp r0 to [23,517], store half at g_ram_10cc. */
+uint32_t fn_01e2c8dc(uint32_t v)
+{
+    uint32_t out;
+
+    if (v > 517u) {
+        out = 517u;
+    } else if (v > 23u) {
+        out = v;
+    } else {
+        out = 23u;
+    }
+    *(volatile uint16_t *)(void *)g_ram_10cc = (uint16_t)out;
+    return out;
+}
+void tk5_settime_half_clamp_store_c8dc(uint32_t v)
+    __attribute__((alias("fn_01e2c8dc")));
 #endif /* !TK5_HOST_TEST */
