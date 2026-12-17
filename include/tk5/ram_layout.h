@@ -273,6 +273,8 @@ extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16dc[]; /* crypto word slot (fn_01e42706) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
 extern uint8_t g_ram_1710[]; /* fuel LUT stride-20 table (fn_01e444b8) */
+extern uint8_t g_ram_17a0[]; /* boot-stack bottom canary guard (fn_01e32dd8) */
+extern uint8_t g_ram_1fb0[]; /* boot-stack top canary guard (fn_01e32dd8) */
 extern uint8_t g_ram_21ec[]; /* FatFS cb object (fn_01e2cd08) */
 extern uint8_t g_ram_21f4[]; /* FatFS list head (fn_01e2ceac) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
@@ -288,8 +290,11 @@ extern uint8_t g_ram_24d4[]; /* byte probe (fn_01e00b7e) */
 extern uint8_t g_ram_2530[]; /* word store slot (fn_01e015be) */
 extern uint8_t g_ram_2534[]; /* pointer-return leaf (fn_01e0383a) */
 extern uint8_t g_ram_3344[]; /* byte store (fn_01e00518) */
+extern uint8_t g_ram_3348[]; /* deep-sleep hold counter byte (fn_01e32e64) */
 extern uint8_t g_ram_334c[]; /* OS system mutex (fn_01e35cc2) */
 extern uint8_t g_ram_339c[]; /* app_core async RPC sequence halfword (fn_01e35b68) */
+extern uint8_t g_ram_33a4[]; /* OS high_curr_tcb ptr slot (fn_01e32dd8) */
+extern uint8_t g_ram_33a8[]; /* OS tickless LP ops handle (fn_01e33aea) */
 extern uint8_t g_ram_33ac[]; /* system event dispatcher scratch (fn_01e33df0) */
 extern uint8_t g_ram_3504[]; /* cfg_tool.bin + btif override ctx (fn_01e354b2) */
 extern uint8_t g_ram_351c[]; /* btif flash base address (fn_01e357b0) */
@@ -305,6 +310,7 @@ extern uint8_t g_ram_38ea[]; /* board/OTA halfword key slot (fn_01e01020) */
 extern uint8_t g_ram_3ab0[]; /* system/sleep/algo root pointers */
 extern uint8_t g_ram_3b04[]; /* RCSP OTA receive arena */
 extern uint8_t g_ram_3cb0[]; /* bphr callback registration slot */
+extern uint8_t g_ram_3cb8[]; /* VMM heap free-list head node (g_ram_3cb0 + 8) */
 extern uint8_t g_ram_3e10[]; /* 32-byte boot context block */
 extern uint8_t g_ram_3e30[]; /* ADC calibration/channel scratch */
 extern uint8_t g_ram_3654[]; /* history-live slot table stride-36 (fn_01e0cc2a) */
@@ -326,9 +332,13 @@ extern uint8_t g_ram_4ce0[]; /* crypto slot table & cache (fn_01e42baa) */
 extern uint8_t g_ram_5204[]; /* btctrler obj ptr slot (fn_01e3d304) */
 extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
+extern uint8_t g_ram_55d4[]; /* LRC calibration enable byte (fn_01e32e64) */
+extern uint8_t g_ram_55dc[]; /* LRC target clock scale byte (fn_01e32e64) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */
 extern uint8_t g_ram_5604[]; /* fuel LUT band index byte (fn_01e444b8) */
+extern uint8_t g_ram_560c[]; /* OS tick timer base clock Hz (fn_01e32d88/33898) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
+extern uint8_t g_ram_562c[]; /* OS curr_tcb ptr slot (fn_01e32dd8) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
 extern uint8_t g_ram_8850[]; /* algo half packing base addr (fn_01e3a614) */
