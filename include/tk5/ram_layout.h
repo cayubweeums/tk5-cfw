@@ -296,6 +296,7 @@ extern uint8_t g_ram_4150[]; /* I2C bus OS mutex */
 extern uint8_t g_ram_4240[]; /* BLE ADVT state & mode block */
 extern uint8_t g_ram_4400[]; /* measure / LED shared state object */
 extern uint8_t g_ram_4548[]; /* crc obj clear fields (fn_01e042be) */
+extern uint8_t g_ram_4640[]; /* history-live slot table (fn_01e13e8a) */
 extern uint8_t g_ram_46f0[]; /* HRV clear base (fn_01e1dac6 +173) */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
@@ -307,6 +308,7 @@ extern uint8_t g_ram_5604[]; /* fuel LUT band index byte (fn_01e444b8) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
+extern uint8_t g_ram_8850[]; /* algo half packing base addr (fn_01e3a614) */
 
 #ifdef __cplusplus
 }

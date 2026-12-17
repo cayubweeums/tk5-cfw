@@ -1723,4 +1723,113 @@ uint32_t fn_01e2b06c(uint32_t a, uint32_t b)
 
     return f0 | f1;
 }
+
+/* Stock fn_01e03126 / tk5_fuel_byte9_store_03126: probe *g_ram_3ea0[+44]. */
+uint32_t fn_01e03126(uint16_t *out_half)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)(g_ram_3ea0 + 44);
+
+    if (obj == 0) {
+        if (out_half != 0)
+            *out_half = 0;
+        return 0u;
+    }
+    if (out_half != 0)
+        *out_half = (uint16_t)obj[9];
+    return *(const uint32_t *)(const void *)(obj + 4);
+}
+void *tk5_fuel_byte9_store_03126(uint16_t *out_half)
+    __attribute__((alias("fn_01e03126")));
+
+/* Stock fn_01e03148: sibling of 03126; store b[+8], return [obj+0]. */
+uint32_t fn_01e03148(uint16_t *out_half)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)(g_ram_3ea0 + 44);
+
+    if (obj == 0) {
+        if (out_half != 0)
+            *out_half = 0;
+        return 0u;
+    }
+    if (out_half != 0)
+        *out_half = (uint16_t)obj[8];
+    return *(const uint32_t *)(const void *)obj;
+}
+
+/* Stock fn_01e3a614: clamp low nibble into h[g_ram_1148], OR g_ram_8850. */
+uint32_t fn_01e3a614(uint32_t v)
+{
+    volatile uint16_t *half = (volatile uint16_t *)(void *)g_ram_1148;
+    uint32_t base = (uint32_t)(uintptr_t)g_ram_8850;
+    uint32_t cur;
+
+    if (v != 255u) {
+        if (v >= 10u)
+            v = 10u;
+        cur = *half;
+        cur = (v & 15u) | ((cur >> 4) << 4);
+        *half = (uint16_t)cur;
+        v = cur;
+    } else {
+        v = *half;
+    }
+    v = (v & 15u) | base;
+    *half = (uint16_t)v;
+    return v;
+}
+
+/* Stock fn_01e13e8a: find/claim slot in g_ram_4640[10×16]. */
+void fn_01e13e8a(uint32_t key)
+{
+    uint8_t *slot = g_ram_4640;
+    uint32_t i;
+
+    for (i = 0; i <= 9u; i++) {
+        uint32_t cur = *(const uint32_t *)(const void *)slot;
+
+        if (cur == key)
+            return;
+        if (cur == 0xffffffffu) {
+            *(volatile uint32_t *)(void *)slot = key;
+            *(volatile uint16_t *)(void *)(slot + 4) = 1u;
+            *(volatile uint32_t *)(void *)(slot + 8) = 0u;
+            *(volatile uint32_t *)(void *)(slot + 12) = 0u;
+            return;
+        }
+        slot += 16;
+    }
+}
+
+/* Stock fn_01e0209e / tk5_fuel_slot_thresh_gt: meta thresh vs scaled slot. */
+uint32_t fn_01e0209e(void)
+{
+    uint8_t *meta = g_ram_4b70 + 360;
+    uint32_t idx = ((uint32_t)meta[5] >> 1) & 1u;
+    uint32_t *slot = (uint32_t *)(void *)(g_ram_4b70 + idx * 12u);
+    uint32_t scaled = (slot[1] * (uint32_t)meta[4]) / 100u + slot[0];
+    uint32_t thresh = *(const uint32_t *)(const void *)meta;
+
+    return (thresh > scaled) ? 1u : 0u;
+}
+void *tk5_fuel_slot_thresh_gt(void) __attribute__((alias("fn_01e0209e")));
+
+/* Stock fn_01e300ec: compare derived flags vs *g_ram_1104[+25]. */
+uint32_t fn_01e300ec(uint32_t mode)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+    uint32_t off = ((mode & 255u) == 0u) ? 6u : 5u;
+    uint32_t b = obj[off + 72u];
+    uint32_t bit0 = b & 1u;
+    uint32_t f = (0u - bit0) & 3u;
+    uint32_t t = f | 12u;
+
+    if ((b & 2u) != 0u)
+        f = t;
+    {
+        uint32_t expect = f | ((b << 2) & 16u);
+        uint32_t got = obj[25];
+
+        return (expect == got) ? 1u : 0u;
+    }
+}
 #endif /* !TK5_HOST_TEST */

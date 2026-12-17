@@ -381,6 +381,14 @@ void *tk5_fatfs_half_probe(void *stk); /* alias */
 uint32_t fn_01e2bfee(uint32_t *stk); /* REPLACE: fatfs half_open */
 void *tk5_fatfs_half_open(void *stk); /* alias */
 uint32_t fn_01e2b06c(uint32_t a, uint32_t b); /* REPLACE: softfloat NaN flags OR */
+uint32_t fn_01e03126(uint16_t *out_half); /* REPLACE: probe *g_ram_3ea0[+44] */
+void *tk5_fuel_byte9_store_03126(uint16_t *out_half); /* alias */
+uint32_t fn_01e03148(uint16_t *out_half); /* REPLACE: sibling store b[+8] */
+uint32_t fn_01e3a614(uint32_t v); /* REPLACE: clamp half @g_ram_1148 */
+void fn_01e13e8a(uint32_t key); /* REPLACE: claim slot in g_ram_4640 */
+uint32_t fn_01e0209e(void); /* REPLACE: fuel slot thresh gt */
+void *tk5_fuel_slot_thresh_gt(void); /* alias */
+uint32_t fn_01e300ec(uint32_t mode); /* REPLACE: fatfs flag compare */
 #endif
 
 #ifdef __cplusplus
