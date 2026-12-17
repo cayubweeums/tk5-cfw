@@ -2498,4 +2498,39 @@ uint32_t fn_01e240d0(void *table, int32_t idx_in)
 }
 uint32_t tk5_wear_table_index_40d0(void *table, int32_t idx_in)
     __attribute__((alias("fn_01e240d0")));
+
+/* Stock fn_01e079f0: civil date → weekday 1..7 (Sakamoto-style). */
+uint32_t fn_01e079f0(uint32_t year, uint32_t month, uint32_t day)
+{
+    uint32_t r0 = year;
+    uint32_t r1 = month;
+    uint32_t r2 = day;
+    uint32_t r3;
+    uint32_t r4;
+
+    r3 = (r1 - 1u) & 0xffu;
+    if (!(r3 > 1u)) {
+        r0 -= 1u;
+        r1 += 12u;
+    }
+    r0 = r0 & 0xffffu;
+    r3 = r0 / 100u;
+    r2 = r2 & 0xffu;
+    r1 = r1 & 0xffu;
+    r4 = r1 << 1;
+    r2 += r4;
+    r2 += r0;
+    r4 = r0 >> 2;
+    r2 += r4;
+    r2 = r2 - r3;
+    r0 = r0 / 400u;
+    r0 += r2;
+    r1 = r1 * 3u;
+    r1 += 3u;
+    r1 = r1 / 5u;
+    r0 += r1;
+    r0 = (uint32_t)((int32_t)r0 % 7);
+    r0 += 1u;
+    return r0 & 0xffu;
+}
 #endif /* !TK5_HOST_TEST */
