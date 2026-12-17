@@ -174,6 +174,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "board_sys.c",
         "userlog_fs.c",
         "imu_sc7a2x.c",
+        "hrm_filter.c",
         "spo2_algo_tail.c",
     }
     c_srcs = [p for p in discovered if p.name in tip_names]
