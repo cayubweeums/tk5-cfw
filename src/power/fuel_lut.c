@@ -807,4 +807,13 @@ uint32_t fn_01e13e56(void) { return (uint32_t)g_ram_4400[259]; }
 uint32_t fn_01e0443a(void) { return (uint32_t)g_ram_4240[273]; }
 uint32_t fn_01e069a8(void) { return (uint32_t)g_ram_3ab0[468]; }
 uint32_t fn_01e092e4(void) { return (uint32_t)g_ram_3ab0[476]; }
+
+/* Stock fn_01e0f536: return b[g_ram_4240+292]. */
+uint32_t fn_01e0f536(void) { return (uint32_t)g_ram_4240[292]; }
+
+/* Stock fn_01e3c94e: return signed h[g_ram_1148+10]. */
+uint32_t fn_01e3c94e(void)
+{
+    return (uint32_t)(int32_t)*(volatile int16_t *)(void *)(g_ram_1148 + 10);
+}
 #endif /* !TK5_HOST_TEST */

@@ -271,6 +271,8 @@ uint32_t fn_01e13e56(void); /* REPLACE: return g_ram_4400[259] */
 uint32_t fn_01e0443a(void); /* REPLACE: return g_ram_4240[273] */
 uint32_t fn_01e069a8(void); /* REPLACE: return g_ram_3ab0[468] */
 uint32_t fn_01e092e4(void); /* REPLACE: return g_ram_3ab0[476] */
+uint32_t fn_01e0f536(void); /* REPLACE: return g_ram_4240[292] */
+uint32_t fn_01e3c94e(void); /* REPLACE: return signed h[g_ram_1148+10] */
 #endif
 
 #ifdef __cplusplus
