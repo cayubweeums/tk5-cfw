@@ -174,6 +174,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "board_sys.c",
         "userlog_fs.c",
         "imu_sc7a2x.c",
+        "hrm_algo_pre.c",
         "hrm_filter.c",
         "hrv_fft.c",
         "spo2_algo_tail.c",
