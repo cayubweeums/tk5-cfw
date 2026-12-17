@@ -2744,4 +2744,40 @@ void fn_01e3e2ea(uint32_t *obj, uint32_t a, uint32_t b)
     obj[120] = a;
     obj[121] = b;
 }
+
+/* Stock fn_01e427f0: permute 16B obj (offsets 6/9 untouched). */
+void fn_01e427f0(uint8_t *obj)
+{
+    uint8_t b0 = obj[0];
+    uint8_t b1 = obj[1];
+    uint8_t b2 = obj[2];
+    uint8_t b3 = obj[3];
+    uint8_t b4 = obj[4];
+    uint8_t b5 = obj[5];
+    uint8_t b7 = obj[7];
+    uint8_t b8 = obj[8];
+    uint8_t b10 = obj[10];
+    uint8_t b11 = obj[11];
+    uint8_t b12 = obj[12];
+    uint8_t b13 = obj[13];
+    uint8_t b14 = obj[14];
+    uint8_t b15 = obj[15];
+
+    obj[0] = b8;
+    obj[1] = b11;
+    obj[2] = b12;
+    obj[3] = b15;
+    obj[4] = b2;
+    obj[5] = b1;
+    obj[7] = b5;
+    obj[8] = b10;
+    obj[10] = b14;
+    obj[11] = b13;
+    obj[12] = b0;
+    obj[13] = b7;
+    obj[14] = b4;
+    obj[15] = b3;
+}
+void tk5_delay_obj_nibble_shuffle_27f0(uint8_t *obj)
+    __attribute__((alias("fn_01e427f0")));
 #endif /* !TK5_HOST_TEST */

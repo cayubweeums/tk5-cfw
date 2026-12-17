@@ -442,6 +442,8 @@ uint32_t tk5_settime_rom_copy12(void); /* alias */
 void fn_01e2c940(uint32_t key4, uint32_t half, uint32_t mode); /* REPLACE: FatFS slot half-table */
 int32_t fn_01e09b0c(uint32_t *obj, int32_t sample, uint8_t *flag); /* REPLACE: PPG window minmax */
 void fn_01e3e2ea(uint32_t *obj, uint32_t a, uint32_t b); /* REPLACE: store pair @+480/+484 */
+void fn_01e427f0(uint8_t *obj); /* REPLACE: delay/crypto 16B nibble shuffle */
+void tk5_delay_obj_nibble_shuffle_27f0(uint8_t *obj); /* alias */
 #endif
 
 #ifdef __cplusplus
