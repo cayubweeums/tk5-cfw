@@ -602,7 +602,7 @@ uint32_t fn_01e1ae8a(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE
 uint32_t fn_01e26fc8(uint32_t x); /* REPLACE: softfloat range dispatch twin */
 uint32_t fn_01e271b6(uint32_t x); /* REPLACE: softfloat range dispatch twin */
 uint32_t fn_01e1ad62(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* asm: leave (ro-lit) */
-uint32_t fn_01e27d7a(uint32_t x, uint32_t *out); /* asm: leave (ro-lit) */
+int32_t fn_01e27d7a(uint32_t x, uint32_t *y); /* REPLACE: IEEE32 __ieee754_rem_pio2f */
 uint32_t fn_01e2741c(uint32_t x); /* REPLACE: softfloat log-like poly */
 uint32_t fn_01e27408(uint32_t x); /* REPLACE: trampoline → 2741c */
 void fn_01e0cc2a(uint32_t idx, uint32_t mode, void *out); /* REPLACE: slot→0cc0c */
@@ -680,6 +680,7 @@ tk5_u32x2 fn_01e26eae(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 cos */
 tk5_u32x2 fn_01e27330(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 sin */
 tk5_u32x2 fn_01e273b6(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 tan */
 void *fn_01e19b42(int32_t order, uint32_t cutoff_f32, uint32_t fs_f32); /* REPLACE: HRM Hamming-sinc FIR init */
+int32_t fn_01e28a66(uint32_t x_lo, uint32_t x_hi, uint32_t *y); /* REPLACE: IEEE64 __ieee754_rem_pio2 */
 #endif
 
 #ifdef __cplusplus
