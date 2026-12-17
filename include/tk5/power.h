@@ -646,6 +646,10 @@ uint32_t fn_01e19e96(void); /* REPLACE: error epilogue for 19e6c */
 uint32_t fn_01e35c3a(const uint8_t *a, const uint8_t *b); /* REPLACE: wildcard '?'/'*' byte-walk cmp */
 uint32_t fn_01e35c6c(void); /* REPLACE: match-0 epilogue for 35c3a */
 void fn_01e2fc96(uint32_t status); /* REPLACE: head1104 state update -> 2fc3c/2fc0a */
+void fn_01e2fd74(uint32_t u16, uint32_t b4, void *obj6, uint32_t w11); /* REPLACE: pkt16 -> 2fbce */
+void tk5_fatfs_pkt_sp_fill14(uint32_t u16, uint32_t b4, void *obj6, uint32_t w11);
+tk5_u32x2 fn_01e2b68a(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi); /* REPLACE: IEEE64 mul */
+void fn_01e2b8cc(void); /* REPLACE: inert mid-entry of 2b68a */
 #endif
 
 #ifdef __cplusplus

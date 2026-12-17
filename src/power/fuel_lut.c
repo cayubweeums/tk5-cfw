@@ -7054,4 +7054,163 @@ void fn_01e2fc96(uint32_t status)
         fn_01e2fc3c(218u, u16, head[348], head + 349, idx & 0xFFFFu);
     }
 }
+
+/* Stock fn_01e2fd74 / tk5_fatfs_pkt_sp_fill14: build 16B FatFS pkt -> 2fbce
+ * (gate tu12.S:212). */
+void fn_01e2fd74(uint32_t u16, uint32_t b4, void *obj6, uint32_t w11)
+{
+    uint8_t pkt[16];
+
+    pkt[0] = 223u;
+    pkt[1] = 14u;
+    fn_01e2c5c6(pkt, 2u, u16);
+    pkt[4] = (uint8_t)b4;
+    fn_01e2e9bc(obj6, pkt + 5);
+    fn_01e2c590(pkt, 11u, w11);
+    fn_01e2fbce(pkt, 16u);
+}
+
+void tk5_fatfs_pkt_sp_fill14(uint32_t u16, uint32_t b4, void *obj6, uint32_t w11)
+    __attribute__((alias("fn_01e2fd74")));
+
+/* Stock fn_01e2b8cc: internal subnormal block folded into fn_01e2b68a (gate tu07.S:239). */
+void fn_01e2b8cc(void) {}
+
+/* Stock fn_01e2b68a: IEEE64 multiply (__muldf3) via tipped 2b926/2ae76/2b662/2acd4
+ * (gate tu07.S:3; dissolves whole 10_text1_tu07.S). */
+tk5_u32x2 fn_01e2b68a(uint32_t a_lo, uint32_t a_hi, uint32_t b_lo, uint32_t b_hi)
+{
+    uint32_t a_frac_lo = a_lo;
+    uint32_t a_frac_hi = a_hi & 1048575u;
+    uint32_t b_frac_lo = b_lo;
+    uint32_t b_frac_hi = b_hi & 1048575u;
+    uint32_t sign = (a_hi ^ b_hi) & 2147483648u;
+    uint32_t b_exp = (b_hi >> 20) & 2047u;
+    uint32_t a_exp = (a_hi >> 20) & 2047u;
+    int32_t norm_adj = 0;
+
+    if ((a_exp - 1u) > 2045u || (b_exp - 1u) >= 2046u) {
+        uint32_t a_abs_hi = a_hi & 2147483647u;
+        uint32_t a_e = a_abs_hi >> 20;
+        uint32_t b_abs_hi = b_hi & 2147483647u;
+        uint32_t b_e = b_abs_hi >> 20;
+        const uint32_t inf_hi = 2146435072u;
+
+        if (a_e >= 2047u && !(a_abs_hi == inf_hi && a_lo == 0u))
+            return tip_u32x2(a_lo, a_hi | 524288u);
+        if (b_e >= 2047u && !(b_abs_hi == inf_hi && b_lo == 0u))
+            return tip_u32x2(b_lo, b_hi | 524288u);
+        if (a_abs_hi == inf_hi && a_lo == 0u) {
+            if ((b_lo | b_abs_hi) == 0u)
+                return tip_u32x2(0u, 2146959360u);
+            return tip_u32x2(a_lo, (b_hi & 2147483648u) ^ a_hi);
+        }
+        if (b_abs_hi == inf_hi && b_lo == 0u) {
+            if ((a_lo | a_abs_hi) == 0u)
+                return tip_u32x2(0u, 2146959360u);
+            return tip_u32x2(b_lo, (a_hi & 2147483648u) ^ b_hi);
+        }
+        if ((a_lo | a_abs_hi) == 0u || (b_lo | b_abs_hi) == 0u)
+            return tip_u32x2(0u, sign);
+        if (a_e == 0u) {
+            uint32_t pair[2] = { a_frac_lo, a_frac_hi };
+            norm_adj = fn_01e2acd4(pair);
+            a_frac_lo = pair[0];
+            a_frac_hi = pair[1];
+        }
+        if (b_e == 0u) {
+            uint32_t pair[2] = { b_frac_lo, b_frac_hi };
+            norm_adj += fn_01e2acd4(pair);
+            b_frac_lo = pair[0];
+            b_frac_hi = pair[1];
+        }
+    }
+
+    {
+        uint32_t a_m_hi = a_frac_hi | 1048576u;
+        uint32_t b_m_hi = b_frac_hi | 1048576u;
+        uint32_t b64_lo = b_frac_lo << 11;
+        uint32_t b64_hi = (b_frac_lo >> 21) | (b_m_hi << 11);
+
+        tk5_u32x2 p0 = fn_01e2b926(a_frac_lo, 0u, b64_lo, 0u);
+        tk5_u32x2 p1 = fn_01e2b926(a_m_hi, 0u, b64_lo, 0u);
+        tk5_u32x2 p2 = fn_01e2b926(b64_hi, 0u, a_frac_lo, 0u);
+        tk5_u32x2 p3 = fn_01e2b926(a_m_hi, 0u, b64_hi, 0u);
+
+        uint32_t p0_lo = tip_lo(p0), p0_hi = tip_hi(p0);
+        uint32_t p1_lo = tip_lo(p1), p1_hi = tip_hi(p1);
+        uint32_t p2_lo = tip_lo(p2), p2_hi = tip_hi(p2);
+        uint32_t p3_lo = tip_lo(p3), p3_hi = tip_hi(p3);
+
+        uint32_t s0 = p2_lo + p0_hi;
+        uint32_t c0 = (s0 < p2_lo) ? 1u : 0u;
+        uint32_t r13 = s0 + (p1_lo & 0xFFFFF800u);
+        uint32_t carry_mid = c0 + ((r13 < s0) ? 1u : 0u);
+
+        uint32_t r5 = p3_lo + p2_hi;
+        uint32_t r7 = p3_hi + ((r5 < p3_lo) ? 1u : 0u);
+        uint32_t t = r5 + p1_hi;
+        r7 += (t < r5) ? 1u : 0u;
+        r5 = t + carry_mid;
+        r7 += (r5 < t) ? 1u : 0u;
+        uint32_t r6 = p0_lo & 0xFFFFF800u;
+
+        int32_t exp = (int32_t)(a_exp + b_exp) + norm_adj - 1023;
+        if ((r7 & 1048576u) != 0u) {
+            exp += 1;
+        } else {
+            uint32_t n13 = (r6 >> 31) | (r13 << 1);
+            uint32_t n7 = (r5 >> 31) | (r7 << 1);
+            uint32_t n5 = (r13 >> 31) | (r5 << 1);
+            r6 <<= 1;
+            r13 = n13;
+            r5 = n5;
+            r7 = n7;
+        }
+
+        if (exp >= 2047)
+            return tip_u32x2(0u, sign | 2146435072u);
+
+        uint32_t hi_part, lo_part, rem_hi, rem_lo;
+        if (exp > 0) {
+            hi_part = (r7 & 1048575u) | ((uint32_t)exp << 20);
+            lo_part = r5;
+            rem_hi = r13;
+            rem_lo = r6;
+        } else {
+            uint32_t shift = (uint32_t)(1 - exp);
+            uint32_t lshift;
+            tk5_u32x2 sh, rb, st, out;
+
+            if (shift > 63u)
+                return tip_u32x2(0u, sign);
+            lshift = 64u - shift;
+            sh = fn_01e2ae76(r5, r7, lshift);
+            rb = fn_01e2b662(r6, r13, shift);
+            rem_hi = tip_hi(sh) | tip_hi(rb);
+            st = fn_01e2ae76(r6, r13, lshift);
+            rem_lo = (tip_lo(sh) | tip_lo(rb)) | (((tip_lo(st) | tip_hi(st)) != 0u) ? 1u : 0u);
+            out = fn_01e2b662(r5, r7, shift);
+            lo_part = tip_lo(out);
+            hi_part = tip_hi(out);
+        }
+
+        {
+            uint32_t res_hi = sign | hi_part;
+            uint32_t res_lo = lo_part;
+            uint32_t inc = 0u;
+
+            if (rem_hi > 2147483648u || (rem_hi == 2147483648u && rem_lo != 0u))
+                inc = 1u;
+            else if (rem_hi == 2147483648u)
+                inc = res_lo & 1u;
+            if (inc != 0u) {
+                res_lo += 1u;
+                if (res_lo == 0u)
+                    res_hi += 1u;
+            }
+            return tip_u32x2(res_lo, res_hi);
+        }
+    }
+}
 #endif /* !TK5_HOST_TEST */
