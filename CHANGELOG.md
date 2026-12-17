@@ -1,3 +1,9 @@
+## [1.24.0](https://github.com/cayubweeums/tk5-cfw/compare/v1.23.0...v1.24.0) (2026-12-17)
+
+### Features
+
+* **phases 3-5:** 100% pure-C firmware (1932/1932 fns), hygiene cleanup & template-free UFW packer ([#9](https://github.com/cayubweeums/tk5-cfw/issues/9)) ([503fb87](https://github.com/cayubweeums/tk5-cfw/commit/503fb874508855639debe9b2c34a35a706f99a86))
+
 ## [1.23.0](https://github.com/cayubweeums/tk5-cfw/compare/v1.22.1...v1.23.0) (2026-12-16)
 
 ### Features
