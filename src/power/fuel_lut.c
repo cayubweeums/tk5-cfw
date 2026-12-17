@@ -948,4 +948,10 @@ uint32_t fn_01e41abe(void)
 
 uint32_t fn_01e2a7dc(void) { return 2143289344u; }
 uint32_t fn_01e34540(void) { return 131072u; }
+
+uint32_t fn_01e0c4ee(void) { return (uint32_t)g_ram_0b10[1]; }
+uint32_t fn_01e0a56e(void)
+{
+    return *(volatile uint32_t *)(void *)(g_ram_3ab0 + 4);
+}
 #endif /* !TK5_HOST_TEST */
