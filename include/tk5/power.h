@@ -516,6 +516,13 @@ uint32_t fn_01e2bd84(uint32_t d); /* REPLACE: float60 prep clz/mantissa */
 uint32_t tk5_algo_f60_prep(uint32_t d); /* alias of fn_01e2bd84 */
 uint32_t fn_01e0cbd2(void); /* REPLACE: tipcall 32676 then 2bd84 */
 uint32_t fn_01e2b602(uint32_t d); /* REPLACE: signed i32→IEEE float pack */
+int32_t fn_01e2aff2(uint32_t a, uint32_t b); /* REPLACE: IEEE cmp (NaN→+1) */
+int32_t fn_01e2b032(uint32_t a, uint32_t b); /* REPLACE: IEEE cmp (NaN→−1) */
+int32_t tk5_fatfs_ieee_cmp(uint32_t a, uint32_t b); /* alias of fn_01e2b032 */
+int32_t fn_01e2b08c(uint32_t a, uint32_t b); /* alias trampoline → 2aff2 */
+int32_t fn_01e2b08e(uint32_t a, uint32_t b); /* alias trampoline → 2aff2 */
+int32_t fn_01e2b090(uint32_t a, uint32_t b); /* alias trampoline → 2aff2 */
+int32_t fn_01e2b092(uint32_t a, uint32_t b); /* alias trampoline → 2b032 */
 #endif
 
 #ifdef __cplusplus

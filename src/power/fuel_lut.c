@@ -3787,4 +3787,70 @@ uint32_t fn_01e2b602(uint32_t d)
     exp <<= 23;
     return sign | (exp + mant + 0x3F800000u);
 }
+
+/* Stock fn_01e2aff2: IEEE float cmp; NaN → +1 (softfloat). */
+int32_t fn_01e2aff2(uint32_t a, uint32_t b)
+{
+    uint32_t abs_a = a & 0x7FFFFFFFu;
+    int32_t r0 = 1;
+
+    if (abs_a > 0x7F800000u)
+        return r0;
+    {
+        uint32_t abs_b = b & 0x7FFFFFFFu;
+
+        if (abs_b > 0x7F800000u)
+            return r0;
+        if ((abs_a | abs_b) == 0u)
+            return 0;
+    }
+    if ((int32_t)(a & b) < 0) {
+        r0 = -1;
+        if ((int32_t)a > (int32_t)b)
+            return r0;
+    } else {
+        r0 = -1;
+        if (!((int32_t)a >= (int32_t)b))
+            return r0;
+    }
+    r0 = 1;
+    if (a != b)
+        return r0;
+    return 0;
+}
+int32_t fn_01e2b08c(uint32_t a, uint32_t b) __attribute__((alias("fn_01e2aff2")));
+int32_t fn_01e2b08e(uint32_t a, uint32_t b) __attribute__((alias("fn_01e2aff2")));
+int32_t fn_01e2b090(uint32_t a, uint32_t b) __attribute__((alias("fn_01e2aff2")));
+
+/* Stock fn_01e2b032 / tk5_fatfs_ieee_cmp: IEEE float cmp; NaN → −1. */
+int32_t fn_01e2b032(uint32_t a, uint32_t b)
+{
+    uint32_t abs_a = a & 0x7FFFFFFFu;
+    int32_t r0 = -1;
+
+    if (abs_a > 0x7F800000u)
+        return r0;
+    {
+        uint32_t abs_b = b & 0x7FFFFFFFu;
+
+        if (abs_b > 0x7F800000u)
+            return r0;
+        if ((abs_a | abs_b) == 0u)
+            return 0;
+    }
+    if ((int32_t)(a & b) < 0) {
+        if ((int32_t)a > (int32_t)b)
+            return r0;
+    } else {
+        if (!((int32_t)a >= (int32_t)b))
+            return r0;
+    }
+    r0 = 1;
+    if (a != b)
+        return r0;
+    return 0;
+}
+int32_t tk5_fatfs_ieee_cmp(uint32_t a, uint32_t b)
+    __attribute__((alias("fn_01e2b032")));
+int32_t fn_01e2b092(uint32_t a, uint32_t b) __attribute__((alias("fn_01e2b032")));
 #endif /* !TK5_HOST_TEST */
