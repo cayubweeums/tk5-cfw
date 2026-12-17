@@ -393,6 +393,16 @@ uint32_t fn_01e43faa(uint32_t unused, uint32_t mode, uint32_t val); /* REPLACE: 
 uint32_t fn_01e327ac(void); /* REPLACE: empty-list probe @3cb0+172 */
 uint32_t fn_01e34d48(uint32_t *obj, uint32_t val, uint32_t mode); /* REPLACE: vfs cursor */
 uint32_t fn_01e34e12(uint32_t *obj, uint8_t *out); /* REPLACE: vfs field copy */
+void fn_01e3ceee(uint8_t *obj); /* REPLACE: clear b[obj+620] */
+void fn_01e2faea(uint32_t lo, uint32_t hi); /* REPLACE: head1104 byte pair */
+void tk5_fatfs_head1104_byte_pair_faea(uint32_t lo, uint32_t hi); /* alias */
+void fn_01e3cb7a(void); /* REPLACE: g_ram_1564[+8/+12]=12 */
+void fn_01e426f8(void); /* REPLACE: clear bit1 @g_ram_16dc */
+void fn_01e2fad6(uint32_t v); /* REPLACE: head1104 clear byte pair */
+void tk5_fatfs_head1104_byte_clear_fad6(uint32_t v); /* alias */
+uint32_t fn_01e34d6a(uint32_t *obj); /* REPLACE: vfs load inner+12 */
+uint32_t fn_01e34d78(uint32_t *obj); /* REPLACE: vfs load inner+0 */
+uint32_t fn_01e3fd84(uint32_t *obj); /* REPLACE: claim word@+116 */
 #endif
 
 #ifdef __cplusplus

@@ -1900,4 +1900,87 @@ uint32_t fn_01e34e12(uint32_t *obj, uint8_t *out)
         *(const uint32_t *)(const void *)(inner + 8);
     return 0u;
 }
+
+/* Stock fn_01e3ceee: clear b[obj+620] when obj non-null. */
+void fn_01e3ceee(uint8_t *obj)
+{
+    if (obj == 0)
+        return;
+    obj[620] = 0;
+}
+
+/* Stock fn_01e2faea: store r0/r1 bytes at *g_ram_1104[+311/+310]. */
+void fn_01e2faea(uint32_t lo, uint32_t hi)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+
+    obj[311] = (uint8_t)lo;
+    obj[310] = (uint8_t)hi;
+}
+void tk5_fatfs_head1104_byte_pair_faea(uint32_t lo, uint32_t hi)
+    __attribute__((alias("fn_01e2faea")));
+
+/* Stock fn_01e3cb7a: g_ram_1564[+8] and [+12] = 12. */
+void fn_01e3cb7a(void)
+{
+    g_ram_1564[8] = 12;
+    g_ram_1564[12] = 12;
+}
+
+/* Stock fn_01e426f8: clear bit1 of word at g_ram_16dc. */
+void fn_01e426f8(void)
+{
+    uint32_t cur = *(volatile uint32_t *)(void *)g_ram_16dc;
+
+    *(volatile uint32_t *)(void *)g_ram_16dc = cur & ~2u;
+}
+
+/* Stock fn_01e2fad6: mask bit3 of v; store to *g_ram_1104[+312/+313]. */
+void fn_01e2fad6(uint32_t v)
+{
+    uint8_t *obj = *(uint8_t *volatile *)(void *)g_ram_1104;
+    uint32_t masked = v & ~8u;
+
+    obj[312] = (uint8_t)masked;
+    obj[313] = (uint8_t)masked;
+}
+void tk5_fatfs_head1104_byte_clear_fad6(uint32_t v)
+    __attribute__((alias("fn_01e2fad6")));
+
+/* Stock fn_01e34d6a: return *[obj+12]+12 when both non-null. */
+uint32_t fn_01e34d6a(uint32_t *obj)
+{
+    uint32_t *inner;
+
+    if (obj == 0)
+        return 0u;
+    inner = *(uint32_t *volatile *)(void *)(obj + 3);
+    if (inner == 0)
+        return 0u;
+    return *(const uint32_t *)(const void *)(inner + 3);
+}
+
+/* Stock fn_01e34d78: return *[obj+12]+0 when both non-null. */
+uint32_t fn_01e34d78(uint32_t *obj)
+{
+    uint32_t *inner;
+
+    if (obj == 0)
+        return 0u;
+    inner = *(uint32_t *volatile *)(void *)(obj + 3);
+    if (inner == 0)
+        return 0u;
+    return *(const uint32_t *)(const void *)inner;
+}
+
+/* Stock fn_01e3fd84: claim *[obj+116]=1 when currently 0; return claimed. */
+uint32_t fn_01e3fd84(uint32_t *obj)
+{
+    uint32_t cur = *(volatile uint32_t *)(void *)(obj + 29);
+
+    if (cur != 0u)
+        return 0u;
+    *(volatile uint32_t *)(void *)(obj + 29) = 1u;
+    return 1u;
+}
 #endif /* !TK5_HOST_TEST */

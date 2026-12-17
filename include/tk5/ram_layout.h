@@ -260,6 +260,7 @@ extern uint8_t g_ram_10d0[]; /* FatFS byte bank (fn_01e2e68a +17) */
 extern uint8_t g_ram_1104[]; /* object pointer slot (fn_01e2f984) */
 extern uint8_t g_ram_1148[]; /* algo table1148 gate/half (fn_01e3c904) */
 extern uint8_t g_ram_1548[]; /* algo slot cb word (fn_01e3ca18) */
+extern uint8_t g_ram_1564[]; /* btctrler byte bank (fn_01e3cb7a) */
 extern uint8_t g_ram_1608[]; /* btctrler halfword slot (fn_01e410ba) */
 extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16dc[]; /* crypto word slot (fn_01e42706) */
