@@ -248,8 +248,11 @@ extern uint8_t __rom_high_end[];
 
 /* Relocatable stock RAM anchors exported by asm/reloc/40_data.S & 60_bss_syms.S
  * (use these linker symbols in lifted C instead of raw hex address casts). */
+extern uint8_t g_ram_0a74[]; /* VFS scale word (fn_01e32676) */
 extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
 extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
+extern uint8_t g_ram_0b6c[]; /* crypto cfg blob addr (fn_01e42c7e) */
+extern uint8_t g_ram_1fc0[]; /* btstack/FatFS BSS1 base (fn_01e2f438 +533) */
 extern uint8_t g_ram_10cc[]; /* FatFS halfword slot (fn_01e2f40e) */
 extern uint8_t g_ram_1148[]; /* algo table1148 gate/half (fn_01e3c904) */
 extern uint8_t g_ram_1548[]; /* algo slot cb word (fn_01e3ca18) */
@@ -284,6 +287,7 @@ extern uint8_t g_ram_4548[]; /* crc obj clear fields (fn_01e042be) */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
+extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */

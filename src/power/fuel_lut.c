@@ -967,4 +967,82 @@ uint32_t fn_01e1271e(uint32_t v)
 {
     return ((uint16_t)(v - 1u) < 127u) ? 1u : 0u;
 }
+
+/* Stock fn_01e028f6: return [g_ram_3ea0+412]==33. */
+uint32_t fn_01e028f6(void)
+{
+    return (*(volatile uint32_t *)(void *)(g_ram_3ea0 + 412) == 33u) ? 1u : 0u;
+}
+
+/* Stock fn_01e0e2bc: return [g_ram_29d8+236]==1. */
+uint32_t fn_01e0e2bc(void)
+{
+    return (*(volatile uint32_t *)(void *)(g_ram_29d8 + 236) == 1u) ? 1u : 0u;
+}
+
+/* Stock fn_01e0c5a0: if r0==24 store (r1&1) to g_ram_38b0[22]. */
+void fn_01e0c5a0(uint32_t cmd, uint32_t bits)
+{
+    if (cmd != 24u)
+        return;
+    g_ram_38b0[22] = (uint8_t)(bits & 1u);
+}
+
+/* Stock fn_01e32676: return [g_ram_0a74]*10. */
+uint32_t fn_01e32676(void)
+{
+    return (*(volatile uint32_t *)(void *)g_ram_0a74) * 10u;
+}
+
+/* Stock fn_01e42c7e: [g_ram_520c+8] = &g_ram_0b6c. */
+void fn_01e42c7e(void)
+{
+    *(volatile uint32_t *)(void *)(g_ram_520c + 8) =
+        (uint32_t)(uintptr_t)g_ram_0b6c;
+}
+
+/* Stock fn_01e2f438: clear b[g_ram_1fc0+533]. */
+void fn_01e2f438(void) { g_ram_1fc0[533] = 0; }
+
+/* Stock fn_01e0cbea: if r1!=0 init obj words/half. */
+void fn_01e0cbea(uint32_t *obj, uint32_t v)
+{
+    if (v == 0u)
+        return;
+    obj[0] = v;
+    *(volatile uint16_t *)(void *)((uint8_t *)(void *)obj + 12) = 127u;
+    obj[1] = 0u;
+    obj[2] = 0u;
+}
+
+/* Stock fn_01e02cf4: mode0 store r2; mode1 add into [g_ram_38b0+104]; return 0. */
+uint32_t fn_01e02cf4(uint32_t unused, uint32_t mode, uint32_t addend)
+{
+    volatile uint32_t *p = (volatile uint32_t *)(void *)(g_ram_38b0 + 104);
+
+    (void)unused;
+    if (mode == 0u)
+        *p = addend;
+    else if (mode == 1u)
+        *p = addend + *p;
+    return 0u;
+}
+
+/* Stock fn_01e13d60: [g_ram_3ab0+12] = &fn_01e12304. */
+extern void fn_01e12304(void);
+
+void fn_01e13d60(void)
+{
+    *(volatile uint32_t *)(void *)(g_ram_3ab0 + 12) =
+        (uint32_t)(uintptr_t)&fn_01e12304;
+}
+
+/* Stock fn_01e13d70: [g_ram_3ab0+8] = &fn_01e1235e. */
+extern void fn_01e1235e(void);
+
+void fn_01e13d70(void)
+{
+    *(volatile uint32_t *)(void *)(g_ram_3ab0 + 8) =
+        (uint32_t)(uintptr_t)&fn_01e1235e;
+}
 #endif /* !TK5_HOST_TEST */

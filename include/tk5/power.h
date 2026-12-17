@@ -299,6 +299,16 @@ uint32_t fn_01e036d8(void); /* REPLACE: return g_ram_38b0[7]==0 */
 void fn_01e042be(void); /* REPLACE: clear g_ram_4548 fields */
 void tk5_crc_obj_clear_05700(void); /* alias of fn_01e042be */
 uint32_t fn_01e1271e(uint32_t v); /* REPLACE: (uint16_t)(v-1)<127 */
+uint32_t fn_01e028f6(void); /* REPLACE: [g_ram_3ea0+412]==33 */
+uint32_t fn_01e0e2bc(void); /* REPLACE: [g_ram_29d8+236]==1 */
+void fn_01e0c5a0(uint32_t cmd, uint32_t bits); /* REPLACE: if cmd==24 store bit */
+uint32_t fn_01e32676(void); /* REPLACE: [g_ram_0a74]*10 */
+void fn_01e42c7e(void); /* REPLACE: [g_ram_520c+8]=&g_ram_0b6c */
+void fn_01e2f438(void); /* REPLACE: clear g_ram_1fc0[533] */
+void fn_01e0cbea(uint32_t *obj, uint32_t v); /* REPLACE: init obj if v!=0 */
+uint32_t fn_01e02cf4(uint32_t unused, uint32_t mode, uint32_t addend); /* REPLACE: accum store */
+void fn_01e13d60(void); /* REPLACE: [g_ram_3ab0+12]=&fn_01e12304 */
+void fn_01e13d70(void); /* REPLACE: [g_ram_3ab0+8]=&fn_01e1235e */
 #endif
 
 #ifdef __cplusplus
