@@ -91,11 +91,18 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--version", default=None, help="output version tag (default: VERSION)")
     ap.add_argument("--template", type=Path, default=None)
-    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument(
-        "--units", type=Path, default=ROOT / "q32s-out/matching/units.json"
+        "--blobs-dir",
+        type=Path,
+        default=None,
+        help="BYO vendor blobs directory (manifest.json + uboot/cfg_tool/ota); bypasses --template",
     )
-    ap.add_argument("--asm", type=Path, default=ROOT / "asm")
+    ap.add_argument(
+        "--profile",
+        default="cfw-midsleep",
+        help="CFW build profile from config/cfw_profiles.json (default: cfw-midsleep)",
+    )
+    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument(
         "--app-bin",
         type=Path,
@@ -107,14 +114,14 @@ def main() -> int:
         action="store_true",
         default=True,
         help=(
-            "build app.bin from asm/reloc + Phase 3 C mid-sleep wrap "
-            "(default; CONFIG_TK5_MIDSLEEP_USERLOG=1, CONFIG_TK5_FW_MINOR=23)"
+            "build app.bin from pure-C src/ + src/boot/crt0.S using --profile "
+            "(default; cfw-midsleep -> CONFIG_TK5_MIDSLEEP_USERLOG=1, 1.23)"
         ),
     )
     ap.add_argument(
         "--legacy-cave-intent",
         action="store_true",
-        help="use stitch + patch_intent_midsleep cave path instead of --from-reloc",
+        help="use stock build + patch_intent_midsleep cave path instead of pure-C build",
     )
     ap.add_argument(
         "--require-tip-match",
@@ -122,10 +129,8 @@ def main() -> int:
         help="exit 1 unless rebuilt UFW sha == TIP_UFW_SHA256",
     )
     args = ap.parse_args()
-    if args.legacy_cave_intent:
+    if args.legacy_cave_intent or args.app_bin is not None:
         args.from_reloc = False
-    if args.from_reloc and args.app_bin is not None:
-        raise SystemExit("--from-reloc and --app-bin are mutually exclusive")
     if args.legacy_cave_intent and args.app_bin is not None:
         raise SystemExit("--legacy-cave-intent and --app-bin are mutually exclusive")
 
@@ -134,45 +139,42 @@ def main() -> int:
         ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     out = args.out or (ROOT / "dist" / f"tk5-cfw-{ver}.ufw")
 
-    template = resolve_template(args.template)
-    tmpl_sha = sha256(template.read_bytes())
-    print(f"template={template} sha256={tmpl_sha}")
-
-    flash = extract_flash(template)
-    decrypted = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
-
     if args.app_bin is not None:
         intent_b = args.app_bin.read_bytes()
         print(f"app_bin={args.app_bin} size={len(intent_b)} sha256={sha256(intent_b)}")
     elif args.from_reloc:
-        from build_app_elf import build_app, discover_firmware_c_sources, resolve_q32s_bin
+        from build_app_elf import (
+            build_app,
+            discover_firmware_c_sources,
+            load_cfw_profile,
+            resolve_q32s_bin,
+        )
 
+        prof = load_cfw_profile(args.profile)
         q32s_bin = resolve_q32s_bin(None)
         reloc_app = out.parent / f"tk5-cfw-{ver}-reloc-app.bin"
-        # Pure-C Phase 4 build: 56 firmware C modules + 5 src/data/*.c + src/boot/crt0.S
-        # (zero asm/reloc/*.S translation units).
+        out.parent.mkdir(parents=True, exist_ok=True)
+        # Pure-C Phase 4/5 build: 56 firmware C modules + 5 src/data/*.c + src/boot/crt0.S
         info = build_app(
             q32s_bin=q32s_bin,
             out_bin=reloc_app,
             c_sources=discover_firmware_c_sources(),
-            c_flags=["-std=c11", "-Werror"],
-            defines=[
-                "CONFIG_TK5_MIDSLEEP_USERLOG=1",
-                "CONFIG_TK5_FW_MINOR=23",
-                "CONFIG_TK5_FW_MAJOR=1",
-            ],
-            pure_c=True,
+            c_flags=list(prof.get("c_flags") or ["-std=c11", "-Werror"]),
+            defines=[f"{k}={v}" for k, v in (prof.get("defines") or {}).items()],
+            pure_c=bool(prof.get("pure_c", True)),
         )
         intent_b = reloc_app.read_bytes()
         print(
-            f"from_reloc(pure_c) size={info['size']} sha256={info['sha256']} "
-            f"c_files={info['compiled_c_files']} text_bytes={info['compiled_c_text_bytes']}"
+            f"from_reloc(pure_c, profile={args.profile}) size={info['size']} "
+            f"sha256={info['sha256']} c_files={info['compiled_c_files']} "
+            f"text_bytes={info['compiled_c_text_bytes']}"
         )
     else:
         from build_app_elf import build_app, resolve_q32s_bin
 
         q32s_bin = resolve_q32s_bin(None)
         stock_app_path = out.parent / f"tk5-cfw-{ver}-stock-app.bin"
+        out.parent.mkdir(parents=True, exist_ok=True)
         build_app(q32s_bin=q32s_bin, out_bin=stock_app_path, c_sources=[])
         stock_b = stock_app_path.read_bytes()
         stock_sha = sha256(stock_b)
@@ -190,11 +192,30 @@ def main() -> int:
         if intent_sha != INTENT_APP_SHA256:
             raise SystemExit("intent patch sha mismatch — refuse")
 
-    flash_new = patch_flash(flash, decrypted, intent_b, app_off=APP_OFF)
-    sealed = seal_ufw(parse_ufw(template), flash_new)
+    blobs_dir = args.blobs_dir or (
+        Path(os.environ["TK5_VENDOR_BLOBS_DIR"])
+        if os.environ.get("TK5_VENDOR_BLOBS_DIR")
+        else None
+    )
+    if blobs_dir is not None:
+        from pack_ufw import pack_ufw
+
+        print(f"blobs_dir={blobs_dir} (template-free direct UFW pack)")
+        sealed = pack_ufw(intent_b, blobs_dir)
+        tmpl_match = False
+    else:
+        template = resolve_template(args.template)
+        tmpl_sha = sha256(template.read_bytes())
+        print(f"template={template} sha256={tmpl_sha}")
+
+        flash = extract_flash(template)
+        decrypted = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
+        flash_new = patch_flash(flash, decrypted, intent_b, app_off=APP_OFF)
+        sealed = seal_ufw(parse_ufw(template), flash_new)
+        tmpl_match = sealed == template.read_bytes()
+
     out_sha = sha256(sealed)
     tip_match = out_sha == TIP_UFW_SHA256
-    tmpl_match = sealed == template.read_bytes()
 
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(sealed)

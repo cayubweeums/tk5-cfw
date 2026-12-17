@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "default_profile": "cfw-midsleep",
+  "profiles": {
+    "cfw-midsleep": {
+      "description": "TK5 CFW v1.23 with mid-sleep stage USERLOG mirror (S:2..S:6) compiled natively in C",
+      "version": "1.23",
+      "pure_c": true,
+      "c_flags": [
+        "-std=c11",
+        "-Werror"
+      ],
+      "defines": {
+        "CONFIG_TK5_MIDSLEEP_USERLOG": 1,
+        "CONFIG_TK5_FW_MAJOR": 1,
+        "CONFIG_TK5_FW_MINOR": 23
+      },
+      "features": [
+        "mid_sleep_stage_userlog"
+      ]
+    },
+    "stock-1.20": {
+      "description": "Pure-C stock 1.20 functional parity target (all CFW features disabled)",
+      "version": "1.20",
+      "pure_c": true,
+      "c_flags": [
+        "-std=c11",
+        "-Werror"
+      ],
+      "defines": {
+        "CONFIG_TK5_MIDSLEEP_USERLOG": 0,
+        "CONFIG_TK5_FW_MAJOR": 1,
+        "CONFIG_TK5_FW_MINOR": 20
+      },
+      "features": []
+    }
+  }
+}

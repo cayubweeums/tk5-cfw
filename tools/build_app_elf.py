@@ -180,6 +180,24 @@ def discover_firmware_c_sources(root: Path = ROOT) -> list[Path]:
     return [root / rel for rel in FIRMWARE_C_RELPATHS]
 
 
+DEFAULT_PROFILES_PATH = ROOT / "config" / "cfw_profiles.json"
+
+
+def load_cfw_profile(name: str, path: Path = DEFAULT_PROFILES_PATH) -> dict:
+    """Load a named CFW build profile from config/cfw_profiles.json."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    profiles = doc.get("profiles") or {}
+    if name not in profiles:
+        avail = ", ".join(sorted(profiles))
+        raise ValueError(f"Unknown CFW profile {name!r}; available: {avail}")
+    return profiles[name]
+
+
+def list_cfw_profiles(path: Path = DEFAULT_PROFILES_PATH) -> dict[str, dict]:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return dict(doc.get("profiles") or {})
+
+
 def discover_data_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
     """Return C data/table translation units under src/data/ (used in --pure-c mode)."""
     d = src_root / "data"
@@ -356,10 +374,26 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--q32s-bin", type=Path, default=None)
     ap.add_argument("--reloc-dir", type=Path, default=ROOT / "asm" / "reloc")
-    ap.add_argument("--out", type=Path, required=True, help="output flat app.bin path")
+    ap.add_argument("--out", type=Path, default=None, help="output flat app.bin path")
     ap.add_argument("--out-elf", type=Path, default=None, help="optional output ELF path")
     ap.add_argument("--pad-shift", type=int, default=0, help="insert N bytes after .text.startup")
     ap.add_argument("--c-src", type=Path, action="append", default=[])
+    ap.add_argument(
+        "--profile",
+        default=None,
+        help="named build profile from config/cfw_profiles.json (e.g. cfw-midsleep, stock-1.20)",
+    )
+    ap.add_argument(
+        "--profiles-file",
+        type=Path,
+        default=DEFAULT_PROFILES_PATH,
+        help="path to cfw_profiles.json",
+    )
+    ap.add_argument(
+        "--list-profiles",
+        action="store_true",
+        help="list available CFW build profiles and exit",
+    )
     ap.add_argument(
         "--with-c-tree",
         action="store_true",
@@ -375,15 +409,34 @@ def main() -> int:
     ap.add_argument("--require-stock-sha", action="store_true")
     args = ap.parse_args()
 
+    if args.list_profiles:
+        print(json.dumps(list_cfw_profiles(args.profiles_file), indent=2))
+        return 0
+    if args.out is None:
+        ap.error("--out is required unless --list-profiles is set")
+
+    defines = list(args.defines)
+    c_flags = ["-std=c11"] + (["-Werror"] if args.werror else [])
+    pure_c = args.pure_c
+    if args.profile:
+        prof = load_cfw_profile(args.profile, args.profiles_file)
+        if prof.get("pure_c", True):
+            pure_c = True
+        for fl in prof.get("c_flags") or []:
+            if fl not in c_flags:
+                c_flags.append(fl)
+        prof_defs = [f"{k}={v}" for k, v in (prof.get("defines") or {}).items()]
+        # Explicit CLI -D overrides profile defaults.
+        defines = prof_defs + defines
+
     tc_bin = resolve_q32s_bin(args.q32s_bin)
     c_sources = list(args.c_src)
-    if args.pure_c or args.with_c_tree:
+    if pure_c or args.with_c_tree:
         seen = {p.resolve() for p in c_sources}
         for p in discover_firmware_c_sources():
             if p.resolve() not in seen:
                 c_sources.append(p)
                 seen.add(p.resolve())
-    c_flags = ["-std=c11"] + (["-Werror"] if args.werror else [])
     info = build_app(
         q32s_bin=tc_bin,
         reloc_dir=args.reloc_dir,
@@ -392,8 +445,8 @@ def main() -> int:
         pad_shift=args.pad_shift,
         c_sources=c_sources,
         c_flags=c_flags,
-        defines=args.defines,
-        pure_c=args.pure_c,
+        defines=defines,
+        pure_c=pure_c,
     )
     print(json.dumps(info, indent=2))
     if args.require_stock_sha and not info["stock_match"]:

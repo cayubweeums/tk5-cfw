@@ -63,7 +63,7 @@ Safety invariants across all phases:
 | **Phase 2** | Core types, peripheral headers & non-SHA test harness | Done (CI verified) | Shared headers + host sanitizer tests + CI cross-build + dry-run smoke suite green |
 | **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | Done (CI verified) | All 1,932/1,932 app functions compiled from native C (286,648 B < 293,600 B); cave patcher retired |
 | **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Done (CI verified) | 100% pure-C build (`src/boot/crt0.S` + 61 C TUs, 286,588 B, 0 `asm/reloc/*.S` linked); `0` `.byte` C wrappers; `0` `FUN_01e*` in `src/`/`include/`; Gate A scaffolding removed |
-| **Phase 5** | Template-free packaging & extensible CFW platform | Not started | Feature-flagged C builds + direct UFW packer + contributor docs |
+| **Phase 5** | Template-free packaging & extensible CFW platform | Done (CI verified) | Direct `tools/pack_ufw.py` + `config/cfw_profiles.json` (`cfw-midsleep`/`stock-1.20`) + ASan stateful sim (`tests/c/test_sleep_ppg_sim.c`) + `docs/ARCHITECTURE.md` / `BUILD.md` / `README.md` |
 
 ---
 
@@ -229,4 +229,4 @@ Safety invariants across all phases:
 
 ### Exit Gate
 
-- A contributor can add a new YCBT command or tweak sensor/sleep logic in C, run `pytest` + the C build, and cut a verified `.ufw` release through CI with zero binary patching.
+- **Done (CI verified):** Contributors build pure-C firmware via declarative profiles (`config/cfw_profiles.json` + `tools/build_app_elf.py --profile`), run host ASan/UBSan unit & stateful sleep/PPG/fuel-gauge simulations (`tests/c/test_sleep_ppg_sim.c`) plus full `q32s` cross-build invariants, and pack verified CDN-shaped `.ufw` releases directly from BYO vendor blobs with zero stock `app.bin` extraction (`tools/pack_ufw.py`, `scripts/ci_build_release_ufw.py --blobs-dir`, `tests/test_phase5_pack_ufw.py`). Contributor docs published in `docs/ARCHITECTURE.md`, `docs/BUILD.md`, and `README.md`.
