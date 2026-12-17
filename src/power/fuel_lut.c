@@ -2678,4 +2678,63 @@ void fn_01e2c940(uint32_t key4, uint32_t half, uint32_t mode)
         p += 4;
     }
 }
+
+/* Stock fn_01e09b0c: PPG measure window — bump count, optional wrap reset,
+ * then signed min/max track of sample into obj[+0/+4/+8/+12]; *flag=1 on wrap. */
+int32_t fn_01e09b0c(uint32_t *obj, int32_t sample, uint8_t *flag)
+{
+    uint16_t count;
+    uint16_t limit;
+    int32_t ret;
+    int32_t *hi_slot;
+    int32_t *alt_hi;
+    int32_t cur;
+
+    if (obj == 0)
+        return -1;
+    *flag = 0;
+    count = *(uint16_t *)(void *)((uint8_t *)obj + 18);
+    count = (uint16_t)(count + 1u);
+    *(uint16_t *)(void *)((uint8_t *)obj + 18) = count;
+    limit = *(uint16_t *)(void *)((uint8_t *)obj + 16);
+    if (count == limit) {
+        int32_t old8 = (int32_t)obj[2];
+        int32_t old12 = (int32_t)obj[3];
+
+        obj[0] = 0x80000000u;
+        obj[1] = 0x7FFFFFFFu;
+        obj[2] = 0x80000000u;
+        obj[3] = 0x7FFFFFFFu;
+        *(uint16_t *)(void *)((uint8_t *)obj + 18) = 0;
+        *flag = 1;
+        ret = old8 - old12;
+        hi_slot = (int32_t *)(void *)(obj + 3);
+        alt_hi = (int32_t *)(void *)(obj + 1);
+        cur = (int32_t)0x7FFFFFFF;
+    } else {
+        cur = (int32_t)obj[1];
+        hi_slot = (int32_t *)(void *)(obj + 3);
+        alt_hi = (int32_t *)(void *)(obj + 1);
+        ret = -1;
+    }
+
+    if (cur > sample) {
+        *hi_slot = cur;
+        hi_slot = alt_hi;
+        *hi_slot = sample;
+    } else if (*hi_slot > sample) {
+        *hi_slot = sample;
+    }
+
+    cur = (int32_t)obj[0];
+    if (cur < sample) {
+        obj[2] = (uint32_t)cur;
+        obj[0] = (uint32_t)sample;
+    } else {
+        cur = (int32_t)obj[2];
+        if (cur < sample)
+            obj[2] = (uint32_t)sample;
+    }
+    return ret;
+}
 #endif /* !TK5_HOST_TEST */

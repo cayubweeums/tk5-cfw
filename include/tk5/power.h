@@ -440,6 +440,7 @@ void tk5_userlog_obj_arena_init_402e(uint8_t *base, uint32_t size); /* alias */
 uint32_t fn_01e09cf6(void); /* REPLACE: g_ram_3cb0[+48]==[+52] */
 uint32_t tk5_settime_rom_copy12(void); /* alias */
 void fn_01e2c940(uint32_t key4, uint32_t half, uint32_t mode); /* REPLACE: FatFS slot half-table */
+int32_t fn_01e09b0c(uint32_t *obj, int32_t sample, uint8_t *flag); /* REPLACE: PPG window minmax */
 #endif
 
 #ifdef __cplusplus
