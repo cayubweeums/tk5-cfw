@@ -838,4 +838,20 @@ void fn_01e00b8e(void) {}
 void fn_01e01d62(void) {}
 void fn_01e01d64(void) {}
 void fn_01e01d66(void) {}
+void fn_01e01d90(void) {}
+void fn_01e0362a(void) {}
+void fn_01e0c4fe(void) {}
+void fn_01e0e4f6(void) {}
+void fn_01e11df8(void) {}
+void fn_01e11dfa(void) {}
+void fn_01e122a4(void) {}
+void fn_01e123d2(void) {}
+void fn_01e123d4(void) {}
+void fn_01e26cc0(void) {}
+
+/* Stock fn_01e01d92: return 0. */
+uint32_t fn_01e01d92(void)
+{
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */

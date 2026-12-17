@@ -206,6 +206,20 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "fn_01e01d62" in replaced, f"missing fn_01e01d62 in {info['replaced_syms']}"
     assert "fn_01e01d64" in replaced, f"missing fn_01e01d64 in {info['replaced_syms']}"
     assert "fn_01e01d66" in replaced, f"missing fn_01e01d66 in {info['replaced_syms']}"
+    for sym in (
+        "fn_01e01d90",
+        "fn_01e01d92",
+        "fn_01e0362a",
+        "fn_01e0c4fe",
+        "fn_01e0e4f6",
+        "fn_01e11df8",
+        "fn_01e11dfa",
+        "fn_01e122a4",
+        "fn_01e123d2",
+        "fn_01e123d4",
+        "fn_01e26cc0",
+    ):
+        assert sym in replaced, f"missing {sym} in {info['replaced_syms']}"
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"
