@@ -504,6 +504,12 @@ uint32_t fn_01e03c38(uint32_t year, uint32_t month); /* REPLACE: month days via 
 uint32_t tk5_month_days(uint32_t year, uint32_t month); /* alias of fn_01e03c38 */
 void fn_01e2cad0(void **head, void *node); /* REPLACE: empty-list init */
 void fn_01e2cac4(void **head, void *node); /* REPLACE: find-or-init via 2cad0 */
+uint32_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: cross-mul pack */
+uint32_t tk5_fatfs_cross_mul_pack(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* alias */
+void fn_01e2cad8(void *node); /* REPLACE: 2cac4(g_ram_1fc4, node) */
+void fn_01e2cd08(void); /* REPLACE: install 0109c cb then 2cac4 */
+uint32_t fn_01e21bce(void); /* REPLACE: return 0 (tip-only inbound) */
+uint32_t fn_01e33bae(void); /* REPLACE: return 0 (tip-only inbound) */
 #endif
 
 #ifdef __cplusplus

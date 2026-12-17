@@ -3633,4 +3633,60 @@ void fn_01e2cac4(void **slot, void *node)
         }
     }
 }
+
+/* Stock fn_01e2b926: 64-bit cross-mul mid pack (soft draft matches r0). */
+uint32_t fn_01e2b926(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    uint32_t hi = b * c;
+
+    hi += d * a;
+    {
+        uint32_t a_hi = a >> 16;
+        uint32_t c_hi = c >> 16;
+
+        hi += c_hi * a_hi;
+        {
+            uint32_t a_lo = a & 0xffffu;
+            uint32_t c_lo = c & 0xffffu;
+            uint32_t lo_prod = c_lo * a_lo;
+            uint32_t mid = lo_prod >> 16;
+
+            mid += c_lo * a_hi;
+            hi += mid >> 16;
+            {
+                uint32_t mid2 = (mid & 0xffffu) + c_hi * a_lo;
+
+                hi += mid2 >> 16;
+                mid += c_hi * a_lo;
+                return (lo_prod & 0xffffu) | ((mid & 0xffffu) << 16);
+            }
+        }
+    }
+}
+uint32_t tk5_fatfs_cross_mul_pack(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+    __attribute__((alias("fn_01e2b926")));
+
+/* Stock fn_01e2cad8: tip-call 2cac4(g_ram_1fc4, node). */
+void fn_01e2cad8(void *node)
+{
+    fn_01e2cac4((void **)(void *)g_ram_1fc4, node);
+}
+
+/* Stock fn_01e2cd08: [g_ram_21ec+4]=&fn_01e0109c; tip-call 2cac4. */
+void fn_01e2cd08(void)
+{
+    *(uint32_t *)(void *)(g_ram_21ec + 4) =
+        (uint32_t)(uintptr_t)fn_01e0109c;
+    fn_01e2cac4((void **)(void *)g_ram_1fc4, (void *)g_ram_21ec);
+}
+
+/* Stock fn_01e21bce / fn_01e33bae: return 0 (tip-only inbound). */
+uint32_t fn_01e21bce(void)
+{
+    return 0u;
+}
+uint32_t fn_01e33bae(void)
+{
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */
