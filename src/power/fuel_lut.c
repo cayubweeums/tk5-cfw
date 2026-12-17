@@ -2940,4 +2940,81 @@ void fn_01e1be24(uint32_t *obj, const uint32_t *triple)
     fn_01e1be04(obj, triple[1]);
     fn_01e1be04(obj, triple[2]);
 }
+
+/* Stock fn_01e300aa: reverse-copy 7+7 into pad, append 2 bytes, XOR 16. */
+void fn_01e300aa(uint8_t *xor_src, void *obj_b, void *obj_a, uint32_t tail_b,
+                 uint32_t mid_b, uint8_t *dst)
+{
+    uint8_t pad[16];
+    uint32_t i;
+
+    fn_01e2eb08(obj_a, pad);
+    fn_01e2eb08(obj_b, pad + 7);
+    pad[14] = (uint8_t)mid_b;
+    pad[15] = (uint8_t)tail_b;
+    for (i = 0u; i < 16u; i++)
+        dst[i] = (uint8_t)(xor_src[i] ^ pad[i]);
+}
+
+/* Stock fn_01e26d3a: halfword twin of 1be24 via 1753e/17546/26d18. */
+void fn_01e26d3a(uint32_t *obj, const int16_t *triple)
+{
+    uint16_t mask;
+    uint32_t depth;
+    uint16_t tmp;
+
+    if (obj == 0)
+        return;
+    mask = *(const uint16_t *)(const void *)((const uint8_t *)obj + 12);
+    depth = fn_01e1753e(obj);
+    if ((1u - depth + (uint32_t)mask) <= 3u) {
+        fn_01e17546(obj, &tmp);
+        fn_01e17546(obj, &tmp);
+        fn_01e17546(obj, &tmp);
+    }
+    fn_01e26d18(obj, (uint32_t)(int32_t)triple[0]);
+    fn_01e26d18(obj, (uint32_t)(int32_t)triple[1]);
+    fn_01e26d18(obj, (uint32_t)(int32_t)triple[2]);
+}
+
+/* Stock fn_01e146e2: parse LE u16 header fields into obj slots via 2bfc4. */
+void fn_01e146e2(uint32_t *obj)
+{
+    uint8_t *base = (uint8_t *)(uintptr_t)obj[0];
+    uint32_t len = fn_01e2bfc4(base, 0u);
+    uint32_t flags;
+    uint32_t f4;
+    uint32_t new_base;
+    uint32_t adj;
+    uint32_t p6;
+    uint32_t p_end;
+
+    *(uint16_t *)(void *)((uint8_t *)obj + 4) = (uint16_t)len;
+    if (len == 0u) {
+        *(uint16_t *)(void *)((uint8_t *)obj + 6) = 0;
+        f4 = 0u;
+        adj = 0u;
+        p6 = 0u;
+        p_end = 0u;
+        new_base = 0u;
+    } else {
+        flags = fn_01e2bfc4(base, 2u);
+        *(uint16_t *)(void *)((uint8_t *)obj + 6) = (uint16_t)flags;
+        f4 = fn_01e2bfc4(base, 4u);
+        new_base = (uint32_t)(uintptr_t)(base + len);
+        if ((flags & 512u) == 0u) {
+            p_end = (uint32_t)(uintptr_t)(base + 8);
+            adj = len - 8u;
+        } else {
+            p_end = (uint32_t)(uintptr_t)(base + 22);
+            adj = len - 22u;
+        }
+        p6 = (uint32_t)(uintptr_t)(base + 6);
+    }
+    *(uint16_t *)(void *)((uint8_t *)obj + 8) = (uint16_t)f4;
+    obj[3] = p6;
+    *(uint16_t *)(void *)((uint8_t *)obj + 16) = (uint16_t)adj;
+    obj[5] = p_end;
+    obj[0] = new_base;
+}
 #endif /* !TK5_HOST_TEST */
