@@ -1127,4 +1127,37 @@ void fn_01e1379a(void)
 
     *p = (uint8_t)(*p & (uint8_t)~8u);
 }
+
+/* Stock fn_01e1753e: return [obj+8]-[obj+4]. */
+uint32_t fn_01e1753e(uint32_t *obj)
+{
+    return obj[2] - obj[1];
+}
+
+/* Stock fn_01e1bddc: return [obj+8]-[obj+4]. */
+uint32_t fn_01e1bddc(uint32_t *obj)
+{
+    return obj[2] - obj[1];
+}
+
+/* Stock fn_01e1dac6: clear [g_ram_46f0] and b[+173]; return 0. */
+uint32_t fn_01e1dac6(void)
+{
+    *(volatile uint32_t *)(void *)g_ram_46f0 = 0u;
+    g_ram_46f0[173] = 0u;
+    return 0u;
+}
+
+/* Stock fn_01e26e9e: clear [g_ram_3ab0+336]; return 0. */
+uint32_t fn_01e26e9e(void)
+{
+    *(volatile uint32_t *)(void *)(g_ram_3ab0 + 336) = 0u;
+    return 0u;
+}
+
+/* Stock fn_01e2703a: return r0 & 0x7fffffff. */
+uint32_t fn_01e2703a(uint32_t v)
+{
+    return v & 0x7fffffffu;
+}
 #endif /* !TK5_HOST_TEST */

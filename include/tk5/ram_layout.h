@@ -285,6 +285,7 @@ extern uint8_t g_ram_4150[]; /* I2C bus OS mutex */
 extern uint8_t g_ram_4240[]; /* BLE ADVT state & mode block */
 extern uint8_t g_ram_4400[]; /* measure / LED shared state object */
 extern uint8_t g_ram_4548[]; /* crc obj clear fields (fn_01e042be) */
+extern uint8_t g_ram_46f0[]; /* HRV clear base (fn_01e1dac6 +173) */
 extern uint8_t g_ram_4a70[]; /* algo / TBH / callback cluster */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */

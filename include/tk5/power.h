@@ -318,6 +318,11 @@ void fn_01e1303c(void); /* REPLACE: clear bit4 P11_SYS_1F08 */
 void fn_01e130f2(void); /* REPLACE: store 28,0 to P11_SYS_1F08 */
 void fn_01e1378e(void); /* REPLACE: clear P33_REG_17C8 */
 void fn_01e1379a(void); /* REPLACE: clear bit3 P33_REG_1812 */
+uint32_t fn_01e1753e(uint32_t *obj); /* REPLACE: obj[2]-obj[1] */
+uint32_t fn_01e1bddc(uint32_t *obj); /* REPLACE: obj[2]-obj[1] */
+uint32_t fn_01e1dac6(void); /* REPLACE: clear g_ram_46f0 fields; return 0 */
+uint32_t fn_01e26e9e(void); /* REPLACE: clear [g_ram_3ab0+336]; return 0 */
+uint32_t fn_01e2703a(uint32_t v); /* REPLACE: clear sign bit */
 #endif
 
 #ifdef __cplusplus
