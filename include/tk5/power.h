@@ -111,6 +111,9 @@ void    fn_01e2cd1e(void); /* REPLACE: [g_ram_21fc]=&fn_01e0109c */
 void    tk5_delay_slot_store_cd1e(void); /* alias of fn_01e2cd1e */
 void    fn_01e31ba0(void); /* REPLACE: [g_ram_248c+52]=&fn_01e0109c */
 void    fn_01e1584c(uint8_t *dst, uint32_t n); /* REPLACE: fill from TRNG */
+void    fn_01e2d414(uint32_t *obj, uint32_t *src); /* REPLACE: obj link fill */
+void    tk5_obj_half_probe_arm(uint32_t *obj, uint32_t *src); /* alias */
+void    fn_01e069b4(uint32_t v); /* REPLACE: cond store @g_ram_3ab0+468 */
 #endif
 
 #ifdef __cplusplus

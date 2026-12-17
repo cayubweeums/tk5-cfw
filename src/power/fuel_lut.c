@@ -292,4 +292,27 @@ void fn_01e1584c(uint8_t *dst, uint32_t n)
         n--;
     } while (n != 0u);
 }
+
+/* Stock fn_01e2d414: [obj]=0; [obj+4]=src; [obj+8]=*src. */
+void fn_01e2d414(uint32_t *obj, uint32_t *src)
+{
+    obj[0] = 0u;
+    obj[1] = (uint32_t)(uintptr_t)src;
+    obj[2] = src[0];
+}
+
+void tk5_obj_half_probe_arm(uint32_t *obj, uint32_t *src)
+{
+    fn_01e2d414(obj, src);
+}
+
+/* Stock fn_01e069b4: if g_ram_3ab0[469]!=0 then g_ram_3ab0[468]=v. */
+void fn_01e069b4(uint32_t v)
+{
+    volatile uint8_t *base = (volatile uint8_t *)(void *)g_ram_3ab0;
+
+    if (base[469] == 0u)
+        return;
+    base[468] = (uint8_t)v;
+}
 #endif /* !TK5_HOST_TEST */
