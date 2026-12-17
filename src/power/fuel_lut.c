@@ -3747,4 +3747,44 @@ uint32_t fn_01e0cbd2(void)
 {
     return fn_01e2bd84(fn_01e32676());
 }
+
+/* Stock fn_01e2b602: signed i32 → IEEE float (abs via ASR, keep sign bit). */
+uint32_t fn_01e2b602(uint32_t d)
+{
+    uint32_t sign;
+    uint32_t abs_v;
+    uint32_t exp;
+    uint32_t mant;
+    uint32_t sh;
+    uint32_t sticky;
+    uint32_t roundb;
+    uint32_t rem;
+
+    if (d == 0u)
+        return 0u;
+    sign = (uint32_t)((int32_t)d >> 31); /* ASR → 0 or ~0 */
+    abs_v = (d + sign) ^ sign;
+    exp = (uint32_t)__builtin_clz(abs_v) ^ 31u;
+    sign = d & 0x80000000u;
+    if (exp > 23u) {
+        sh = 55u - exp;
+        rem = abs_v << sh;
+        sticky = 1u;
+        if (!(rem > 0x80000000u))
+            sticky = 0u;
+        sh = exp - 23u;
+        mant = abs_v >> sh;
+        roundb = (sticky + mant) & 1u;
+        if (rem != 0x80000000u)
+            roundb = 0u;
+        mant ^= 0x800000u;
+        mant = mant + sticky + roundb;
+    } else {
+        sh = 23u - exp;
+        mant = abs_v << sh;
+        mant ^= 0x800000u;
+    }
+    exp <<= 23;
+    return sign | (exp + mant + 0x3F800000u);
+}
 #endif /* !TK5_HOST_TEST */

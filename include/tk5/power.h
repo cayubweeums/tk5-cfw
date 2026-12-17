@@ -515,6 +515,7 @@ void fn_01e2fb48(void); /* REPLACE: install 00be6 cb then 2fb36 */
 uint32_t fn_01e2bd84(uint32_t d); /* REPLACE: float60 prep clz/mantissa */
 uint32_t tk5_algo_f60_prep(uint32_t d); /* alias of fn_01e2bd84 */
 uint32_t fn_01e0cbd2(void); /* REPLACE: tipcall 32676 then 2bd84 */
+uint32_t fn_01e2b602(uint32_t d); /* REPLACE: signed i32→IEEE float pack */
 #endif
 
 #ifdef __cplusplus
