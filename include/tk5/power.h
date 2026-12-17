@@ -78,6 +78,9 @@ uint32_t tk5_power_delay_deadline(uint32_t ticks, uint32_t param);
 uint32_t tk5_power_delay_coarse_units(uint32_t param_ms);
 int      tk5_power_delay_use_os(uint32_t param_ms);
 
+/* Stock FUN_01e44612 u8 quotient loop (no MMIO). */
+uint8_t  tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim);
+
 #if !defined(TK5_HOST_TEST)
 /* Stock ABI REPLACE exports (device builds only). */
 uint8_t fn_01e0774a(void);          /* sample + LUT */

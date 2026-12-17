@@ -122,6 +122,24 @@ int tk5_power_charge_from_status(uint8_t status_byte)
     return (int)((status_byte >> 3) & 1u);
 }
 
+/* Stock FUN_01e44612: bump q while dividend/(q+1) > thresh and q<=lim. */
+uint8_t tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim)
+{
+    uint32_t q = 0u;
+
+    for (;;) {
+        uint32_t quot = dividend / ((q & 0xffu) + 1u);
+        if (quot <= thresh) {
+            break;
+        }
+        q += 1u;
+        if ((q & 0xffu) > (lim & 0xffu)) {
+            break;
+        }
+    }
+    return (uint8_t)(q & 0xffu);
+}
+
 #if !defined(TK5_HOST_TEST)
 #include "tk5/ram_layout.h"
 

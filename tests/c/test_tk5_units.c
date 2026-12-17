@@ -501,6 +501,11 @@ static void test_power_charge_delay_host(void)
     EXPECT_EQ_U32(tk5_power_delay_coarse_units(11000u), 2u);
     EXPECT_EQ_INT(tk5_power_delay_use_os(999u), 0);
     EXPECT_EQ_INT(tk5_power_delay_use_os(1000u), 1);
+
+    /* FUN_01e44612: dividend=100 thresh=10 → q stops when 100/(q+1)<=10 → q=9 */
+    EXPECT_EQ_U32(tk5_power_u8_quot_loop(100u, 10u, 255u), 9u);
+    EXPECT_EQ_U32(tk5_power_u8_quot_loop(10u, 10u, 255u), 0u);
+    EXPECT_EQ_U32(tk5_power_u8_quot_loop(100u, 10u, 3u), 4u); /* lim hit after bump */
 }
 
 /* =========================================================================
