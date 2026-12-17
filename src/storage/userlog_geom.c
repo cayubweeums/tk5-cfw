@@ -178,4 +178,65 @@ uint32_t fn_01e34f40(uint8_t **cursor_slot, uint32_t lim, const char *str,
     }
     return written;
 }
+
+/* Stock fn_01e34fd0: itoa/utoa into USERLOG buf via tip 34f22/34f40. */
+uint32_t fn_01e34fd0(uint8_t **cursor_slot, uint32_t lim, uint32_t value,
+                     uint32_t base, uint32_t signed_en, int32_t width,
+                     uint32_t flags, int32_t alpha_off)
+{
+    char buf[12];
+    char *p;
+    uint32_t signed_mode;
+    uint32_t need_minus;
+    uint32_t u;
+    uint32_t minus_written = 0u;
+    uint32_t rem;
+    uint32_t add;
+    int32_t hex_bias;
+
+    if (value == 0u) {
+        buf[0] = '0';
+        buf[1] = '\0';
+        return fn_01e34f40(cursor_slot, lim, buf, width, flags);
+    }
+
+    buf[11] = '\0';
+    p = &buf[11];
+    signed_mode = ((signed_en != 0u) && (base == 10u)) ? 1u : 0u;
+    need_minus = 0u;
+    if (signed_mode != 0u && ((int32_t)value < 0)) {
+        u = 0u - value;
+        need_minus = 1u;
+    } else {
+        u = value;
+    }
+
+    hex_bias = alpha_off + 198;
+    if (u != 0u) {
+        for (;;) {
+            uint32_t cur = u;
+
+            rem = cur % base;
+            add = (rem > 9u) ? (uint32_t)hex_bias : 0u;
+            p--;
+            *p = (char)(rem + add + 48u);
+            u = cur / base;
+            if (cur < base)
+                break;
+        }
+    }
+
+    if (need_minus != 0u) {
+        if (width != 0 && (flags & 2u) == 0u) {
+            minus_written =
+                (fn_01e34f22(cursor_slot, lim, 45u) != 0u) ? 1u : 0u;
+            width -= (int32_t)minus_written;
+        } else {
+            p--;
+            *p = '-';
+        }
+    }
+
+    return fn_01e34f40(cursor_slot, lim, p, width, flags) + minus_written;
+}
 #endif /* !TK5_HOST_TEST */

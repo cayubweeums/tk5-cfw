@@ -110,6 +110,9 @@ uint32_t tk5_userlog_buf_put_34f22(uint8_t **cursor_slot, uint32_t lim,
                                   uint32_t byte); /* alias of fn_01e34f22 */
 uint32_t fn_01e34f40(uint8_t **cursor_slot, uint32_t lim, const char *str,
                      int32_t width, uint32_t flags); /* REPLACE: padded put via 34f22 */
+uint32_t fn_01e34fd0(uint8_t **cursor_slot, uint32_t lim, uint32_t value,
+                     uint32_t base, uint32_t signed_en, int32_t width,
+                     uint32_t flags, int32_t alpha_off); /* REPLACE: itoa via 34f22/34f40 */
 #endif
 
 #ifdef __cplusplus
