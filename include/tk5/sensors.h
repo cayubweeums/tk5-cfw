@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* -------------------------------------------------------------------------
- * 1. Live Measurement Control (YCBT 0x032F -> stock FUN_01e0e7c2)
+ * 1. Live Measurement Control (YCBT 0x032F -> stock fn_01e0e7c2)
  * ------------------------------------------------------------------------- */
 typedef enum tk5_meas_type {
     TK5_MEAS_TYPE_HR     = 0,
@@ -47,7 +47,7 @@ typedef enum tk5_meas_cmd {
 #define TK5_MEAS_MASK_HRV              0x0400u
 #define TK5_MEAS_MASK_STRESS           0x1000u
 
-/* Soft-timer cadences (FUN_01e0e5ee / FUN_01e0e5f0) */
+/* Soft-timer cadences (fn_01e0e5ee / fn_01e0e5f0) */
 #define TK5_MEAS_TIMER_DEFAULT_MS      1000u
 #define TK5_MEAS_TIMER_MIN_MS          100u
 
@@ -107,7 +107,7 @@ _Static_assert(sizeof(tk5_hrmon_cfg_t) == 8u, "tk5_hrmon_cfg_t size mismatch");
  * ------------------------------------------------------------------------- */
 #define TK5_WEAR_AXIS_MIN              5u
 #define TK5_WEAR_AXIS_MAX              0x50u
-#define TK5_CHARGE_WEAR_FAIL_CODE      5u /* return==5 from FUN_01e03e6c */
+#define TK5_CHARGE_WEAR_FAIL_CODE      5u /* return==5 from fn_01e03e6c */
 
 /* IMU object field offsets (src/ycbt/wear_fw.h) */
 #define TK5_IMU_OFF_WEAR_FLAG          0x441u
@@ -132,7 +132,7 @@ typedef struct tk5_wear_state {
 _Static_assert(sizeof(tk5_wear_state_t) == 8u, "tk5_wear_state_t size mismatch");
 
 /* -------------------------------------------------------------------------
- * 4. I2C Bus & Algorithm Sensor Probe (stock FUN_01e07f64)
+ * 4. I2C Bus & Algorithm Sensor Probe (stock fn_01e07f64)
  * ------------------------------------------------------------------------- */
 #define TK5_I2C_OK                     0
 #define TK5_I2C_ERR_DISABLED           (-1)

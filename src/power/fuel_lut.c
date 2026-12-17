@@ -136,7 +136,7 @@ uint32_t tk5_power_mask_clear(uint32_t word, uint32_t mask)
     return word & ~mask;
 }
 
-/* Stock FUN_01e44612: bump q while dividend/(q+1) > thresh and q<=lim. */
+/* Stock fn_01e44612: bump q while dividend/(q+1) > thresh and q<=lim. */
 uint8_t tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim)
 {
     uint32_t q = 0u;

@@ -74,7 +74,7 @@ typedef struct tk5_task_desc {
     int32_t     queue_size;
 } tk5_task_desc_t;
 
-/* 32-byte boot context block corresponding to g_ram_3e10 (FUN_01e21940) */
+/* 32-byte boot context block corresponding to g_ram_3e10 (fn_01e21940) */
 typedef struct tk5_boot_ctx {
     uint32_t magic;
     uint32_t reset_reason;

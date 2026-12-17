@@ -11,7 +11,7 @@
  *   [7]    weekday 0=Mon .. 6=Sun (Python weekday)
  *
  * Day-jump gate: |Δt| > 3600 s (0xe10) → stock clears day-steps bank
- * (FUN_01e09220). Host predicate only — no MMIO / RTC.
+ * (fn_01e09220). Host predicate only — no MMIO / RTC.
  *
  * Named tk5_settime_is_day_jump (not tk5_settime_day_jump) to avoid clashing
  * with reloc .set alias of stock fn_01e03c56 (civil→epoch).

@@ -34,7 +34,7 @@ typedef struct {
     uint8_t           mounted;
 } tk5_fatfs_ctx_t;
 
-/* History stream bank ids (FUN_01e1095e) + hi=5 ftypes. */
+/* History stream bank ids (fn_01e1095e) + hi=5 ftypes. */
 #define TK5_STREAM_SPORT       0x00u
 #define TK5_STREAM_SLEEP       0x01u
 #define TK5_STREAM_HEART       0x02u

@@ -1,7 +1,7 @@
 /* Host-safe SAR ADC / VBAT pure math (Slice 3.2).
  *
- * Lifted from soft drafts in src/ycbt/adc_fw.c (FUN_01e0049e / FUN_01e00438 /
- * FUN_01e002da cal math). No MMIO, no tip REPLACE — flash partition is full
+ * Host-safe ADC calibration/averaging math (fn_01e0049e / fn_01e00438 /
+ * fn_01e002da). No MMIO; firmware ABI bindings live in src/power/fuel_lut.c.
  * (app == MAX_APP_SIZE 293600). Device leaves stay INCLUDE_ASM until headroom.
  */
 #include "tk5/sensors.h"

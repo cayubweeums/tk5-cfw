@@ -22,7 +22,7 @@ extern "C" {
 #define TK5_POWER_MV_FLOOR   330u /* 3.30 V (in 10 mV units) */
 #define TK5_POWER_MV_CEIL    405u /* 4.05 V (mv > 405 -> 100%) */
 
-/* Stock FUN_01e095d6 coarse/fine math (src/power/delay.c). */
+/* Stock fn_01e095d6 coarse/fine math (src/power/delay.c). */
 #define TK5_POWER_DELAY_TICKS_PER_SEC 1000000u
 #define TK5_POWER_DELAY_FINE_MAX      999u
 
@@ -77,15 +77,15 @@ int      tk5_power_charge_from_status(uint8_t status_byte);
 uint32_t tk5_power_mask_or(uint32_t word, uint32_t mask);
 uint32_t tk5_power_mask_clear(uint32_t word, uint32_t mask);
 
-/* Stock FUN_01e095d6 coarse/fine helpers (no MMIO). */
+/* Stock fn_01e095d6 coarse/fine helpers (no MMIO). */
 uint32_t tk5_power_delay_deadline(uint32_t ticks, uint32_t param);
 uint32_t tk5_power_delay_coarse_units(uint32_t param_ms);
 int      tk5_power_delay_use_os(uint32_t param_ms);
 
-/* Stock FUN_01e44612 u8 quotient loop (no MMIO). */
+/* Stock fn_01e44612 u8 quotient loop (no MMIO). */
 uint8_t  tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim);
 
-/* Host-safe FUN_01e07954 compare/select (mode_ge==0 → min, else → max). */
+/* Host-safe fn_01e07954 compare/select (mode_ge==0 → min, else → max). */
 uint8_t  tk5_power_minmax_track_step(uint8_t sample, uint8_t stored,
                                      uint32_t mode_ge);
 

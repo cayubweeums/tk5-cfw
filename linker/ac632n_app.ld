@@ -37,6 +37,27 @@ PROVIDE(__weak_undef_call_02000000 = 0x02000000);
 /* Boot stack pointer loaded by _start */
 PROVIDE(__boot_sp = 0x00001FB0);
 
+/* Fixed stack/heap RAM address anchors (formerly in 60_bss_syms.S) */
+PROVIDE(g_ram_17a0 = 0x000017A0);
+PROVIDE(g_ram_1fb0 = 0x00001FB0);
+PROVIDE(g_ram_c080 = 0x0000C080);
+PROVIDE(g_ram_c350 = 0x0000C350);
+PROVIDE(g_ram_c351 = 0x0000C351);
+PROVIDE(g_ram_c4e0 = 0x0000C4E0);
+PROVIDE(g_ram_d388 = 0x0000D388);
+PROVIDE(g_ram_dfff = 0x0000DFFF);
+PROVIDE(g_ram_ea60 = 0x0000EA60);
+PROVIDE(g_ram_eb60 = 0x0000EB60);
+PROVIDE(g_ram_effe = 0x0000EFFE);
+PROVIDE(g_ram_f06e = 0x0000F06E);
+PROVIDE(g_ram_f7ff = 0x0000F7FF);
+PROVIDE(g_ram_f883 = 0x0000F883);
+PROVIDE(g_ram_f884 = 0x0000F884);
+PROVIDE(g_ram_fa8b = 0x0000FA8B);
+PROVIDE(g_ram_faaf = 0x0000FAAF);
+PROVIDE(g_ram_fb60 = 0x0000FB60);
+PROVIDE(g_ram_fb68 = 0x0000FB68);
+
 SECTIONS
 {
     /* Reserved silicon/uboot low SRAM (0x0000..0x0840) — never allocate app symbols here */
@@ -75,12 +96,21 @@ SECTIONS
     {
         __rodata_start = .;
         KEEP(*(.rodata.vfs_sdfile_ops))
+        KEEP(*(SORT_BY_NAME(.rodata.vfs_sdfile_ops.*)))
         KEEP(*(.rodata.initcall_tables))
+        KEEP(*(SORT_BY_NAME(.rodata.initcall_tables.*)))
         KEEP(*(.rodata.device_and_event_tables))
+        KEEP(*(SORT_BY_NAME(.rodata.device_and_event_tables.*)))
         KEEP(*(.rodata.lp_target_table))
+        KEEP(*(SORT_BY_NAME(.rodata.lp_target_table.*)))
         *(.rodata.const_nibbles)
+        *(SORT_BY_NAME(.rodata.const_nibbles.*))
         *(.rodata.string_pool)
+        *(SORT_BY_NAME(.rodata.string_pool.*))
         *(.rodata.dsp_gatt_and_sdk_tables)
+        *(SORT_BY_NAME(.rodata.dsp_gatt_and_sdk_tables.*))
+        *(.rodata.emb_tables)
+        *(SORT_BY_NAME(.rodata.emb_tables.*))
         *(.rodata)
         *(.rodata.*)
         . = ALIGN(4);
@@ -106,6 +136,7 @@ SECTIONS
     {
         __data_vma_start = .;
         *(.data.stock)
+        *(SORT_BY_NAME(.data.stock.*))
         *(.data)
         *(.data.*)
         . = ALIGN(4);
@@ -126,6 +157,7 @@ SECTIONS
     {
         __bss1_start = .;
         *(.bss1.stock)
+        *(SORT_BY_NAME(.bss1.stock.*))
         *(.bss1)
         *(.bss1.*)
         __bss1_end = .;
@@ -154,6 +186,7 @@ SECTIONS
     {
         __bss2_start = .;
         *(.bss2.stock)
+        *(SORT_BY_NAME(.bss2.stock.*))
         *(.bss2)
         *(.bss2.*)
         *(.bss)

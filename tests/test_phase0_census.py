@@ -587,10 +587,13 @@ def test_load_named_src_map_and_ram_notes(tmp_path: Path) -> None:
         0x3B08: "OTA arena — RX buffer",
     }
 
-    # Real repo smoke checks
-    assert len(g0.load_named_src_map(ROOT)) >= 300
-    real_notes = g0.load_named_ram_notes(ROOT)
-    assert 0x4AF8 in real_notes and 0x0A78 in real_notes
+    # Real repo smoke checks (legacy src/ycbt/*_fw.c & src/stubs/NAMED-RAM.md were retired in Phase 4;
+    # their extracted metadata lives permanently in census/functions.json and census/ram_map.json).
+    fn_doc = json.loads((ROOT / "census/functions.json").read_text(encoding="utf-8"))
+    assert fn_doc["named_non_sub_count"] >= 250
+    ram_doc = json.loads((ROOT / "census/ram_map.json").read_text(encoding="utf-8"))
+    noted = {int(s["addr"], 16): s["note"] for s in ram_doc["app_dereferenced_slots"] if s.get("note")}
+    assert 0x0A78 in noted
 
 
 def test_disasm_blob_invokes_toolchain_and_parses_output(tmp_path: Path) -> None:

@@ -139,7 +139,7 @@ AC632N_MMIO_INLINE void ac632n_mmio_write32(uint32_t addr, uint32_t val)
 #define AC632N_MMIO_P33_REG_1811       0x1a1811u
 #define AC632N_MMIO_P33_REG_1812       0x1a1812u /* AND-clear bit3 (fn_01e1379a) */
 #define AC632N_MMIO_P33_REG_1817       0x1a1817u
-#define AC632N_MMIO_P33_CHG_STATUS     0x1a1819u /* bit 3: charger present (FUN_01e09590) */
+#define AC632N_MMIO_P33_CHG_STATUS     0x1a1819u /* bit 3: charger present (fn_01e09590) */
 #define AC632N_MMIO_P33_REG_181A       0x1a181au
 #define AC632N_MMIO_P33_REG_181B       0x1a181bu
 #define AC632N_MMIO_P33_REG_1830       0x1a1830u

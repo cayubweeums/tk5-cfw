@@ -62,7 +62,7 @@ Safety invariants across all phases:
 | **Phase 1** | Reproducible `q32s` build & relocatable asm baseline | Done (CI verified) | Shifted-VA relinked `app.bin` links/packs cleanly; stock-order SHA-256 identical (hardware flash gated on opt-in) |
 | **Phase 2** | Core types, peripheral headers & non-SHA test harness | Done (CI verified) | Shared headers + host sanitizer tests + CI cross-build + dry-run smoke suite green |
 | **Phase 3** | Incremental C lift: TK5 product & CFW subsystems | Done (CI verified) | All 1,932/1,932 app functions compiled from native C (286,648 B < 293,600 B); cave patcher retired |
-| **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Not started | `0` `.byte`/`.s` units (except minimal `crt0.s`); `0` `FUN_*` symbols |
+| **Phase 4** | Remaining SDK / FatFS / DSP / glue lift to 100% C | Done (CI verified) | 100% pure-C build (`src/boot/crt0.S` + 61 C TUs, 286,588 B, 0 `asm/reloc/*.S` linked); `0` `.byte` C wrappers; `0` `FUN_01e*` in `src/`/`include/`; Gate A scaffolding removed |
 | **Phase 5** | Template-free packaging & extensible CFW platform | Not started | Feature-flagged C builds + direct UFW packer + contributor docs |
 
 ---
@@ -207,7 +207,7 @@ Safety invariants across all phases:
 
 ### Exit Gate
 
-- `app.bin` builds 100% from readable C (+ minimal `crt0.s` if required); both the stock-1.20 parity config and the CFW config pass host CI and full on-ring hardware verification.
+- **Done (CI verified):** `app.bin` builds 100% from readable C (`56` firmware code TUs + `5` `src/data/*.c` data/table TUs + minimal `src/boot/crt0.S`, zero `asm/reloc/*.S` linked) at **286,588 B** (CFW 1.23) and **286,540 B** (Stock-1.20 parity), passes shifted-VA (`+16 B`) relocation, zero undefined symbols, zero `.byte` C wrappers, zero `FUN_01e*` in `src/` or `include/`, and legacy Gate A scaffolding (`asm/*.s`, `q32s-out/matching/*.c`, `tools/stitch_from_asm.py`, `src/stubs/`, `src/link/`, `src/ycbt/*_fw.*`) removed (`tests/test_phase4_pure_c_hygiene.py`).
 
 ---
 
