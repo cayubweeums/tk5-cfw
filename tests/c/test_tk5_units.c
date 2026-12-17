@@ -492,6 +492,12 @@ static void test_power_charge_delay_host(void)
     EXPECT_EQ_INT(tk5_power_charge_from_status(0xF7u), 0);
     EXPECT_EQ_INT(tk5_power_charge_from_status(0xFFu), 1);
 
+    /* Stock fn_01e0f01c / fn_01e0f068 word ops */
+    EXPECT_EQ_U32(tk5_power_mask_or(0x0u, 0x5u), 0x5u);
+    EXPECT_EQ_U32(tk5_power_mask_or(0xAu, 0x5u), 0xFu);
+    EXPECT_EQ_U32(tk5_power_mask_clear(0xFu, 0x5u), 0xAu);
+    EXPECT_EQ_U32(tk5_power_mask_clear(0x0u, 0xFFu), 0x0u);
+
     EXPECT_EQ_U32(tk5_power_delay_deadline(2000000u, 50u), 100u);
     EXPECT_EQ_U32(tk5_power_delay_coarse_units(0u), 0u);
     EXPECT_EQ_U32(tk5_power_delay_coarse_units(1000u), 1u);

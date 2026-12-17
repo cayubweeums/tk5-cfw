@@ -73,6 +73,10 @@ int      tk5_power_pct_in_range(uint16_t mv_10mv);
 /* Stock fn_01e09590 charge bit extract: (status >> 3) & 1. */
 int      tk5_power_charge_from_status(uint8_t status_byte);
 
+/* Stock fn_01e0f01c / fn_01e0f068: word OR / AND-NOT (host-safe). */
+uint32_t tk5_power_mask_or(uint32_t word, uint32_t mask);
+uint32_t tk5_power_mask_clear(uint32_t word, uint32_t mask);
+
 /* Stock FUN_01e095d6 coarse/fine helpers (no MMIO). */
 uint32_t tk5_power_delay_deadline(uint32_t ticks, uint32_t param);
 uint32_t tk5_power_delay_coarse_units(uint32_t param_ms);
@@ -96,6 +100,8 @@ int     fn_01e09590(void);          /* REPLACE: charge bit @0x1A1819 */
 int     tk5_charge_flag(void);      /* alias of fn_01e09590 */
 void    fn_01e00abc(void);          /* REPLACE: [g_ram_24d0]=[g_ram_5610] */
 void    tk5_pwr_word_mirror_00abc(void); /* alias of fn_01e00abc */
+void    fn_01e0f01c(uint32_t mask); /* REPLACE: [g_ram_38b0+312] |= mask */
+void    fn_01e0f068(uint32_t mask); /* REPLACE: [g_ram_38b0+312] &= ~mask */
 #endif
 
 #ifdef __cplusplus
