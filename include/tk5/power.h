@@ -181,6 +181,10 @@ uint32_t fn_01e068be(uint32_t mask); /* REPLACE: bit-index scan or 0x800 */
 uint32_t tk5_meas_bit_scan_68be(uint32_t mask); /* soft-name alias */
 uint32_t fn_01e08106(void); /* REPLACE: BPHR evt-a probe */
 uint32_t tk5_bphr_evta_probe(void); /* stock .set alias */
+void    fn_01e00b8e(void); /* REPLACE: empty rts */
+void    fn_01e01d62(void); /* REPLACE: empty rts */
+void    fn_01e01d64(void); /* REPLACE: empty rts */
+void    fn_01e01d66(void); /* REPLACE: empty rts */
 #endif
 
 #ifdef __cplusplus

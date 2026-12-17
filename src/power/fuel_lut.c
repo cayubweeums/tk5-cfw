@@ -832,4 +832,10 @@ uint32_t tk5_bphr_evta_probe(void)
 {
     return fn_01e08106();
 }
+
+/* Stock empty rts stubs — Gate A 2 B each. */
+void fn_01e00b8e(void) {}
+void fn_01e01d62(void) {}
+void fn_01e01d64(void) {}
+void fn_01e01d66(void) {}
 #endif /* !TK5_HOST_TEST */
