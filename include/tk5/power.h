@@ -63,6 +63,11 @@ uint8_t  tk5_power_hysteresis_step(uint8_t stored_pct,
 /* Stock fn_01e0779a scaled level: pct < 5 ? 0 : (pct - 5) / 10. */
 uint8_t  tk5_power_scaled_level(uint8_t pct);
 
+#if !defined(TK5_HOST_TEST)
+/* Stock ABI: sample via fn_01e07678 then LUT (REPLACE fn_01e0774a). */
+uint8_t fn_01e0774a(void);
+#endif
+
 #ifdef __cplusplus
 }
 #endif

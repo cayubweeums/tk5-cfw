@@ -124,6 +124,10 @@ int      tk5_ycbt_frame_validate_crc(const uint8_t *buf, size_t len);
 int      tk5_ycbt_frame_decode(const uint8_t *buf, size_t len,
                                tk5_ycbt_frame_t *out);
 int      tk5_ycbt_is_history_delete(uint16_t ftype);
+#if !defined(TK5_HOST_TEST)
+/* Stock TX alloc+CRC+queue (REPLACE fn_01e0f07c). */
+void fn_01e0f07c(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len);
+#endif
 
 /* --- 0x0200 deviceInfo (src/ycbt/deviceinfo.c; stock .L_01e10cea) --- */
 int     tk5_deviceinfo_magic_ok(const uint8_t *payload, size_t len);

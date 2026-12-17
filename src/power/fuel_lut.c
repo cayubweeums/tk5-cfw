@@ -105,3 +105,13 @@ uint8_t tk5_power_scaled_level(uint8_t pct)
     }
     return (uint8_t)(((int32_t)pct - 5) / 10);
 }
+
+#if !defined(TK5_HOST_TEST)
+/* Stock ABI: sample via fn_01e07678 then LUT (ignores any caller-prepared r0). */
+uint32_t fn_01e07678(void);
+
+uint8_t fn_01e0774a(void)
+{
+    return tk5_power_pct_from_mv(fn_01e07678());
+}
+#endif /* !TK5_HOST_TEST */
