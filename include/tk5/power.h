@@ -675,6 +675,11 @@ tk5_u32x2 fn_01e280d8(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi
 tk5_u32x2 fn_01e27414(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi); /* REPLACE: alias -> fn_01e280d8 */
 void fn_01e28126(void); /* REPLACE: inert mid-entry of 280d8 */
 void fn_01e28a5a(void); /* REPLACE: inert mid-entry of 280d8 */
+tk5_u32x2 fn_01e27050(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 floor */
+tk5_u32x2 fn_01e26eae(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 cos */
+tk5_u32x2 fn_01e27330(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 sin */
+tk5_u32x2 fn_01e273b6(uint32_t x_lo, uint32_t x_hi); /* REPLACE: IEEE64 tan */
+void *fn_01e19b42(int32_t order, uint32_t cutoff_f32, uint32_t fs_f32); /* REPLACE: HRM Hamming-sinc FIR init */
 #endif
 
 #ifdef __cplusplus

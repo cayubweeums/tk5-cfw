@@ -8243,4 +8243,174 @@ tk5_u32x2 fn_01e280d8(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi
 
 tk5_u32x2 fn_01e27414(uint32_t x_lo, uint32_t x_hi, uint32_t y_lo, uint32_t y_hi)
     __attribute__((alias("fn_01e280d8")));
+
+extern int32_t fn_01e28a66(uint32_t x_lo, uint32_t x_hi, uint32_t *y);
+extern void *fn_01e15c04(uint32_t size);
+
+/* Stock fn_01e27050: newlib/fdlibm floor(double) via tipped 2a9fe/2aff0 (gate tu00.S:67535). */
+tk5_u32x2 fn_01e27050(uint32_t x_lo, uint32_t x_hi)
+{
+    uint32_t e = (x_hi >> 20) & 0x7ffu;
+    int32_t j0 = (int32_t)e - 1023;
+    tk5_u32x2 t;
+
+    if (j0 < 20) {
+        if (j0 < 0) {
+            t = fn_01e2a9fe(x_lo, x_hi, 2281731484u, 2117592124u);
+            if (fn_01e2aff0(tip_lo(t), tip_hi(t), 0u, 0u) > 0) {
+                if ((int32_t)x_hi >= 0)
+                    return tip_u32x2(0u, 0u);
+                if (((x_hi & 0x7fffffffu) | x_lo) != 0u)
+                    return tip_u32x2(0u, 3220176896u);
+            }
+            return tip_u32x2(x_lo, x_hi);
+        }
+        {
+            uint32_t i = 0x000fffffu >> j0;
+            if (((x_hi & i) | x_lo) == 0u)
+                return tip_u32x2(x_lo, x_hi);
+            t = fn_01e2a9fe(x_lo, x_hi, 2281731484u, 2117592124u);
+            if (fn_01e2aff0(tip_lo(t), tip_hi(t), 0u, 0u) > 0) {
+                if ((int32_t)x_hi < 0)
+                    x_hi += (0x00100000u >> j0);
+                return tip_u32x2(0u, x_hi & ~i);
+            }
+            return tip_u32x2(x_lo, x_hi);
+        }
+    }
+    if (j0 > 51) {
+        t = fn_01e2a9fe(x_lo, x_hi, x_lo, x_hi);
+        return (j0 == 1024) ? t : tip_u32x2(x_lo, x_hi);
+    }
+    {
+        uint32_t i = 0xffffffffu >> (j0 - 20);
+        if ((x_lo & i) == 0u)
+            return tip_u32x2(x_lo, x_hi);
+        t = fn_01e2a9fe(x_lo, x_hi, 2281731484u, 2117592124u);
+        if (fn_01e2aff0(tip_lo(t), tip_hi(t), 0u, 0u) > 0) {
+            if ((int32_t)x_hi < 0) {
+                if (j0 == 20) {
+                    x_hi += 1u;
+                } else {
+                    uint32_t add = 1u << (1075u - e);
+                    uint32_t j = x_lo + add;
+                    if (j < add)
+                        x_hi += 1u;
+                    x_lo = j;
+                }
+            }
+            x_lo &= ~i;
+        }
+        return tip_u32x2(x_lo, x_hi);
+    }
+}
+
+/* Shared quadrant dispatcher for IEEE64 sin (bias=0) and cos (bias=1). */
+static tk5_u32x2 tip_trig_d64(uint32_t x_lo, uint32_t x_hi, uint32_t bias)
+{
+    uint32_t ix = x_hi & 0x7fffffffu;
+    uint32_t y[4];
+    uint32_t q;
+    tk5_u32x2 r;
+
+    if (ix <= 1072243195u)
+        return bias ? fn_01e28faa(x_lo, x_hi, 0u, 0u)
+                    : fn_01e2a23c(x_lo, x_hi, 0u, 0u, 0u);
+    if ((ix >> 20) >= 2047u)
+        return fn_01e2ba9e(x_lo, x_hi, x_lo, x_hi);
+    q = ((uint32_t)fn_01e28a66(x_lo, x_hi, y) + bias) & 3u;
+    r = (q & 1u) ? fn_01e28faa(y[0], y[1], y[2], y[3])
+                 : fn_01e2a23c(y[0], y[1], y[2], y[3], 1u);
+    return (q & 2u) ? tip_u32x2(tip_lo(r), tip_hi(r) ^ 0x80000000u) : r;
+}
+
+/* Stock fn_01e26eae / fn_01e27330 / fn_01e273b6: IEEE64 cos / sin / tan
+ * via tipped 28faa/2a23c/2a3a2/2ba9e + extern 28a66 (gates tu00.S:67334, :67857, :67923). */
+tk5_u32x2 fn_01e26eae(uint32_t x_lo, uint32_t x_hi)
+{
+    return tip_trig_d64(x_lo, x_hi, 1u);
+}
+
+tk5_u32x2 fn_01e27330(uint32_t x_lo, uint32_t x_hi)
+{
+    return tip_trig_d64(x_lo, x_hi, 0u);
+}
+
+tk5_u32x2 fn_01e273b6(uint32_t x_lo, uint32_t x_hi)
+{
+    uint32_t ix = x_hi & 0x7fffffffu;
+    uint32_t y[4];
+    int32_t n;
+
+    if (ix <= 1072243195u)
+        return fn_01e2a3a2(x_lo, x_hi, 0u, 0u, 1);
+    if ((ix >> 20) >= 2047u)
+        return fn_01e2ba9e(x_lo, x_hi, x_lo, x_hi);
+    n = fn_01e28a66(x_lo, x_hi, y);
+    return fn_01e2a3a2(y[0], y[1], y[2], y[3], 1 - ((n << 1) & 2));
+}
+
+/* Stock fn_01e19b42: HRM/HRV Hamming-windowed sinc FIR filter constructor
+ * via tipped float32 ops + extern malloc wrapper 15c04 (gate tu00.S:46468). */
+void *fn_01e19b42(int32_t order, uint32_t cutoff_f32, uint32_t fs_f32)
+{
+    typedef struct {
+        uint32_t *coeff;
+        uint32_t *hist;
+        uint16_t idx;
+        uint16_t taps;
+        uint8_t full;
+        uint8_t ok;
+        uint16_t pad;
+    } tk5_fir_t;
+
+    tk5_fir_t *f;
+    uint16_t taps;
+    uint32_t wc, half, denom, sum, i;
+
+    if (order < 1)
+        return (void *)0;
+    f = (tk5_fir_t *)fn_01e15c04(16u);
+    if (!f)
+        return (void *)0;
+    f->ok = 0u;
+    taps = (uint16_t)((order & 1) + order + 1);
+    f->taps = taps;
+    f->coeff = (uint32_t *)fn_01e15c04((uint32_t)taps * 4u);
+    f->hist = (uint32_t *)fn_01e15c04((uint32_t)taps * 4u);
+    f->idx = 0u;
+    f->full = 0u;
+    if (f->coeff && f->hist)
+        f->ok = 1u;
+    else if (!f->ok)
+        return f;
+
+    wc = fn_01e2b95c(fn_01e2b3c2(cutoff_f32, fs_f32), 1086918619u);
+    half = fn_01e2bd84((uint32_t)(taps >> 1));
+    for (i = 0u; i < (uint32_t)taps; ++i) {
+        uint32_t fi = fn_01e2b602((int32_t)i);
+        uint32_t d = fn_01e2baa6(fi, half);
+        uint32_t ad = (fn_01e2b032(d, 0u) < 0) ? fn_01e2baa6(half, fi) : d;
+        f->coeff[i] = (fn_01e2b08e(ad, 897988541u) < 0)
+                          ? wc
+                          : fn_01e2b3c2(fn_01e271b6(fn_01e2b95c(wc, d)), d);
+    }
+
+    denom = fn_01e2ad0c(fn_01e2bd84((uint32_t)taps), 3212836864u);
+    for (i = 0u; i < (uint32_t)taps; ++i) {
+        uint32_t t = fn_01e2ad0c(fn_01e2b3c2(fn_01e2b602((int32_t)i), denom), 3204448256u);
+        uint32_t w = fn_01e2ad0c(fn_01e2b95c(fn_01e26fc8(fn_01e2b95c(t, 1086918619u)), 1055622431u),
+                                 1057635697u);
+        f->coeff[i] = fn_01e2b95c(f->coeff[i], w);
+    }
+
+    sum = 0u;
+    for (i = 0u; i < (uint32_t)taps; ++i)
+        sum = fn_01e2ad0c(sum, f->coeff[i]);
+    if (fn_01e2b08c(sum, 0u) != 0) {
+        for (i = 0u; i < (uint32_t)taps; ++i)
+            f->coeff[i] = fn_01e2b3c2(f->coeff[i], sum);
+    }
+    return f;
+}
 #endif /* !TK5_HOST_TEST */
