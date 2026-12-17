@@ -2306,4 +2306,71 @@ void fn_01e2a9d2(uint8_t *dst, const uint8_t *src, uint32_t n)
 }
 void tk5_fatfs_strncpy_zeropad(uint8_t *dst, const uint8_t *src, uint32_t n)
     __attribute__((alias("fn_01e2a9d2")));
+
+/* Stock fn_01e34eee: parse decimal digits from *pp, advance *pp. */
+int32_t fn_01e34eee(uint8_t **pp)
+{
+    uint8_t *p = *pp;
+    uint32_t d0 = *p++;
+    int32_t dig = (int32_t)d0 - 48;
+    int32_t acc = 0;
+
+    if ((uint32_t)dig > 9u)
+        return 0;
+
+    for (;;) {
+        *pp = p;
+        {
+            int32_t ch = (int8_t)p[-1];
+            uint32_t next = *p++;
+
+            ch += acc * 10;
+            dig = (int32_t)next - 48;
+            acc = ch - 48;
+            if ((uint32_t)dig >= 10u)
+                break;
+        }
+    }
+    return acc;
+}
+int32_t tk5_algo_parse_digits(uint8_t **pp)
+    __attribute__((alias("fn_01e34eee")));
+
+/* Stock fn_01e32314: intrusive sorted list insert by ([node+24] & 0xffffff). */
+void fn_01e32314(void *node, void *sentinel)
+{
+    uint32_t *n = (uint32_t *)node;
+    uint32_t *s = (uint32_t *)sentinel;
+    uint32_t *cur = (uint32_t *)(uintptr_t)s[0];
+    uint32_t *prev;
+    uint32_t key;
+
+    if (cur == s) {
+        prev = (uint32_t *)(uintptr_t)s[1];
+        s[1] = (uint32_t)(uintptr_t)n;
+    } else {
+        key = n[6] & 0x00ffffffu;
+        for (;;) {
+            uint32_t cur_key = cur[6] & 0x00ffffffu;
+
+            if (key < cur_key) {
+                prev = (uint32_t *)(uintptr_t)cur[1];
+                cur[1] = (uint32_t)(uintptr_t)n;
+                s = cur;
+                break;
+            }
+            cur = (uint32_t *)(uintptr_t)cur[0];
+            if (cur == s) {
+                prev = (uint32_t *)(uintptr_t)s[1];
+                s[1] = (uint32_t)(uintptr_t)n;
+                break;
+            }
+        }
+    }
+    n[0] = (uint32_t)(uintptr_t)s;
+    n[1] = (uint32_t)(uintptr_t)prev;
+    prev[0] = (uint32_t)(uintptr_t)n;
+}
+void tk5_settime_list_insert_key24(void *node, void *sentinel)
+    __attribute__((alias("fn_01e32314")));
 #endif /* !TK5_HOST_TEST */
