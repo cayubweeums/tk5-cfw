@@ -854,4 +854,12 @@ uint32_t fn_01e01d92(void)
 {
     return 0u;
 }
+
+void fn_01e2f570(void) {}
+void fn_01e2f604(void) {}
+void fn_01e33922(void) {}
+void fn_01e33b7e(void) {}
+void fn_01e3cd18(void) {}
+void fn_01e40dd4(void) {}
+void fn_01e426f6(void) {}
 #endif /* !TK5_HOST_TEST */

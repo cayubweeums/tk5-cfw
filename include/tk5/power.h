@@ -196,6 +196,13 @@ void    fn_01e123d2(void); /* REPLACE: empty rts */
 void    fn_01e123d4(void); /* REPLACE: empty rts */
 void    fn_01e26cc0(void); /* REPLACE: empty rts */
 uint32_t fn_01e01d92(void); /* REPLACE: return 0 */
+void    fn_01e2f570(void); /* REPLACE: empty rts */
+void    fn_01e2f604(void); /* REPLACE: empty rts */
+void    fn_01e33922(void); /* REPLACE: empty rts */
+void    fn_01e33b7e(void); /* REPLACE: empty rts */
+void    fn_01e3cd18(void); /* REPLACE: empty rts */
+void    fn_01e40dd4(void); /* REPLACE: empty rts */
+void    fn_01e426f6(void); /* REPLACE: empty rts */
 #endif
 
 #ifdef __cplusplus
