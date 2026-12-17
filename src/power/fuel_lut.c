@@ -2235,4 +2235,75 @@ void fn_01e17ea4(uint32_t ts)
     bit &= 31;
     *word = *word & ~(1u << bit);
 }
+
+/* Stock fn_01e21f82: spo2/sleep window gate over g_ram_3cb0; 0=ok 1=block. */
+uint32_t fn_01e21f82(uint32_t ts)
+{
+    uint8_t *b = g_ram_3cb0;
+    uint32_t mode = *(const uint32_t *)(const void *)(b + 376);
+
+    if (mode == 3u || mode == 0u) {
+        uint32_t t0 = *(const uint32_t *)(const void *)(b + 356);
+
+        if (t0 >= ts)
+            return 1u;
+        if (ts - t0 > 899u)
+            return 1u;
+        if (*(const uint32_t *)(const void *)(b + 368) != 1u)
+            return 1u;
+        if (*(const uint16_t *)(const void *)(b + 364) > 1u)
+            return 0u;
+        return 1u;
+    }
+
+    {
+        uint32_t t1 = *(const uint32_t *)(const void *)(b + 360);
+
+        if (t1 < ts && (ts - t1) <= 599u &&
+            *(const uint32_t *)(const void *)(b + 372) == 1u &&
+            *(const uint16_t *)(const void *)(b + 366) > 1u)
+            return 0u;
+    }
+
+    {
+        uint32_t t0 = *(const uint32_t *)(const void *)(b + 356);
+
+        if (t0 >= ts)
+            return 1u;
+        if (ts - t0 > 899u)
+            return 1u;
+        if (*(const uint32_t *)(const void *)(b + 368) != 1u)
+            return 1u;
+        if (*(const uint16_t *)(const void *)(b + 364) > 2u)
+            return 0u;
+        return 1u;
+    }
+}
+
+/* Stock fn_01e2a9d2: copy ≤n bytes; zeropad remainder after NUL. */
+void fn_01e2a9d2(uint8_t *dst, const uint8_t *src, uint32_t n)
+{
+    uint32_t rem = n;
+
+    if (rem == 0u)
+        return;
+    for (;;) {
+        uint8_t c = *src++;
+        uint32_t prev = rem;
+
+        *dst++ = c;
+        rem = prev - 1u;
+        if (prev == 1u)
+            return;
+        if (c != 0u)
+            continue;
+        break;
+    }
+    while (rem != 0u) {
+        *dst++ = 0;
+        rem--;
+    }
+}
+void tk5_fatfs_strncpy_zeropad(uint8_t *dst, const uint8_t *src, uint32_t n)
+    __attribute__((alias("fn_01e2a9d2")));
 #endif /* !TK5_HOST_TEST */

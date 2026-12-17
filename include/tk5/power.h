@@ -420,6 +420,9 @@ int32_t fn_01e00c9a(uint32_t arg); /* REPLACE: half probe @g_ram_38b0 */
 void *fn_01e3d2c0(void *obj, int32_t v); /* REPLACE: clamp store obj+471 */
 void *tk5_algo_obj_clamp_store_d2c0(void *obj, int32_t v); /* alias */
 void fn_01e17ea4(uint32_t ts); /* REPLACE: clear bit in g_ram_3ab0 sleep bank */
+uint32_t fn_01e21f82(uint32_t ts); /* REPLACE: spo2/sleep window gate @g_ram_3cb0 */
+void fn_01e2a9d2(uint8_t *dst, const uint8_t *src, uint32_t n); /* REPLACE: strncpy+zeropad */
+void tk5_fatfs_strncpy_zeropad(uint8_t *dst, const uint8_t *src, uint32_t n); /* alias */
 #endif
 
 #ifdef __cplusplus
