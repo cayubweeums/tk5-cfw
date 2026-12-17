@@ -2533,4 +2533,47 @@ uint32_t fn_01e079f0(uint32_t year, uint32_t month, uint32_t day)
     r0 += 1u;
     return r0 & 0xffu;
 }
+
+/* Stock fn_01e01e18: LFSR-ish XOR stream over buf[len]. */
+void fn_01e01e18(uint32_t seed, uint8_t *buf, uint32_t len, uint32_t flag)
+{
+    uint32_t r0 = seed;
+    uint8_t *r1 = buf;
+    uint32_t r2 = len;
+    uint32_t r3 = flag;
+    uint32_t r4;
+    uint32_t r5;
+    uint32_t r6;
+
+    if (r3 != 0u) {
+        r3 >>= 2;
+        r0 ^= r3;
+    }
+    r3 = r1[0];
+    r3 ^= r0;
+    r2 -= 1u;
+    *r1++ = (uint8_t)r3;
+    if (r2 == 0u)
+        return;
+    r3 = (uint32_t)(int32_t)-4130;
+    do {
+        r4 = r0 << 1;
+        r4 &= r3;
+        r0 = r0 & 0xffffu;
+        r5 = r0 >> 15;
+        r4 |= r5;
+        r6 = r0 >> 11;
+        r6 ^= r5;
+        r6 = (r6 << 12) & 4096u;
+        r4 |= r6;
+        r0 >>= 4;
+        r0 ^= r5;
+        r5 = r1[0];
+        r0 = (r0 << 5) & 32u;
+        r0 |= r4;
+        r4 = r5 ^ r0;
+        r2 -= 1u;
+        *r1++ = (uint8_t)r4;
+    } while (r2 != 0u);
+}
 #endif /* !TK5_HOST_TEST */

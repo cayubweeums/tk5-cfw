@@ -434,6 +434,7 @@ uint32_t tk5_fatfs_crc32(const uint8_t *buf, uint32_t len, const uint32_t *seed_
 uint32_t fn_01e240d0(void *table, int32_t idx_in); /* REPLACE: wear table index clamp/%25 */
 uint32_t tk5_wear_table_index_40d0(void *table, int32_t idx_in); /* alias */
 uint32_t fn_01e079f0(uint32_t year, uint32_t month, uint32_t day); /* REPLACE: weekday 1..7 */
+void fn_01e01e18(uint32_t seed, uint8_t *buf, uint32_t len, uint32_t flag); /* REPLACE: XOR stream */
 #endif
 
 #ifdef __cplusplus
