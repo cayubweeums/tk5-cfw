@@ -308,6 +308,7 @@ extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_536d[]; /* crypto slot table (fn_01e426aa) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
+extern uint8_t g_ram_5204[]; /* btctrler obj ptr slot (fn_01e3d304) */
 extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */

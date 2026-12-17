@@ -3470,4 +3470,32 @@ void fn_01e2f0e4(void *node)
 {
     fn_01e2c2ec((void *)g_ram_1fc4, node);
 }
+
+/* Stock fn_01e3d304: if *(*g_ram_5204+20)[+620] then tip 3d2c0(obj, 10). */
+void fn_01e3d304(void)
+{
+    uint8_t *root = *(uint8_t **)(void *)g_ram_5204;
+    uint8_t *obj = *(uint8_t **)(void *)(root + 20);
+
+    if (obj[620] != 0u)
+        (void)fn_01e3d2c0(obj, 10);
+}
+
+/* Stock fn_01e3aa5a: store byte @g_ram_1148[+3] then tip-call 3d304. */
+void fn_01e3aa5a(uint32_t v)
+{
+    g_ram_1148[3] = (uint8_t)v;
+    fn_01e3d304();
+}
+
+/* Stock fn_01e091c4: PPG measure packs into g_ram_0b10 via tip 0684c. */
+void fn_01e091c4(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    g_ram_0b10[102] = 7u;
+    fn_01e0684c(a, g_ram_0b10 + 103);
+    fn_01e0684c(b, g_ram_0b10 + 106);
+    fn_01e0684c(c, g_ram_0b10 + 109);
+    g_ram_0b10[40] = 1u;
+    fn_01e0684c(d, g_ram_0b10 + 41);
+}
 #endif /* !TK5_HOST_TEST */

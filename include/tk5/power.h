@@ -489,6 +489,9 @@ uint32_t fn_01e0c4ea(void); /* REPLACE: call → 07678 */
 void fn_01e2d420(uint32_t *obj); /* REPLACE: 2d414(obj, g_ram_1fc0) */
 void fn_01e2c2fe(void *node); /* REPLACE: 2c2ec(g_ram_10c8, node) */
 void fn_01e2f0e4(void *node); /* REPLACE: 2c2ec(g_ram_1fc4, node) */
+void fn_01e3d304(void); /* REPLACE: clamp store via 3d2c0 if obj[+620] */
+void fn_01e3aa5a(uint32_t v); /* REPLACE: g_ram_1148[3]=v then 3d304 */
+void fn_01e091c4(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: PPG LE3 packs via 0684c */
 #endif
 
 #ifdef __cplusplus
