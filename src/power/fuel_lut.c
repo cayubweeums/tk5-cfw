@@ -2176,4 +2176,63 @@ int32_t fn_01e00c9a(uint32_t arg)
     }
     return (int32_t)(int8_t)255;
 }
+
+/* Stock fn_01e3d2c0: clamp v into obj[+471] vs g_ram_1148 caps; store word@+288. */
+void *fn_01e3d2c0(void *obj, int32_t v)
+{
+    uint8_t *slot = (uint8_t *)obj + 468;
+    int32_t cur = v;
+    uint32_t maxb;
+    int32_t hi;
+
+    slot[3] = (uint8_t)cur;
+    if (cur < 0) {
+        cur = 0;
+        slot[3] = 0;
+    } else if (cur >= 11) {
+        cur = 10;
+        slot[3] = 10;
+    }
+    maxb = g_ram_1148[3];
+    if (maxb != 255u && cur > (int32_t)maxb) {
+        cur = (int32_t)maxb;
+        slot[3] = (uint8_t)cur;
+    }
+    hi = (int32_t)((uint32_t)*(const uint16_t *)(const void *)g_ram_1148 >> 12);
+    cur = (int32_t)(int8_t)(uint8_t)cur;
+    if (cur >= hi)
+        cur = hi;
+    slot[3] = (uint8_t)cur;
+    *(uint32_t *)(void *)((uint8_t *)obj + 288) = (uint32_t)cur;
+    return obj;
+}
+void *tk5_algo_obj_clamp_store_d2c0(void *obj, int32_t v)
+    __attribute__((alias("fn_01e3d2c0")));
+
+/* Stock fn_01e17ea4: clear one bit in sleep bank under *g_ram_3ab0[+184]. */
+void fn_01e17ea4(uint32_t ts)
+{
+    uint8_t *root;
+    uint8_t *ctl;
+    uint8_t cnt;
+    int32_t diff;
+    int32_t bit;
+    int32_t woff;
+    uint32_t *word;
+
+    if (ts == 0u)
+        return;
+    root = *(uint8_t **)(void *)(g_ram_3ab0 + 184);
+    ctl = root + 184;
+    cnt = ctl[5];
+    if (cnt == 0u)
+        return;
+    diff = (int32_t)ts - (int32_t)*(const uint32_t *)(const void *)ctl;
+    ctl[5] = (uint8_t)(cnt - 1u);
+    bit = diff / 156;
+    woff = (diff / 4992) << 2;
+    word = (uint32_t *)(void *)(root + woff + 168);
+    bit &= 31;
+    *word = *word & ~(1u << bit);
+}
 #endif /* !TK5_HOST_TEST */

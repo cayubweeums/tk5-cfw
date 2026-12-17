@@ -417,6 +417,9 @@ uint32_t tk5_algo_list_find_by_half(uint32_t key); /* alias */
 void fn_01e2c5d6(uint32_t key); /* REPLACE: clear matching slots @*g_ram_2350 */
 uint32_t fn_01e426aa(uint32_t key); /* REPLACE: probe g_ram_536d slot */
 int32_t fn_01e00c9a(uint32_t arg); /* REPLACE: half probe @g_ram_38b0 */
+void *fn_01e3d2c0(void *obj, int32_t v); /* REPLACE: clamp store obj+471 */
+void *tk5_algo_obj_clamp_store_d2c0(void *obj, int32_t v); /* alias */
+void fn_01e17ea4(uint32_t ts); /* REPLACE: clear bit in g_ram_3ab0 sleep bank */
 #endif
 
 #ifdef __cplusplus
