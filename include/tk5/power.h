@@ -273,6 +273,11 @@ uint32_t fn_01e069a8(void); /* REPLACE: return g_ram_3ab0[468] */
 uint32_t fn_01e092e4(void); /* REPLACE: return g_ram_3ab0[476] */
 uint32_t fn_01e0f536(void); /* REPLACE: return g_ram_4240[292] */
 uint32_t fn_01e3c94e(void); /* REPLACE: return signed h[g_ram_1148+10] */
+uint32_t fn_01e0383a(void); /* REPLACE: return &g_ram_2534 */
+uint32_t fn_01e0a332(void); /* REPLACE: return g_ram_38b0[304] */
+uint32_t fn_01e0a562(void); /* REPLACE: return h[g_ram_38b0+80] */
+uint32_t fn_01e0e4b4(void); /* REPLACE: return [g_ram_29d8+248] */
+uint32_t fn_01e0ed6e(void); /* REPLACE: return g_ram_32cc[0] */
 #endif
 
 #ifdef __cplusplus

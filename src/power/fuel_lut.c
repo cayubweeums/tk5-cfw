@@ -816,4 +816,28 @@ uint32_t fn_01e3c94e(void)
 {
     return (uint32_t)(int32_t)*(volatile int16_t *)(void *)(g_ram_1148 + 10);
 }
+
+/* Stock fn_01e0383a: return &g_ram_2534. */
+uint32_t fn_01e0383a(void)
+{
+    return (uint32_t)(uintptr_t)g_ram_2534;
+}
+
+/* Stock fn_01e0a332: return b[g_ram_38b0+304]. */
+uint32_t fn_01e0a332(void) { return (uint32_t)g_ram_38b0[304]; }
+
+/* Stock fn_01e0a562: return h[g_ram_38b0+80]. */
+uint32_t fn_01e0a562(void)
+{
+    return (uint32_t)*(volatile uint16_t *)(void *)(g_ram_38b0 + 80);
+}
+
+/* Stock fn_01e0e4b4: return [g_ram_29d8+248]. */
+uint32_t fn_01e0e4b4(void)
+{
+    return *(volatile uint32_t *)(void *)(g_ram_29d8 + 248);
+}
+
+/* Stock fn_01e0ed6e: return b[g_ram_32cc]. */
+uint32_t fn_01e0ed6e(void) { return (uint32_t)g_ram_32cc[0]; }
 #endif /* !TK5_HOST_TEST */
