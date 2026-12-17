@@ -30522,6 +30522,14 @@ fn_01e10ab8:
 .L_01e10ce8:
     goto .L_01e10b3a
 .L_01e10cea:
+#ifdef REPLACE_fn_01e10cea
+    /* Carved leaf: r0=frame, r1=g_ram_4240, r2=g_ram_0b10; TX/NACK inside C. */
+    r0 = r9
+    r1 = r4
+    r2 = r11
+    call fn_01e10cea
+    goto .L_01e10b3a
+#else
     r0 = b[r9 + 4] (u)
     if (r0 != 71) goto .L_01e113ec
     r0 = b[r9 + 5] (u)
@@ -30543,7 +30551,11 @@ fn_01e10ab8:
     b[sp+204] = r0
     r0 = 0
     b[sp+205] = r0
+#if defined(CONFIG_TK5_FW_MINOR)
+    r1 = CONFIG_TK5_FW_MINOR
+#else
     r1 = 20
+#endif
     r2 = b[r4 + 272] (u)
     b[sp+206] = r1
     r1 = 1
@@ -30559,6 +30571,7 @@ fn_01e10ab8:
     r1 = sp + 204
     r2 = 24
     goto .L_01e10b36
+#endif /* REPLACE_fn_01e10cea */
 .L_01e10d5a:
     r1 = 0
     r0 = r14 + -9
@@ -31528,7 +31541,11 @@ fn_01e10ab8:
     r2 = [r4 + 4]
     r1 = [r4 + 0]
     r0 = ro_01e37701
+#if defined(CONFIG_TK5_MIDSLEEP_USERLOG) && CONFIG_TK5_MIDSLEEP_USERLOG
+    call tk5_midsleep_userlog_wrap
+#else
     call fn_01e041a0
+#endif
     r0 = [r4 + 4]
     r1 = [r4 + 0]
     if (r1 <= r0) goto .L_01e10f76

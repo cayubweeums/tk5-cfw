@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 /* -------------------------------------------------------------------------
- * 1. Live Measurement Control (YCBT 0x032F -> stock FUN_01e0e7c2)
+ * 1. Live Measurement Control (YCBT 0x032F -> stock fn_01e0e7c2)
  * ------------------------------------------------------------------------- */
 typedef enum tk5_meas_type {
     TK5_MEAS_TYPE_HR     = 0,
@@ -47,7 +47,7 @@ typedef enum tk5_meas_cmd {
 #define TK5_MEAS_MASK_HRV              0x0400u
 #define TK5_MEAS_MASK_STRESS           0x1000u
 
-/* Soft-timer cadences (FUN_01e0e5ee / FUN_01e0e5f0) */
+/* Soft-timer cadences (fn_01e0e5ee / fn_01e0e5f0) */
 #define TK5_MEAS_TIMER_DEFAULT_MS      1000u
 #define TK5_MEAS_TIMER_MIN_MS          100u
 
@@ -107,7 +107,7 @@ _Static_assert(sizeof(tk5_hrmon_cfg_t) == 8u, "tk5_hrmon_cfg_t size mismatch");
  * ------------------------------------------------------------------------- */
 #define TK5_WEAR_AXIS_MIN              5u
 #define TK5_WEAR_AXIS_MAX              0x50u
-#define TK5_CHARGE_WEAR_FAIL_CODE      5u /* return==5 from FUN_01e03e6c */
+#define TK5_CHARGE_WEAR_FAIL_CODE      5u /* return==5 from fn_01e03e6c */
 
 /* IMU object field offsets (src/ycbt/wear_fw.h) */
 #define TK5_IMU_OFF_WEAR_FLAG          0x441u
@@ -132,7 +132,7 @@ typedef struct tk5_wear_state {
 _Static_assert(sizeof(tk5_wear_state_t) == 8u, "tk5_wear_state_t size mismatch");
 
 /* -------------------------------------------------------------------------
- * 4. I2C Bus & Algorithm Sensor Probe (stock FUN_01e07f64)
+ * 4. I2C Bus & Algorithm Sensor Probe (stock fn_01e07f64)
  * ------------------------------------------------------------------------- */
 #define TK5_I2C_OK                     0
 #define TK5_I2C_ERR_DISABLED           (-1)
@@ -145,6 +145,10 @@ _Static_assert(sizeof(tk5_wear_state_t) == 8u, "tk5_wear_state_t size mismatch")
 #define TK5_ADC_MEAN_SAMPLES           16u
 #define TK5_LED_PWM_DESC_SIZE          16u /* 0x10 B copied to 0x4504 on start */
 #define TK5_LED_STATE_STOPPED          6u  /* stored at 0x4570 on PWM stop */
+/* Charge/LED event ids (stock table @0x1e38818; soft led_fw.h). */
+#define TK5_LED_EVT_CHARGE_A           3u
+#define TK5_LED_EVT_CHARGE_B           4u
+#define TK5_LED_EVT_CHARG_FULL         5u
 
 typedef struct tk5_led_pwm_desc {
     uint8_t raw[TK5_LED_PWM_DESC_SIZE];
@@ -198,6 +202,41 @@ TK5_SENSORS_INLINE uint8_t tk5_i2c_read_addr8(uint8_t addr7)
 {
     return (uint8_t)((addr7 << 1) | 1u);
 }
+
+/* -------------------------------------------------------------------------
+ * Slice 3.2 host-safe SAR ADC / VBAT pure math (src/sensors/adc.c)
+ * Soft drafts: src/ycbt/adc_fw.c — no tip REPLACE while app==MAX_APP_SIZE.
+ * ------------------------------------------------------------------------- */
+uint16_t tk5_adc_vbat_from_raw(uint32_t raw_ratio);
+uint32_t tk5_adc_ratio(uint32_t sample, uint32_t ref, int cal_nibble, int cal_neg);
+uint32_t tk5_adc_mean16(const uint16_t *samples);
+uint32_t tk5_adc_ratio_leaf(uint32_t ref, uint32_t sample, uint16_t cal_h);
+
+/* Host-safe I2C 7-bit → 8-bit R/W addr packers (src/sensors/i2c.c). */
+uint32_t tk5_i2c_write_addr(uint8_t addr7);
+uint32_t tk5_i2c_read_addr(uint8_t addr7);
+uint32_t tk5_algo_probe_class(int xfer_ok);
+
+/* Host-safe LED event name (src/sensors/led.c); NULL on unknown id. */
+const char *tk5_led_evt_name(uint8_t id);
+
+/* Slice 3.3 host-safe measure / wear (src/sensors/measure.c, wear.c). */
+int      tk5_meas_cmd_ok(uint32_t start_stop);
+int      tk5_meas_soft_timer_cb_ok(uint32_t cb);
+int      tk5_meas_soft_timer_period_ok(uint32_t period_ms);
+uint16_t tk5_meas_mask_apply(uint16_t mask, uint8_t mtype, int set_bit);
+int      tk5_sleep_wear_abandoned(uint8_t abandon_flag);
+int      tk5_charge_wear_failed(uint32_t query_rc);
+
+/* LIVE TX 0x06xx framing (src/sensors/live.c). */
+const char *tk5_live_ftype_name(uint16_t ftype);
+int         tk5_live_hdr_fill(uint8_t *buf, uint32_t buflen, uint8_t lo, uint8_t len);
+int         tk5_live_hr_ready_to_tx(uint8_t hr_bpm, uint8_t tick);
+
+/* Auto-HR 0x010C / SpO2 mon ACK (src/sensors/hrmon.c). */
+void     tk5_hrmon_payload(uint8_t enable, uint8_t minutes, uint8_t out[2]);
+uint32_t tk5_hrmon_apply_flags(uint32_t flags38, uint8_t enable);
+int      tk5_spo2mon_unsupported_status(uint8_t status);
 
 /* -------------------------------------------------------------------------
  * Phase 3 C module declarations

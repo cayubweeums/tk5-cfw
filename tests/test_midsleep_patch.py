@@ -23,8 +23,10 @@ from patch_intent_midsleep import (  # noqa: E402
     FMT_BYTES,
     FMT_VA,
     HOOK_CALL_VA,
+    HOOK_STOCK,
     INTENT_APP_SHA256,
     STOCK_APP_SHA256,
+    STOCK_MINOR,
     VA_MINOR,
     WRAP_TEXT,
     WRAP_VA,
@@ -53,24 +55,23 @@ def test_wrapper_has_zero_ram_writes_to_0x4380() -> None:
     assert bytes.fromhex("8043") not in WRAP_TEXT
 
 
-def test_rebuilt_ufw_decrypts_to_exact_intent_patch(tip_ufw: Path) -> None:
-    """Decrypt rebuilt UFW and verify every changed byte vs stock 1.20."""
+def test_rebuilt_ufw_decrypts_to_exact_intent_patch(tip_ufw_legacy_cave: Path) -> None:
+    """Decrypt cave-intent UFW and verify every changed byte vs stock 1.20."""
     pytest.importorskip("crcmod")
     from dress_rehearsal_ufw import extract_flash
     from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash, extract_app
-    from stitch_from_asm import stitch
 
+    tip_ufw = tip_ufw_legacy_cave
     flash = extract_flash(tip_ufw)
     decrypted = decrypt_flash(flash, baseaddr=SFC_BASE, key=SFC_KEY)
     app = extract_app(decrypted)
     assert hashlib.sha256(app).hexdigest() == INTENT_APP_SHA256
 
-    # Re-stitch stock from asm/ and prove exact stock baseline + minimal delta.
-    units = json.loads((ROOT / "q32s-out/matching/units.json").read_text(encoding="utf-8"))
-    stitched, rep = stitch(app, units, ROOT / "asm")
-    assert rep["missing_n"] == 0 and rep["size_mism_n"] == 0
-    stock = bytearray(stitched)
+    # Reconstruct exact stock 1.20 by reverting the 4 intentional cave sites.
+    stock = bytearray(app)
     clear_intent_caves(stock)
+    stock[HOOK_CALL_VA - BASE : HOOK_CALL_VA - BASE + 4] = HOOK_STOCK
+    stock[VA_MINOR - BASE : VA_MINOR - BASE + 2] = STOCK_MINOR
     assert hashlib.sha256(stock).hexdigest() == STOCK_APP_SHA256
 
     # Dead 0x1E049A4 branch must remain untouched stock.
@@ -106,8 +107,9 @@ def test_rebuilt_ufw_decrypts_to_exact_intent_patch(tip_ufw: Path) -> None:
         assert not (POISON_LO <= va <= POISON_HI), f"poison VA touched: {va:#x}"
 
 
-def test_rebuilt_ufw_appfs_dir_crcs_and_e5_sample_window(tip_ufw: Path) -> None:
+def test_rebuilt_ufw_appfs_dir_crcs_and_e5_sample_window(tip_ufw_legacy_cave: Path) -> None:
     """Anti-brick / anti-status-9: 0x2020 + 0x2000 app-FS CRCs must match app.bin."""
+    tip_ufw = tip_ufw_legacy_cave
     pytest.importorskip("crcmod")
     from dress_rehearsal_ufw import (
         APPFS_DIR_OFF,

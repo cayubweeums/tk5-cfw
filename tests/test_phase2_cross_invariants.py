@@ -122,16 +122,82 @@ def test_mmio_header_covers_all_census_addresses() -> None:
 def test_compiled_c_modules_cross_build_and_link_invariants(
     q32s_bin: Path, tip_ufw: Path, tmp_path: Path
 ) -> None:
-    """Phase 2 Layer 2 gate: all active src/*.c modules compile warning-clean for q32s,
-    link cleanly into app.elf + app.bin within flash & RAM bounds, and pack a CRC-valid UFW."""
+    """Phase 2 Layer 2 gate: tip REPLACE TUs compile+link within flash/RAM and pack a CRC-valid UFW.
+
+    Host-only modules (settime/delay/…) stay in discover_c_sources for inventory but are not
+    linked here — tip policy keeps them out until they gain stock REPLACE leaves
+    (full discover already overflows MAX_APP_SIZE after Phase 3 tip growth).
+    """
     pytest.importorskip("crcmod")
     from build_app_elf import build_app, discover_c_sources, get_elf_symbols
     from dress_rehearsal_ufw import MAX_APP_SIZE, extract_flash, patch_flash, validate_appfs_dir_crcs
     from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash
     from ufw_cdn_shape import parse_ufw, seal_ufw
 
-    c_srcs = discover_c_sources()
-    assert len(c_srcs) >= 7, f"expected >=7 compiled Phase 2 C modules, got {c_srcs}"
+    discovered = discover_c_sources()
+    assert len(discovered) >= 7, f"expected >=7 compiled Phase 2 C modules, got {discovered}"
+
+    # Same explicit tip set as scripts/ci_build_release_ufw.py --from-reloc.
+    tip_names = {
+        "midsleep_userlog.c",
+        "crc16.c",
+        "frame.c",
+        "deviceinfo.c",
+        "fuel_lut.c",
+        "userlog_geom.c",
+        "vfs.c",
+        "device.c",
+        "heap_cbuf.c",
+        "lowpower.c",
+        "btctrler_task.c",
+        "bt_rf.c",
+        "clock.c",
+        "update.c",
+        "sys_timer.c",
+        "os_ram_code.c",
+        "ram_sfc_pmu.c",
+        "gatt_server.c",
+        "sm.c",
+        "btstack_pool_sm.c",
+        "btstack_task.c",
+        "btstack_ble_gap.c",
+        "btstack_hci.c",
+        "btstack_l2cap.c",
+        "btstack_rfcomm.c",
+        "hci_task.c",
+        "ble_bb_fifo.c",
+        "ble_bb_ctrl.c",
+        "ble_bb_isr.c",
+        "ll_pdu.c",
+        "ll_conn.c",
+        "ll_hci_task.c",
+        "ble_crypto.c",
+        "ble_glue.c",
+        "board_adc_pwr.c",
+        "board_sys.c",
+        "board_hal_pmu.c",
+        "userlog_fs.c",
+        "rcsp_ota.c",
+        "ycbt_cmd_sys.c",
+        "ycbt_adv_meas.c",
+        "ycbt_rtc_sched.c",
+        "ycbt_misc_task.c",
+        "ycbt_history_tx.c",
+        "ycbt_rx_cmd.c",
+        "imu_sc7a2x.c",
+        "ppg_hal_drv.c",
+        "algo_core.c",
+        "hrm_algo_pre.c",
+        "hrm_algo_core.c",
+        "hrm_filter.c",
+        "hrv_fft.c",
+        "spo2_algo_core.c",
+        "spo2_algo_mid.c",
+        "spo2_algo_tail.c",
+        "sleep_fsm.c",
+    }
+    c_srcs = [p for p in discovered if p.name in tip_names]
+    assert {p.name for p in c_srcs} == tip_names, f"tip REPLACE set missing: {c_srcs}"
 
     out_bin = tmp_path / "phase2_app.bin"
     out_elf = tmp_path / "phase2_app.elf"
@@ -141,6 +207,11 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         out_elf=out_elf,
         c_sources=c_srcs,
         c_flags=["-std=c11", "-Werror"],
+        defines=[
+            "CONFIG_TK5_MIDSLEEP_USERLOG=1",
+            "CONFIG_TK5_FW_MINOR=23",
+            "CONFIG_TK5_FW_MAJOR=1",
+        ],
     )
 
     assert 0 < info["size"] <= MAX_APP_SIZE

@@ -6,6 +6,8 @@
  */
 #include "tk5/ycbt.h"
 
+#if defined(TK5_HOST_TEST)
+/* Host-only wire helpers — tip-dead; tip uses fn_01e0f07c path. */
 uint16_t tk5_ycbt_frame_total_len(uint16_t payload_len)
 {
     return (uint16_t)(payload_len + TK5_YCBT_FRAME_OVERHEAD);
@@ -92,3 +94,42 @@ int tk5_ycbt_is_history_delete(uint16_t ftype)
 {
     return (ftype >= TK5_YCBT_HIST_DEL_MIN && ftype <= TK5_YCBT_HIST_DEL_MAX) ? 1 : 0;
 }
+#endif /* TK5_HOST_TEST */
+
+#if !defined(TK5_HOST_TEST)
+#include "ac632n/rom_api.h"
+
+/* Stock callees kept in asm until their own REPLACE slices. */
+void *fn_01e32b3a(uint32_t size);
+void fn_01e09bd0(void);
+void fn_01e09324(uint8_t *buf, int len);
+void fn_01e093d4(uint8_t *buf, uint16_t total_len);
+
+/* Stock ABI: r0=type[2], r1=payload, r2=payload_len; alloc+CRC+queue.
+ * Asm also aliases this as tk5_frame_alloc (.set drops under REPLACE). */
+void fn_01e0f07c(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len)
+{
+    uint8_t *buf;
+    uint32_t total;
+    uint16_t total16;
+
+    if (payload == NULL || payload_len == 0u) {
+        return;
+    }
+    total = payload_len + (uint32_t)TK5_YCBT_FRAME_OVERHEAD;
+    buf = (uint8_t *)fn_01e32b3a(total);
+    if (buf == NULL) {
+        fn_01e09bd0();
+        return;
+    }
+    buf[0] = type2[0];
+    buf[1] = type2[1];
+    buf[2] = (uint8_t)(total & 0xFFu);
+    buf[3] = (uint8_t)((total >> 8) & 0xFFu);
+    (void)rom_memcpy(buf + TK5_YCBT_HEADER_SIZE, payload, (size_t)payload_len);
+    total16 = (uint16_t)total;
+    fn_01e09324(buf, (int)total16);
+    fn_01e093d4(buf, total16);
+}
+void tk5_frame_alloc(const uint8_t *type2, const uint8_t *payload, uint32_t payload_len) __attribute__((alias("fn_01e0f07c")));
+#endif /* !TK5_HOST_TEST */

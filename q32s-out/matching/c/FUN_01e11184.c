@@ -1,7 +1,0 @@
-/* MATCHING — full .byte payload (12 B); stock-identical .text */
-__asm__(
-".globl FUN_01e11184\n"
-".type FUN_01e11184, @function\n"
-"FUN_01e11184:\n"
-".byte 0x00,0xf9,0x04,0x90,0xa1,0xfc,0xb0,0x00,0x08,0x42,0x00,0xf9\n"
-);

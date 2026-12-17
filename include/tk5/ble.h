@@ -75,7 +75,7 @@ typedef struct tk5_adv_ctx {
 _Static_assert(sizeof(tk5_adv_ctx_t) == 80u, "tk5_adv_ctx_t size mismatch");
 
 /* -------------------------------------------------------------------------
- * JieLi btctrler command-queue interface (stock FUN_01e2c338 op table)
+ * JieLi btctrler command-queue interface (stock fn_01e2c338 op table)
  * ------------------------------------------------------------------------- */
 typedef enum tk5_btctrler_op {
     TK5_BTCTRLER_OP_ADV_TOGGLE = 1,    /* (1, 1, 0/1) enable/disable ADV */

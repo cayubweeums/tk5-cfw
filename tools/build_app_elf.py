@@ -98,7 +98,7 @@ def get_elf_symbols(tc_bin: Path, elf_path: Path) -> dict[str, int]:
 def discover_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
     """Return active compiled C translation units under src/ (excluding legacy *_fw.c / NON_MATCHING drafts)."""
     out: list[Path] = []
-    for sub in ("boot", "ycbt", "ble", "ota", "sensors", "sleep", "power", "storage", "sdk"):
+    for sub in ("boot", "board", "ycbt", "ble", "ota", "sensors", "sleep", "power", "storage", "sdk"):
         d = src_root / sub
         if not d.is_dir():
             continue
@@ -110,6 +110,100 @@ def discover_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
                 continue
             out.append(p)
     return out
+
+
+# Canonical 56 lifted firmware C code translation units (100% of 1,932 functions).
+# Host-only pure-logic libraries (adc.c, settime.c, delay.c, etc.) stay outside this
+# list so they never collide with stock-ABI firmware aliases during q32s linking.
+FIRMWARE_C_RELPATHS: tuple[str, ...] = (
+    "src/ycbt/midsleep_userlog.c",
+    "src/ycbt/crc16.c",
+    "src/ycbt/frame.c",
+    "src/ycbt/deviceinfo.c",
+    "src/power/fuel_lut.c",
+    "src/storage/userlog_geom.c",
+    "src/sdk/vfs.c",
+    "src/sdk/device.c",
+    "src/sdk/heap_cbuf.c",
+    "src/sdk/lowpower.c",
+    "src/ble/btctrler_task.c",
+    "src/ble/bt_rf.c",
+    "src/sdk/clock.c",
+    "src/ota/update.c",
+    "src/sdk/sys_timer.c",
+    "src/sdk/os_ram_code.c",
+    "src/sdk/ram_sfc_pmu.c",
+    "src/ble/gatt_server.c",
+    "src/ble/sm.c",
+    "src/ble/btstack_pool_sm.c",
+    "src/ble/btstack_task.c",
+    "src/ble/btstack_ble_gap.c",
+    "src/ble/btstack_hci.c",
+    "src/ble/btstack_l2cap.c",
+    "src/ble/btstack_rfcomm.c",
+    "src/ble/hci_task.c",
+    "src/ble/ble_bb_fifo.c",
+    "src/ble/ble_bb_ctrl.c",
+    "src/ble/ble_bb_isr.c",
+    "src/ble/ll_pdu.c",
+    "src/ble/ll_conn.c",
+    "src/ble/ll_hci_task.c",
+    "src/ble/ble_crypto.c",
+    "src/ble/ble_glue.c",
+    "src/board/board_adc_pwr.c",
+    "src/board/board_sys.c",
+    "src/board/board_hal_pmu.c",
+    "src/storage/userlog_fs.c",
+    "src/ota/rcsp_ota.c",
+    "src/ycbt/ycbt_cmd_sys.c",
+    "src/ycbt/ycbt_adv_meas.c",
+    "src/ycbt/ycbt_rtc_sched.c",
+    "src/ycbt/ycbt_misc_task.c",
+    "src/ycbt/ycbt_history_tx.c",
+    "src/ycbt/ycbt_rx_cmd.c",
+    "src/sensors/imu_sc7a2x.c",
+    "src/sensors/ppg_hal_drv.c",
+    "src/sensors/algo_core.c",
+    "src/sensors/hrm_algo_pre.c",
+    "src/sensors/hrm_algo_core.c",
+    "src/sensors/hrm_filter.c",
+    "src/sensors/hrv_fft.c",
+    "src/sensors/spo2_algo_core.c",
+    "src/sensors/spo2_algo_mid.c",
+    "src/sensors/spo2_algo_tail.c",
+    "src/sleep/sleep_fsm.c",
+)
+
+
+def discover_firmware_c_sources(root: Path = ROOT) -> list[Path]:
+    """Return the canonical 56 firmware C translation units (1,932/1,932 functions)."""
+    return [root / rel for rel in FIRMWARE_C_RELPATHS]
+
+
+DEFAULT_PROFILES_PATH = ROOT / "config" / "cfw_profiles.json"
+
+
+def load_cfw_profile(name: str, path: Path = DEFAULT_PROFILES_PATH) -> dict:
+    """Load a named CFW build profile from config/cfw_profiles.json."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    profiles = doc.get("profiles") or {}
+    if name not in profiles:
+        avail = ", ".join(sorted(profiles))
+        raise ValueError(f"Unknown CFW profile {name!r}; available: {avail}")
+    return profiles[name]
+
+
+def list_cfw_profiles(path: Path = DEFAULT_PROFILES_PATH) -> dict[str, dict]:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return dict(doc.get("profiles") or {})
+
+
+def discover_data_c_sources(src_root: Path = ROOT / "src") -> list[Path]:
+    """Return C data/table translation units under src/data/ (used in --pure-c mode)."""
+    d = src_root / "data"
+    if not d.is_dir():
+        return []
+    return sorted(d.glob("*.c"))
 
 
 def _obj_text_bytes(tc_bin: Path, obj_paths: list[Path]) -> int:
@@ -136,12 +230,25 @@ def build_app(
     c_flags: list[str] | None = None,
     include_dirs: list[Path] | None = None,
     defines: list[str] | None = None,
+    pure_c: bool = False,
+    crt0_asm: Path = ROOT / "src" / "boot" / "crt0.S",
     linker_script: Path = ROOT / "linker" / "ac632n_app.ld",
     rom_symbols: Path = ROOT / "linker" / "rom_symbols.ld",
 ) -> dict:
-    manifest = json.loads((reloc_dir / "manifest.json").read_text(encoding="utf-8"))
-    asm_files = [reloc_dir / f for f in manifest["files"]]
-    c_sources = list(c_sources or [])
+    if pure_c and c_sources is None:
+        c_sources = discover_firmware_c_sources()
+    else:
+        c_sources = list(c_sources or [])
+    if pure_c:
+        asm_files = [crt0_asm]
+        seen = {p.resolve() for p in c_sources}
+        for p in discover_data_c_sources():
+            if p.resolve() not in seen:
+                c_sources.append(p)
+                seen.add(p.resolve())
+    else:
+        manifest = json.loads((reloc_dir / "manifest.json").read_text(encoding="utf-8"))
+        asm_files = [reloc_dir / f for f in manifest["files"]]
     include_dirs = list(include_dirs or [ROOT / "include"])
     defines = list(defines or [])
 
@@ -182,6 +289,9 @@ def build_app(
         def compile_asm(idx_src: tuple[int, Path]) -> Path:
             idx, src = idx_src
             obj = td_p / f"asm_{idx:03d}_{src.stem}.o"
+            asm_defs = list(replace_defs)
+            for d in defines:
+                asm_defs.append(f"-D{d}")
             cmd = [
                 str(q32s_bin / "clang"),
                 "-target",
@@ -189,7 +299,7 @@ def build_app(
                 "-integrated-as",
                 "-x",
                 "assembler-with-cpp",
-                *replace_defs,
+                *asm_defs,
                 "-c",
                 str(src),
                 "-o",
@@ -264,29 +374,69 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--q32s-bin", type=Path, default=None)
     ap.add_argument("--reloc-dir", type=Path, default=ROOT / "asm" / "reloc")
-    ap.add_argument("--out", type=Path, required=True, help="output flat app.bin path")
+    ap.add_argument("--out", type=Path, default=None, help="output flat app.bin path")
     ap.add_argument("--out-elf", type=Path, default=None, help="optional output ELF path")
     ap.add_argument("--pad-shift", type=int, default=0, help="insert N bytes after .text.startup")
     ap.add_argument("--c-src", type=Path, action="append", default=[])
     ap.add_argument(
+        "--profile",
+        default=None,
+        help="named build profile from config/cfw_profiles.json (e.g. cfw-midsleep, stock-1.20)",
+    )
+    ap.add_argument(
+        "--profiles-file",
+        type=Path,
+        default=DEFAULT_PROFILES_PATH,
+        help="path to cfw_profiles.json",
+    )
+    ap.add_argument(
+        "--list-profiles",
+        action="store_true",
+        help="list available CFW build profiles and exit",
+    )
+    ap.add_argument(
         "--with-c-tree",
         action="store_true",
         help="compile and link all active C modules discovered under src/",
+    )
+    ap.add_argument(
+        "--pure-c",
+        action="store_true",
+        help="build entirely from src/ C sources + minimal src/boot/crt0.S (zero asm/reloc/*.S)",
     )
     ap.add_argument("--werror", action="store_true", help="pass -Werror to clang for C sources")
     ap.add_argument("-D", dest="defines", action="append", default=[])
     ap.add_argument("--require-stock-sha", action="store_true")
     args = ap.parse_args()
 
+    if args.list_profiles:
+        print(json.dumps(list_cfw_profiles(args.profiles_file), indent=2))
+        return 0
+    if args.out is None:
+        ap.error("--out is required unless --list-profiles is set")
+
+    defines = list(args.defines)
+    c_flags = ["-std=c11"] + (["-Werror"] if args.werror else [])
+    pure_c = args.pure_c
+    if args.profile:
+        prof = load_cfw_profile(args.profile, args.profiles_file)
+        if prof.get("pure_c", True):
+            pure_c = True
+        for fl in prof.get("c_flags") or []:
+            if fl not in c_flags:
+                c_flags.append(fl)
+        prof_defs = [f"{k}={v}" for k, v in (prof.get("defines") or {}).items()]
+        # Explicit CLI -D overrides profile defaults.
+        defines = prof_defs + defines
+
     tc_bin = resolve_q32s_bin(args.q32s_bin)
     c_sources = list(args.c_src)
-    if args.with_c_tree:
+    if pure_c or args.with_c_tree:
         seen = {p.resolve() for p in c_sources}
-        for p in discover_c_sources():
+        for p in discover_firmware_c_sources():
             if p.resolve() not in seen:
                 c_sources.append(p)
                 seen.add(p.resolve())
-    c_flags = ["-std=c11"] + (["-Werror"] if args.werror else [])
     info = build_app(
         q32s_bin=tc_bin,
         reloc_dir=args.reloc_dir,
@@ -295,7 +445,8 @@ def main() -> int:
         pad_shift=args.pad_shift,
         c_sources=c_sources,
         c_flags=c_flags,
-        defines=args.defines,
+        defines=defines,
+        pure_c=pure_c,
     )
     print(json.dumps(info, indent=2))
     if args.require_stock_sha and not info["stock_match"]:

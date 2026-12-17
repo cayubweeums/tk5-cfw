@@ -91,6 +91,22 @@ int tk5_sleep_nap_seg_pack(uint8_t out[TK5_SLEEP_SEG_REC_SIZE],
 int tk5_sleep_is_midsleep_stage(uint8_t stage);
 int tk5_sleep_format_midsleep_log(uint8_t stage, char *out, size_t out_cap);
 
+/* Algo registry (soft algo_fw.h) — host-safe bits only. */
+#define TK5_ALGO_EVT_STEPS      7u
+#define TK5_ALGO_EVT_SLEEP      8u
+#define TK5_ALGO_EVT_BLE_FRAME  0x12u
+#define TK5_ALGO_EVT_ACT_STATE  0x14u
+#define TK5_ALGO_EVT_IMU_ID     0x1eu
+#define TK5_ALGO_MASK_SLEEP     0x2u
+#define TK5_ALGO_MASK_BLE       0x400u
+#define TK5_ALGO_SLOT_MAX       16u
+
+uint32_t tk5_algo_tick_cache(uint32_t cached, uint32_t sample);
+int      tk5_algo_evt_known(uint32_t cls);
+uint32_t tk5_algo_enable_bits(uint32_t current, uint32_t mask);
+uint32_t tk5_algo_disable_bits(uint32_t current, uint32_t mask);
+int      tk5_algo_slot_valid(uint32_t slot);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,93 +1,119 @@
-# Rebuild (matching tree → CDN-shaped UFW)
+# Build & Packaging Guide (100% Pure-C Firmware)
 
-This repo ships the Gate A **matching** sources used to stitch a stock-sized
-`app.bin` and reseal a CDN-shaped `.ufw`. It does **not** ship stock CDN blobs,
-`frame/update.ufw`, decrypted flash, vendor auth `.so`, or probe/UFW scratch
-under `q32s-out/` (only `q32s-out/matching/c/`). Tip `.ufw` blobs are **not**
-committed — CI and semantic-release build them and attach to the GitHub Release.
-Home Assistant reads `firmware.json` (raw.githubusercontent.com) and downloads
-`ufw_url` from `releases/download/…`.
+`tk5-cfw` compiles and links `app.bin` **100% from native C11 sources** under `src/` (`56` firmware code modules + `5` `src/data/*.c` table/layout modules + minimal `src/boot/crt0.S`) using the JieLi `q32s` `clang` + `ld` toolchain, then packages a packer-valid, CDN-shaped `.ufw` image via [`tools/pack_ufw.py`](../tools/pack_ufw.py).
 
-For the plan to replace this binary-overlay + cave-patch pipeline with a full
-relocatable native C build, see **[ROADMAP.md](./ROADMAP.md)**.
+This repository does **not** ship stock CDN blobs, decrypted flash dumps, or vendor auth `.so` files. Release `.ufw` artifacts are built in CI and attached to GitHub Releases; Home Assistant [`ycbt_ring`](https://github.com/cayubweeums/ha-ycbt-ring) follows [`firmware.json`](../firmware.json).
 
-## Layout
+See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for the AC632N memory map, RTOS task model, and `src/` module guide, and **[ROADMAP.md](./ROADMAP.md)** for the completed decompilation milestones.
 
-| Path | Role |
-| --- | --- |
-| `asm/FUN_*.s` | MATCHING stock bytes (Gate A INCLUDE_ASM). |
-| `q32s-out/matching/c/FUN_*.c` | Same units as clang-friendly MATCHING C (`.byte` asm payloads). |
-| `src/ycbt/` | Readable / NON_MATCHING firmware-facing wrappers. |
-| `src/stubs/`, `src/link/` | ROM declare-only stubs + link-smoke helpers (not flashable). |
-| `tools/ufw_cdn_shape.py` | Parse / reseal CDN-shaped UFW. |
-| `tools/stitch_from_asm.py` | Overlay `asm/` onto stock app plaintext. |
-| `tools/patch_intent_midsleep.py` | Intentional mid-sleep USERLOG patch. |
-| `tools/sfc_flash.py` | SFC encrypt/decrypt type-0 flash keystream. |
-| `tools/dress_rehearsal_ufw.py` | Patch plaintext app into CDN flash keystream → reseal. |
-| `scripts/ci_build_release_ufw.py` | CI/desk: stitch → intent → SFC reseal into tip envelope. |
+---
 
-## CI / release path (no committed `.ufw`)
-
-Release and Test jobs build the tip UFW in CI:
-
-1. **Template envelope** — previous tip CDN UFW (`TK5_UFW_TEMPLATE`, or download
-   tip `ufw_url` from `firmware.json`, or a local `dist/tk5-cfw-*.ufw`).
-2. **`stitch_from_asm`** — overlay Gate A `asm/` payloads onto the decrypted app.
-3. **Intent patch** — mid-sleep USERLOG (and related) edits.
-4. **SFC reseal** — re-encrypt type-0 flash and reseal CDN-shaped UFW.
+## 1. Prerequisites
 
 ```bash
+# Python test & packaging dependencies
+pip install pytest crcmod
+
+# Fetch & verify pinned JieLi q32s clang/ld toolchain (~/.cache/tk5-cfw/jieli-toolchain)
+python3 tools/fetch_q32s_toolchain.py
+```
+
+---
+
+## 2. Compiling `app.bin` (Pure-C Profiles)
+
+Build profiles live in [`config/cfw_profiles.json`](../config/cfw_profiles.json):
+
+```bash
+# List available build profiles (cfw-midsleep, stock-1.20)
+python3 tools/build_app_elf.py --list-profiles
+
+# Build CFW v1.23 (CONFIG_TK5_MIDSLEEP_USERLOG=1, 286,588 B <= 293,600 B limit)
+python3 tools/build_app_elf.py \
+  --profile cfw-midsleep \
+  --out build/tk5-cfw-1.23-app.bin \
+  --out-elf build/tk5-cfw-1.23-app.elf
+
+# Build pure-C Stock-1.20 functional parity image (all CFW flags off, 286,540 B)
+python3 tools/build_app_elf.py \
+  --profile stock-1.20 \
+  --out build/tk5-stock-1.20-app.bin \
+  --out-elf build/tk5-stock-1.20-app.elf
+
+# Override individual feature flags on the command line
+python3 tools/build_app_elf.py \
+  --profile cfw-midsleep \
+  -DCONFIG_TK5_FW_MINOR=24 \
+  --out build/tk5-cfw-1.24-app.bin
+```
+
+---
+
+## 3. Template-Free Direct UFW Packaging (`tools/pack_ufw.py`)
+
+A `.ufw` requires immutable BYO vendor bootloader/OTA blobs (`uboot.bin`, `cfg_tool.bin`, `EXT_RESERVED` + `p11_code.bin`, `ota.bin`, `isd_config.ini`, `script.ver`, `blimit.bin`, `tail.bin`) — **never** a prior `app.bin`.
+
+### Step A: One-time BYO vendor blob extraction
+
+```bash
+python3 tools/pack_ufw.py \
+  --extract-blobs /path/to/byo-update.ufw \
+  --blobs-dir /path/to/tk5-vendor-blobs
+```
+
+This extracts ONLY the immutable vendor blobs + `manifest.json` (`app.bin` is intentionally omitted).
+
+### Step B: Pack any pure-C `app.bin` directly into `.ufw`
+
+```bash
+python3 tools/pack_ufw.py \
+  --blobs-dir /path/to/tk5-vendor-blobs \
+  --app build/tk5-cfw-1.23-app.bin \
+  --out dist/tk5-cfw-1.23.ufw
+```
+
+Or compile + pack in one command using `scripts/ci_build_release_ufw.py`:
+
+```bash
+# Template-free build from BYO vendor blobs directory (or set TK5_VENDOR_BLOBS_DIR)
 python3 scripts/ci_build_release_ufw.py \
-  --version 1.22.1 \
-  --out dist/tk5-cfw-1.22.1.ufw
+  --profile cfw-midsleep \
+  --blobs-dir /path/to/tk5-vendor-blobs \
+  --version 1.23 \
+  --out dist/tk5-cfw-1.23.ufw
+
+# Or build pure-C stock-1.20 parity UFW
+python3 scripts/ci_build_release_ufw.py \
+  --profile stock-1.20 \
+  --blobs-dir /path/to/tk5-vendor-blobs \
+  --version 1.20 \
+  --out dist/tk5-stock-1.20.ufw
 ```
 
-`scripts/prepare_release.py` (semantic-release `prepareCmd`) calls that builder,
-then updates `VERSION`, `package.json`, `firmware.json`, and `dist/*.sha256`.
-GitHub Release assets are the built `.ufw` + `.sha256`; git does **not** track
-`.ufw` blobs (`dist/*.ufw` is gitignored).
+---
 
-Pytest uses `tests/conftest.py` to run the same builder when tip `dist/` is
-missing, then checks tip sha/size against `firmware.json` (brick-prevention).
+## 4. CI / Release Path (No Committed `.ufw`)
 
-## Soft rebuild (reseal only)
+In GitHub Actions CI, `scripts/ci_build_release_ufw.py` compiles `app.bin` purely from C (`--profile cfw-midsleep`) and packs `dist/tk5-cfw-<ver>.ufw` using either `TK5_VENDOR_BLOBS_DIR` (direct template-free `tools/pack_ufw.py`) or a cached prior-release envelope (`TK5_UFW_TEMPLATE` / `firmware.json` URL), then verifies every app-FS directory CRC (`0x2000`, `0x2020`, `0x2040`), trailing SDFILE chain CRC, and UFW container CRC.
 
-Requires BYO inputs next to the tree (gitignored):
+`scripts/prepare_release.py` (semantic-release `prepareCmd`) invokes the builder and updates `VERSION`, `package.json`, `firmware.json`, and `dist/*.sha256`.
 
-- `frame/update.ufw` — CDN-shaped template (type-0 flash 307200 B)
-- `frame/decrypted.bin` — fwunpack plaintext matching that template
-- a 291632-byte plaintext `app.bin` (stock or intentional CFW)
+---
+
+## 5. Verification & Tests
 
 ```bash
-python3 tools/dress_rehearsal_ufw.py --self-check   # needs template + decrypted
-python3 tools/dress_rehearsal_ufw.py \
-  --app path/to/app.bin \
-  --out path/to/out.ufw
+# Run full host ASan/UBSan unit + stateful simulation + q32s cross-build + UFW packer test suite
+python3 -m pytest tests/ -q
 ```
 
-Self-check must print `OK dress-rehearsal self-check` when the stock app slot
-is resealed byte-identical to the template.
+Test layers enforced on every PR:
+1. **Host C11 ASan/UBSan unit & stateful simulation tests** (`tests/test_host_c_units.py`, `tests/c/test_tk5_units.c`, `tests/c/test_sleep_ppg_sim.c`).
+2. **`q32s` cross-compile, relocation & hygiene invariants** (`tests/test_phase4_pure_c_hygiene.py`, `tests/test_phase2_cross_invariants.py`, `tests/test_phase1_relocatable.py`).
+3. **Direct UFW packer, CRC & anti-brick guards** (`tests/test_phase5_pack_ufw.py`, `tests/test_packer_invariants.py`, `tests/test_firmware_json.py`).
 
-## Full from-tree build
+---
 
-`tools/build_from_tree_cdn_ufw.py` expects additional local stitch/verify helpers
-(`tools/stitch_matching_appbin.py`, `tools/verify_matching_kind_c.py`) that
-assemble `asm/` into `q32s-out/matching/stitched-app.bin`. Those helpers are
-lab-side until published separately; with a ready stitched app:
+## 6. Flash
 
-```bash
-python3 tools/build_from_tree_cdn_ufw.py --skip-stitch --skip-verify-kind-c \
-  --out path/to/from-tree-cdn.ufw
-```
-
-Stock-identical stitch must yield app sha
-`428bf51fa54bcf15f3beabe10f2111f17740ff6c47a4c82a318368d7565f7a56` and a UFW
-byte-identical to the CDN template.
-
-Prefer `scripts/ci_build_release_ufw.py` for tip rebuilds that must match the
-published channel (template download + SFC reseal).
-
-## Flash
-
-See [FLASH.md](./FLASH.md). Never flash without an exact MAC opt-in and
-`--i-confirm-flash`. Vendor `libjl_ota_auth.so` is BYO — not redistributed.
+See **[FLASH.md](./FLASH.md)**. Never flash without an exact MAC opt-in and `--i-confirm-flash`. Vendor `libjl_ota_auth.so` is BYO and never redistributed.

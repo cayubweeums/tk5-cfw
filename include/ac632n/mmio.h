@@ -131,11 +131,15 @@ AC632N_MMIO_INLINE void ac632n_mmio_write32(uint32_t addr, uint32_t val)
 #define AC632N_MMIO_P11_RAM_0FB1       0x1a0fb1u
 #define AC632N_MMIO_P11_RAM_0FB3       0x1a0fb3u
 
+/* Gap ahead of P33 page — history-live clear (fn_01e1378e). */
+#define AC632N_MMIO_P33_REG_17C8       0x1a17c8u
+
 /* Page 0x1A1800 — P33 / PMU / Charger / Wakeup SFRs (23 regs) */
 #define AC632N_MMIO_P33_PAGE           0x1a1800u
 #define AC632N_MMIO_P33_REG_1811       0x1a1811u
+#define AC632N_MMIO_P33_REG_1812       0x1a1812u /* AND-clear bit3 (fn_01e1379a) */
 #define AC632N_MMIO_P33_REG_1817       0x1a1817u
-#define AC632N_MMIO_P33_CHG_STATUS     0x1a1819u /* bit 3: charger present (FUN_01e09590) */
+#define AC632N_MMIO_P33_CHG_STATUS     0x1a1819u /* bit 3: charger present (fn_01e09590) */
 #define AC632N_MMIO_P33_REG_181A       0x1a181au
 #define AC632N_MMIO_P33_REG_181B       0x1a181bu
 #define AC632N_MMIO_P33_REG_1830       0x1a1830u
@@ -160,8 +164,10 @@ AC632N_MMIO_INLINE void ac632n_mmio_write32(uint32_t addr, uint32_t val)
 #define AC632N_P33_CHG_DETECT_BIT      (1u << 3)
 #define AC632N_P33_UNLOCK_KEY_VAL      0xACu
 
-/* Page 0x1A1F00 — P11 System / Clock / Power-down control (9 regs) */
+/* Page 0x1A1F00 — P11 System / Clock / Power-down control */
 #define AC632N_MMIO_P11_SYS_PAGE       0x1a1f00u
+#define AC632N_MMIO_P11_SYS_1F08       0x1a1f08u /* OR/AND/store (fn_01e1302e/1303c/130f2) */
+#define AC632N_MMIO_P11_SYS_1F53       0x1a1f53u /* bit5 probe (fn_01e12e78) */
 #define AC632N_MMIO_P11_SYS_1F80       0x1a1f80u
 #define AC632N_MMIO_P11_SYS_1F88       0x1a1f88u
 #define AC632N_MMIO_P11_SYS_1FD1       0x1a1fd1u
