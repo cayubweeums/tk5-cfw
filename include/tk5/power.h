@@ -593,6 +593,11 @@ uint32_t fn_01e0049e(uint32_t key); /* asm: leave untipped (goto 004b6) */
 uint32_t fn_01e1761c(uint32_t *obj, uint32_t sample, uint32_t *out); /* REPLACE: BLE float window gate */
 uint32_t fn_01e298c8(uint32_t x, uint32_t y, uint32_t mode); /* REPLACE: softfloat atan-like poly */
 uint32_t fn_01e17996(uint32_t *obj, uint32_t v); /* REPLACE: BLE float gate via 178dc */
+uint32_t fn_01e20cd4(uint32_t key); /* REPLACE: scale key → g_ram_3ab0[+340] */
+uint32_t fn_01e26cc2(uint32_t key); /* REPLACE: store key + scale → g_ram_3ab0 */
+uint32_t fn_01e1663c(uint32_t n); /* REPLACE: BLE clamp/store via 1651c */
+void fn_01e0cc0c(uint32_t key, uint32_t mode, void *out); /* asm: leave (rom/indir) */
+uint32_t fn_01e1651c(uint32_t a, uint32_t b); /* asm: leave (rom/indir) */
 #endif
 
 #ifdef __cplusplus

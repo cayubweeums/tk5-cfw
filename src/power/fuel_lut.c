@@ -6056,4 +6056,63 @@ store_r10:
     *(volatile uint32_t *)(void *)(r14 + 0) = r10;
     return r9;
 }
+
+/* Stock fn_01e20cd4: scale key via asm 0cc0c → store float @g_ram_3ab0[+340]. */
+uint32_t fn_01e20cd4(uint32_t key)
+{
+    uint8_t b;
+    uint16_t h;
+    uint32_t t;
+
+    fn_01e0cc0c(key, 0u, &b);
+    fn_01e0cc0c(key, 5u, &h);
+    t = fn_01e2b95c(fn_01e2bd84((uint32_t)h), 1148846080u);
+    t = fn_01e2b3c2(t, fn_01e2bd84(1u << b));
+    *(volatile uint32_t *)(void *)(g_ram_3ab0 + 340) = t;
+    return t;
+}
+
+/* Stock fn_01e26cc2: twin of 20cd4; also stores key @g_ram_3ab0[+336]; returns 0. */
+uint32_t fn_01e26cc2(uint32_t key)
+{
+    uint8_t b;
+    uint16_t h;
+    uint32_t t;
+
+    *(volatile uint32_t *)(void *)(g_ram_3ab0 + 336) = key;
+    fn_01e0cc0c(key, 0u, &b);
+    fn_01e0cc0c(key, 5u, &h);
+    t = fn_01e2b95c(fn_01e2bd84((uint32_t)h), 1148846080u);
+    t = fn_01e2b3c2(t, fn_01e2bd84(1u << b));
+    *(volatile uint32_t *)(void *)(g_ram_3ab0 + 340) = t;
+    return 0u;
+}
+
+/* Stock fn_01e1663c: clamp n vs float@g_ram_3ea0; store via asm 1651c. */
+uint32_t fn_01e1663c(uint32_t n)
+{
+    uint32_t ret = 11u;
+    uint16_t lim;
+    uint32_t f;
+    int32_t trunc_f;
+    uint32_t pick;
+
+    if (n == 0u)
+        return ret;
+    lim = *(volatile uint16_t *)(void *)(g_ram_3ea0 + 284);
+    if (lim < (uint16_t)n)
+        return ret;
+    f = *(volatile uint32_t *)(void *)(g_ram_3ea0 + 268);
+    trunc_f = fn_01e2bd22(fn_01e2b3c2(f, 1112014848u));
+    pick = (uint32_t)trunc_f;
+    if (!(pick > n))
+        pick = n; /* stock: max(trunc, n) */
+    if (lim < (uint16_t)trunc_f)
+        pick = n;
+    if (!(fn_01e2b57c(f) > 99))
+        pick = n;
+    fn_01e1651c(68u, (pick << 1) & 0xffffu);
+    *(volatile uint16_t *)(void *)(g_ram_3ea0 + 286) = (uint16_t)pick;
+    return 0u;
+}
 #endif /* !TK5_HOST_TEST */
