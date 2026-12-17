@@ -598,6 +598,11 @@ uint32_t fn_01e26cc2(uint32_t key); /* REPLACE: store key + scale → g_ram_3ab0
 uint32_t fn_01e1663c(uint32_t n); /* REPLACE: BLE clamp/store via 1651c */
 void fn_01e0cc0c(uint32_t key, uint32_t mode, void *out); /* asm: leave (rom/indir) */
 uint32_t fn_01e1651c(uint32_t a, uint32_t b); /* asm: leave (rom/indir) */
+uint32_t fn_01e1ae8a(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* REPLACE: softfloat scale→1ad62 */
+uint32_t fn_01e26fc8(uint32_t x); /* REPLACE: softfloat range dispatch twin */
+uint32_t fn_01e271b6(uint32_t x); /* REPLACE: softfloat range dispatch twin */
+uint32_t fn_01e1ad62(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* asm: leave (ro-lit) */
+uint32_t fn_01e27d7a(uint32_t x, uint32_t *out); /* asm: leave (ro-lit) */
 #endif
 
 #ifdef __cplusplus

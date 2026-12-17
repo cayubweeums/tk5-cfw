@@ -6115,4 +6115,54 @@ uint32_t fn_01e1663c(uint32_t n)
     *(volatile uint16_t *)(void *)(g_ram_3ea0 + 286) = (uint16_t)pick;
     return 0u;
 }
+
+/* Stock fn_01e1ae8a: scale d via tip softfloat then asm 1ad62. */
+uint32_t fn_01e1ae8a(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    uint32_t e = fn_01e2b3c2(fn_01e2bd84(d), 1114636288u);
+
+    return fn_01e1ad62(a, b, 10u, c, e);
+}
+
+/* Stock fn_01e26fc8: softfloat range dispatch (leave 27d7a asm). */
+uint32_t fn_01e26fc8(uint32_t x)
+{
+    uint32_t absx = x & 0x7fffffffu;
+    uint32_t out[2];
+    uint32_t cls;
+
+    if (absx <= 1061752792u)
+        return fn_01e29154(x, 0u);
+    if (absx >= 2139095040u)
+        return fn_01e2baa6(x, x);
+    cls = fn_01e27d7a(x, out) & 3u;
+    if (cls == 0u)
+        return fn_01e29154(out[0], out[1]);
+    if (cls == 2u)
+        return fn_01e29154(out[0], out[1]) ^ 0x80000000u;
+    if (cls == 1u)
+        return fn_01e297e0(out[0], out[1], 1u) ^ 0x80000000u;
+    return fn_01e297e0(out[0], out[1], 1u);
+}
+
+/* Stock fn_01e271b6: twin range dispatch (leave 27d7a asm). */
+uint32_t fn_01e271b6(uint32_t x)
+{
+    uint32_t absx = x & 0x7fffffffu;
+    uint32_t out[2];
+    uint32_t cls;
+
+    if (absx <= 1061752792u)
+        return fn_01e297e0(x, 0u, 0u);
+    if (absx >= 2139095040u)
+        return fn_01e2baa6(x, x);
+    cls = fn_01e27d7a(x, out) & 3u;
+    if (cls == 0u)
+        return fn_01e297e0(out[0], out[1], 1u);
+    if (cls == 2u)
+        return fn_01e297e0(out[0], out[1], 1u) ^ 0x80000000u;
+    if (cls == 1u)
+        return fn_01e29154(out[0], out[1]);
+    return fn_01e29154(out[0], out[1]) ^ 0x80000000u;
+}
 #endif /* !TK5_HOST_TEST */
