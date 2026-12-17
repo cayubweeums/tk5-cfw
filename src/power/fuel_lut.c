@@ -157,6 +157,7 @@ uint8_t tk5_power_u8_quot_loop(uint32_t dividend, uint32_t thresh, uint32_t lim)
 #if !defined(TK5_HOST_TEST)
 #include "tk5/ram_layout.h"
 #include "ac632n/mmio.h"
+#include "ac632n/rom_api.h"
 
 /* Stock ABI: sample via fn_01e07678 then LUT (ignores any caller-prepared r0). */
 uint32_t fn_01e07678(void);
@@ -9008,5 +9009,200 @@ recompute:
         break;
     }
     return n & 7;
+}
+
+/* __udivdi3 wrapper -> fn_01e2babe (dissolves final gate in 10_text1_tu09.S). */
+tk5_u32x2 fn_01e2baae(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi)
+{
+    return fn_01e2babe(n_lo, n_hi, d_lo, d_hi, (uint32_t *)0);
+}
+
+/* System init table & task loop (dissolves 100% of 10_text1_tu17.S). */
+extern const uint8_t ro_01e35e24[];
+extern const uint8_t ro_01e35e28[];
+extern const uint8_t ro_01e35e30[];
+extern const uint8_t ro_01e35e40[];
+extern const uint8_t ro_01e35e44[];
+extern const char ro_01e37836[];
+extern void fn_01e13f40(void);
+extern void fn_01e33faa(void);
+extern void fn_01e14340(void);
+extern void fn_01e35c20(int *msg);
+
+static void tip_run_init_table(uintptr_t start, uintptr_t end)
+{
+    typedef void (*init_fn_t)(void);
+    while (start < end) {
+        (*(const init_fn_t *)start)();
+        start += 4u;
+    }
+}
+
+void fn_01e35cc2(void)
+{
+    uintptr_t p;
+
+    tip_run_init_table((uintptr_t)ro_01e35e28, (uintptr_t)ro_01e35e30);
+    tip_run_init_table((uintptr_t)ro_01e35e40, (uintptr_t)ro_01e35e44);
+    fn_01e13f40();
+    tip_run_init_table((uintptr_t)ro_01e35e24, (uintptr_t)ro_01e35e28);
+    tip_run_init_table((uintptr_t)ro_01e35e30, (uintptr_t)ro_01e35e40);
+
+    {
+        uintptr_t head = (uintptr_t)g_ram_0a40;
+        ((uintptr_t *)head)[0] = head;
+        ((uintptr_t *)head)[1] = head;
+    }
+    rom_os_mutex_create(g_ram_334c);
+
+    for (p = (uintptr_t)g_ram_1108; p < (uintptr_t)g_ram_1148; p += 32u) {
+        void **node = (void **)(p + 16u);
+        node[0] = node;
+        node[1] = node;
+    }
+
+    fn_01e33faa();
+    fn_01e14340();
+}
+
+void fn_01e35d8a(void)
+{
+    int msg[32];
+
+    fn_01e35cc2();
+    for (;;) {
+        if (rom_os_taskq_pend(ro_01e37836, msg, 32) == 13)
+            fn_01e35c20(msg);
+    }
+}
+
+/* Crypto slot copy & MMIO control (dissolves 100% of 30_text2_tu02.S). */
+extern void fn_02005860(void);
+extern void fn_02005864(void);
+
+void fn_01e42baa(const uint8_t *src, uint8_t *dst)
+{
+    const uint8_t *s = src + 92;
+    const uint32_t *tbl = (const uint32_t *)g_ram_4ce0;
+    uint32_t key;
+    uint32_t i;
+
+    dst[8] = (uint8_t)((dst[8] & 0x80u) | (s[0] & 0x7Fu));
+    dst[9] = s[1];
+    dst[10] = s[2];
+    *(uint16_t *)(dst + 12) = *(const uint16_t *)(s + 4);
+    *(uint32_t *)(dst + 16) = *(const uint32_t *)(s + 20);
+    key = *(const uint32_t *)(s + 116);
+    for (i = 0u; i < 8u; ++i) {
+        if (tbl[i] == key) {
+            rom_memcpy(g_ram_4ce0 + 64, dst, 20u);
+            g_ram_4ce0[65] = (uint8_t)i;
+            return;
+        }
+    }
+}
+
+void fn_01e42c0c(void) {}
+
+void fn_01e42c1c(void)
+{
+    volatile uint32_t *reg = (volatile uint32_t *)0x1c0000u;
+
+    reg[1] &= ~1u;
+    reg[0] |= 132u;
+    while ((reg[0] & 256u) != 0u)
+        ;
+}
+
+void fn_01e42c32(const uint8_t *ctx)
+{
+    fn_02005860();
+    if (((*(volatile uint32_t *)0x1c0004u >> 12) & 0xFu) == (uint32_t)ctx[564])
+        fn_01e42c1c();
+    fn_02005864();
+}
+
+void fn_01e42c56(const uint8_t *ctx)
+{
+    volatile uint32_t *reg = (volatile uint32_t *)0x1c0004u;
+
+    fn_02005860();
+    *reg = ((uint32_t)ctx[564] << 12) | ((uint32_t)(*(const uint16_t *)(ctx + 566)) << 1);
+    *reg |= 1u;
+    fn_02005864();
+}
+
+/* BLE format-string length calculator (CLOSED 94i leaf in 10_text1_tu00.S). */
+int32_t fn_01e15452(const char *fmt, const uint32_t *args)
+{
+    int32_t len = 0;
+
+    if (!fmt || *fmt == '\0')
+        return 0;
+    for (;;) {
+        int32_t ch = (int8_t)*fmt;
+        if (ch > 'a') {
+            if (ch == 'b') {
+                len = (int32_t)(int8_t)fmt[1] * 10 + (int32_t)(int8_t)fmt[2] - 528;
+                fmt += 2;
+                if (len != 0)
+                    args += (uint32_t)len;
+            } else if (ch == 'c') {
+                args++;
+                len += (int32_t)(int8_t)fmt[1] * 10 + (int32_t)(int8_t)fmt[2] - 528;
+                fmt += 2;
+            } else if (ch == 'l') {
+                len += (int32_t)(*args++) + 1;
+            }
+        } else {
+            switch (ch) {
+            case 'A':
+                args++;
+                len += 6;
+                break;
+            case 'B':
+                args++;
+                break;
+            case 'C':
+                args++;
+                len += (int32_t)(int8_t)fmt[1] * 100 + (int32_t)(int8_t)fmt[2] * 10
+                       + (int32_t)(int8_t)fmt[3] - 5328;
+                fmt += 3;
+                break;
+            case 'H':
+                args++;
+                len += 2;
+                break;
+            case 'L':
+                len += (int32_t)(*args++);
+                break;
+            default:
+                if ((uint32_t)(ch - '1') < 4u) {
+                    args++;
+                    len += ch - '0';
+                }
+                break;
+            }
+        }
+        if (*++fmt == '\0')
+            break;
+    }
+    return len;
+}
+
+/* Free 4 algo context buffers stored at g_ram_3ab0+168 via fn_01e15bd4. */
+extern void fn_01e15bd4(void *ptr);
+
+void fn_01e15bd8(void)
+{
+    void **slot = (void **)(g_ram_3ab0 + 168);
+
+    if (*slot != (void *)0) {
+        fn_01e15bd4(*(void **)((uint8_t *)(*slot) + 28));
+        fn_01e15bd4(*(void **)((uint8_t *)(*slot) + 20));
+        fn_01e15bd4(*(void **)((uint8_t *)(*slot) + 12));
+        fn_01e15bd4(*slot);
+        *slot = (void *)0;
+    }
 }
 #endif /* !TK5_HOST_TEST */

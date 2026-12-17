@@ -252,6 +252,7 @@ extern uint8_t g_ram_0a48[]; /* VFS/BLE alloc ctx slot (fn_01e33c9e) */
 extern uint8_t g_ram_0a74[]; /* VFS scale word (fn_01e32676) */
 extern uint8_t g_ram_0a78[]; /* soft-timer intrusive list head */
 extern uint8_t g_ram_0ad5[]; /* spo2/sleep hour window bytes (fn_01e21f10) */
+extern uint8_t g_ram_0a40[]; /* OS init list head (fn_01e35cc2) */
 extern uint8_t g_ram_0b10[]; /* fuel/battery state (+0x01 = batt %) */
 extern uint8_t g_ram_0b6c[]; /* crypto cfg blob addr (fn_01e42c7e) */
 extern uint8_t g_ram_0c90[]; /* FatFS obj ptr slot (fn_01e2a98a) */
@@ -262,6 +263,7 @@ extern uint8_t g_ram_1fc4[]; /* FatFS list start (fn_01e2f0e4) */
 extern uint8_t g_ram_10cc[]; /* FatFS halfword slot (fn_01e2f40e) */
 extern uint8_t g_ram_10d0[]; /* FatFS byte bank (fn_01e2e68a +17) */
 extern uint8_t g_ram_1104[]; /* object pointer slot (fn_01e2f984) */
+extern uint8_t g_ram_1108[]; /* OS init node pool start (fn_01e35cc2) */
 extern uint8_t g_ram_1148[]; /* algo table1148 gate/half (fn_01e3c904) */
 extern uint8_t g_ram_1548[]; /* algo slot cb word (fn_01e3ca18) */
 extern uint8_t g_ram_1564[]; /* btctrler byte bank (fn_01e3cb7a) */
@@ -285,6 +287,7 @@ extern uint8_t g_ram_24d4[]; /* byte probe (fn_01e00b7e) */
 extern uint8_t g_ram_2530[]; /* word store slot (fn_01e015be) */
 extern uint8_t g_ram_2534[]; /* pointer-return leaf (fn_01e0383a) */
 extern uint8_t g_ram_3344[]; /* byte store (fn_01e00518) */
+extern uint8_t g_ram_334c[]; /* OS system mutex (fn_01e35cc2) */
 extern uint8_t g_ram_253c[]; /* settime half-fill bank (fn_01e09204) */
 extern uint8_t g_ram_29d8[]; /* word load base (fn_01e0e4b4 +248) */
 extern uint8_t g_ram_306c[]; /* history-live halfword stamp (fn_01e0e2d0 +546) */
@@ -313,6 +316,7 @@ extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_536d[]; /* crypto slot table (fn_01e426aa) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
+extern uint8_t g_ram_4ce0[]; /* crypto slot table & cache (fn_01e42baa) */
 extern uint8_t g_ram_5204[]; /* btctrler obj ptr slot (fn_01e3d304) */
 extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */

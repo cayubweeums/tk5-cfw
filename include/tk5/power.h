@@ -685,6 +685,16 @@ int32_t fn_01e2927c(const uint32_t *x, uint32_t *y, int32_t e0, int32_t nx, int3
                     const int32_t *ipio2); /* REPLACE: IEEE32 __kernel_rem_pio2f */
 int32_t fn_01e29b40(const uint32_t *x, uint32_t *y, int32_t e0, int32_t nx, int32_t prec,
                     const int32_t *ipio2); /* REPLACE: IEEE64 __kernel_rem_pio2 */
+tk5_u32x2 fn_01e2baae(uint32_t n_lo, uint32_t n_hi, uint32_t d_lo, uint32_t d_hi); /* REPLACE: __udivdi3 via 2babe (100% tu09.S) */
+void fn_01e35cc2(void); /* REPLACE: system init table & list setup (tu17.S) */
+void fn_01e35d8a(void); /* REPLACE: system taskq main loop (100% tu17.S) */
+void fn_01e42baa(const uint8_t *src, uint8_t *dst); /* REPLACE: crypto slot copy (text2_tu02) */
+void fn_01e42c0c(void); /* REPLACE: inert tail of 42baa */
+void fn_01e42c1c(void); /* REPLACE: crypto MMIO trigger+wait */
+void fn_01e42c32(const uint8_t *ctx); /* REPLACE: crypto slot flush */
+void fn_01e42c56(const uint8_t *ctx); /* REPLACE: crypto slot arm (100% text2_tu02) */
+int32_t fn_01e15452(const char *fmt, const uint32_t *args); /* REPLACE: BLE fmt length parser */
+void fn_01e15bd8(void); /* REPLACE: free algo ctx pointers via 15bd4 */
 #endif
 
 #ifdef __cplusplus
