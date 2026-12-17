@@ -37,7 +37,7 @@ from stitch_from_asm import stitch  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "89c518075bc9b5c56d3fd7d0e1fb86affc35a691440e0a4d8201a1beb4a29e2f"
+    "3ac302b4a1324371e6dca87049d7297d8d7bad5e9577fa5f0e88b6b84eba4ed4"
 )
 TIP_UFW_SIZE = 534784
 
@@ -188,6 +188,7 @@ def main() -> int:
             ROOT / "src" / "storage" / "userlog_fs.c",
             ROOT / "src" / "sensors" / "imu_sc7a2x.c",
             ROOT / "src" / "sensors" / "hrm_filter.c",
+            ROOT / "src" / "sensors" / "hrv_fft.c",
             ROOT / "src" / "sensors" / "spo2_algo_tail.c",
         ]
         info = build_app(
