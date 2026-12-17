@@ -2438,4 +2438,26 @@ uint32_t fn_01e147ee(const uint8_t *obj, uint32_t flags)
         return 12u;
     return 0u;
 }
+
+/* Stock fn_01e04474: CRC32 poly 0xEDB88320; seed_ptr NULL → ~0. */
+uint32_t fn_01e04474(const uint8_t *buf, uint32_t len, const uint32_t *seed_ptr)
+{
+    uint32_t crc;
+    uint32_t i;
+
+    crc = (seed_ptr == 0) ? 0xffffffffu : ~(*seed_ptr);
+    for (i = 0; i < len; i++) {
+        int bit;
+
+        crc ^= buf[i];
+        for (bit = 0; bit < 8; bit++) {
+            uint32_t mask = 0u - (crc & 1u);
+
+            crc = (crc >> 1) ^ (mask & 0xedb88320u);
+        }
+    }
+    return ~crc;
+}
+uint32_t tk5_fatfs_crc32(const uint8_t *buf, uint32_t len, const uint32_t *seed_ptr)
+    __attribute__((alias("fn_01e04474")));
 #endif /* !TK5_HOST_TEST */
