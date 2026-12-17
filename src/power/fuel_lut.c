@@ -780,4 +780,16 @@ void tk5_algo_half1148_add_c904(uint32_t v)
 {
     fn_01e3a5f8(v);
 }
+
+/* Stock fn_01e35576: return 1. */
+uint32_t fn_01e35576(void)
+{
+    return 1u;
+}
+
+/* Stock fn_01e44926: b[g_ram_5600]=1. */
+void fn_01e44926(void)
+{
+    g_ram_5600[0] = 1u;
+}
 #endif /* !TK5_HOST_TEST */

@@ -192,6 +192,8 @@ def test_fuel_pct_stock_abi_replace_links_and_packs_ufw(
     assert "tk5_algo_half1148_add_c904" in replaced, (
         f"missing tk5_algo_half1148_add_c904 in {info['replaced_syms']}"
     )
+    assert "fn_01e35576" in replaced, f"missing fn_01e35576 in {info['replaced_syms']}"
+    assert "fn_01e44926" in replaced, f"missing fn_01e44926 in {info['replaced_syms']}"
 
     assert info["size"] > 0
     assert info["entry"] == "0x1e00120"
