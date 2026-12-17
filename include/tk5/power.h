@@ -474,6 +474,8 @@ uint32_t fn_01e31024(uint32_t key); /* REPLACE: word[+92] via 2c00e */
 uint32_t fn_01e2ec3a(uint32_t key); /* REPLACE: class byte via 2c00e */
 uint32_t fn_01e2c73e(void); /* REPLACE: slot-scan then 2c00e live? */
 uint32_t fn_01e31bfa(uint32_t key); /* REPLACE: bitfield via 31b56 */
+uint32_t fn_01e014cc(uint32_t key); /* REPLACE: g_ram_38b0[01020+3] */
+uint32_t fn_01e2c6f6(void); /* REPLACE: slot-scan flag via 2c00e */
 #endif
 
 #ifdef __cplusplus

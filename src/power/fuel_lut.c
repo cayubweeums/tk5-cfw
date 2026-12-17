@@ -3219,4 +3219,44 @@ uint32_t fn_01e31bfa(uint32_t key)
     bits = ((uint32_t)b >> 2) & 7u;
     return (bits < 3u) ? bits : 0u;
 }
+
+/* Stock fn_01e014cc: b[g_ram_38b0 + fn_01e01020(key) + 3]; 0 if miss. */
+uint32_t fn_01e014cc(uint32_t key)
+{
+    int32_t off = fn_01e01020(key);
+
+    if (off == -1)
+        return 0u;
+    return (uint32_t)g_ram_38b0[(uint32_t)off + 3u];
+}
+
+/* Stock fn_01e2c6f6: first (half>>6) @*g_ram_2350+96 → 2c00e; 1 if empty/clear. */
+uint32_t fn_01e2c6f6(void)
+{
+    uint8_t *base = *(uint8_t *volatile *)(void *)g_ram_2350;
+    uint32_t i;
+    uint32_t key = 0u;
+    uint32_t node;
+    uint8_t flag;
+
+    if (base == 0)
+        return 1u;
+    base += 96;
+    for (i = 0u; i < 8u; i++) {
+        uint16_t h =
+            *(const volatile uint16_t *)(const void *)(base + (i * 4u));
+
+        key = (uint32_t)(h >> 6);
+        if (key != 0u)
+            break;
+    }
+    if (i == 8u)
+        return 1u;
+    node = fn_01e2c00e(key & 0xffffu);
+    if (node == 0u)
+        return 1u;
+    flag = *(const uint8_t *)(const void *)((const uint8_t *)(uintptr_t)node +
+                                           1238);
+    return (flag == 0u) ? 1u : 0u;
+}
 #endif /* !TK5_HOST_TEST */
