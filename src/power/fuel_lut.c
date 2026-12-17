@@ -914,4 +914,38 @@ uint32_t fn_01e3cd1a(void) { return 0u; }
 uint32_t fn_01e3cd1e(void) { return 0u; }
 uint32_t fn_01e3cd2c(void) { return 0u; }
 uint32_t fn_01e42c90(void) { return 0u; }
+
+/* Return-reg loads — goto-safe BSS half/byte/word reads. */
+uint32_t fn_01e00d30(void)
+{
+    return (uint32_t)g_ram_3ea0[54];
+}
+
+uint32_t fn_01e2f40e(void)
+{
+    return *(volatile uint16_t *)(void *)g_ram_10cc;
+}
+
+uint32_t fn_01e410ba(void)
+{
+    return *(volatile uint16_t *)(void *)g_ram_1608;
+}
+
+uint32_t fn_01e42706(void)
+{
+    return *(volatile uint32_t *)(void *)g_ram_16dc;
+}
+
+uint32_t fn_01e41ab2(void)
+{
+    return *(volatile uint16_t *)(void *)(g_ram_161c + 66);
+}
+
+uint32_t fn_01e41abe(void)
+{
+    return (uint32_t)g_ram_161c[64];
+}
+
+uint32_t fn_01e2a7dc(void) { return 2143289344u; }
+uint32_t fn_01e34540(void) { return 131072u; }
 #endif /* !TK5_HOST_TEST */
