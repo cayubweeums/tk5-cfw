@@ -181,6 +181,7 @@ def test_compiled_c_modules_cross_build_and_link_invariants(
         "ycbt_history_tx.c",
         "ycbt_rx_cmd.c",
         "imu_sc7a2x.c",
+        "algo_core.c",
         "hrm_algo_pre.c",
         "hrm_algo_core.c",
         "hrm_filter.c",
