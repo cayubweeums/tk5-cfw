@@ -272,6 +272,9 @@ extern uint8_t g_ram_1608[]; /* btctrler halfword slot (fn_01e410ba) */
 extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16dc[]; /* crypto word slot (fn_01e42706) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
+extern uint8_t g_ram_16e8[]; /* clock voltage trim table (fn_01e446ea) */
+extern uint8_t g_ram_16fa[]; /* clock default voltage trim byte (fn_01e446ea) */
+extern uint8_t g_ram_170c[]; /* clock/PLL stride-20 limit table (fn_01e444e0) */
 extern uint8_t g_ram_1710[]; /* fuel LUT stride-20 table (fn_01e444b8) */
 extern uint8_t g_ram_17a0[]; /* boot-stack bottom canary guard (fn_01e32dd8) */
 extern uint8_t g_ram_1fb0[]; /* boot-stack top canary guard (fn_01e32dd8) */
@@ -333,21 +336,42 @@ extern uint8_t g_ram_4e70[]; /* active HCI H4 transport ops vtable ptr */
 extern uint8_t g_ram_4e74[]; /* word store (fn_01e3cd22) */
 extern uint8_t g_ram_4f28[]; /* algo list registry (fn_01e3fd54) */
 extern uint8_t g_ram_536d[]; /* crypto slot table (fn_01e426aa) */
+extern uint8_t g_ram_53d0[]; /* active OTA update context ptr (fn_01e42f8a) */
+extern uint8_t g_ram_53d4[]; /* selected OTA firmware dir entry (32 B) */
+extern uint8_t g_ram_53f4[]; /* OTA candidate flash dir entries (6x80 B) */
 extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
 extern uint8_t g_ram_4ce0[]; /* crypto slot table & cache (fn_01e42baa) */
 extern uint8_t g_ram_5204[]; /* btctrler obj ptr slot (fn_01e3d304) */
 extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_55d4[]; /* LRC calibration enable byte (fn_01e32e64) */
+extern uint8_t g_ram_55d8[]; /* clock PLL active mode word (fn_01e44932) */
 extern uint8_t g_ram_55dc[]; /* LRC target clock scale byte (fn_01e32e64) */
+extern uint8_t g_ram_55e0[]; /* clock PLL init flag byte (fn_01e44932) */
+extern uint8_t g_ram_55e4[]; /* cached PLL target freq Hz (fn_01e4484a) */
+extern uint8_t g_ram_55e8[]; /* SFC clock divider byte (fn_01e4462e/4804) */
+extern uint8_t g_ram_55ec[]; /* SFC timing param byte (fn_01e4462e/4804) */
+extern uint8_t g_ram_55f0[]; /* HSB clock divider halfword (fn_01e4462e/4804) */
+extern uint8_t g_ram_55f4[]; /* LSB clock divider byte (fn_01e4462e/4804) */
+extern uint8_t g_ram_55f8[]; /* PLL post-div sel byte (fn_01e4452c) */
+extern uint8_t g_ram_55fc[]; /* PLL div2 sel byte (fn_01e4452c) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */
 extern uint8_t g_ram_5604[]; /* fuel LUT band index byte (fn_01e444b8) */
+extern uint8_t g_ram_5608[]; /* computed sysclk Hz word (fn_01e4462e) */
 extern uint8_t g_ram_560c[]; /* OS tick timer base clock Hz (fn_01e32d88/33898) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
+extern uint8_t g_ram_5614[]; /* PLL search best delta word (fn_01e44388) */
+extern uint8_t g_ram_5618[]; /* PLL search best div0 idx byte */
+extern uint8_t g_ram_561c[]; /* PLL search best div1 idx byte */
+extern uint8_t g_ram_561e[]; /* PLL search best div2 idx byte */
+extern uint8_t g_ram_5620[]; /* PLL 96MHz clock sel byte (fn_01e4452c) */
+extern uint8_t g_ram_5624[]; /* bt_init clock boost applied flag byte */
 extern uint8_t g_ram_562c[]; /* OS curr_tcb ptr slot (fn_01e32dd8) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
 extern uint8_t g_ram_8850[]; /* algo half packing base addr (fn_01e3a614) */
+extern uint8_t g_ram_eb60[]; /* OTA reboot BT link-state SRAM handoff (0xEB60) */
+extern uint8_t g_ram_fb60[]; /* OTA reboot status SRAM handoff (0xFB60) */
 
 #ifdef __cplusplus
 }
