@@ -795,6 +795,29 @@ static void test_sleep_tags_records_and_midsleep(void)
 }
 
 /* =========================================================================
+ * 7a. Algo registry bits (src/sleep/algo_reg.c — Slice 3.5)
+ * ========================================================================= */
+static void test_algo_reg_host(void)
+{
+    EXPECT_EQ_U32(tk5_algo_tick_cache(10u, 0u), 10u);
+    EXPECT_EQ_U32(tk5_algo_tick_cache(10u, 7u), 7u);
+
+    EXPECT_EQ_INT(tk5_algo_evt_known(TK5_ALGO_EVT_STEPS), 1);
+    EXPECT_EQ_INT(tk5_algo_evt_known(TK5_ALGO_EVT_SLEEP), 1);
+    EXPECT_EQ_INT(tk5_algo_evt_known(TK5_ALGO_EVT_BLE_FRAME), 1);
+    EXPECT_EQ_INT(tk5_algo_evt_known(0u), 0);
+
+    EXPECT_EQ_U32(tk5_algo_enable_bits(0u, TK5_ALGO_MASK_SLEEP), TK5_ALGO_MASK_SLEEP);
+    EXPECT_EQ_U32(tk5_algo_disable_bits(TK5_ALGO_MASK_SLEEP | TK5_ALGO_MASK_BLE,
+                                        TK5_ALGO_MASK_SLEEP),
+                  TK5_ALGO_MASK_BLE);
+
+    EXPECT_EQ_INT(tk5_algo_slot_valid(0u), 1);
+    EXPECT_EQ_INT(tk5_algo_slot_valid(TK5_ALGO_SLOT_MAX - 1u), 1);
+    EXPECT_EQ_INT(tk5_algo_slot_valid(TK5_ALGO_SLOT_MAX), 0);
+}
+
+/* =========================================================================
  * 7b. History stream / ftype map (src/storage/history.c — Slice 3.4)
  * ========================================================================= */
 static void test_history_stream_host(void)
@@ -993,6 +1016,7 @@ int main(void)
     RUN_TEST(test_sensors_measure_wear_host);
     RUN_TEST(test_sensors_live_hrmon_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
+    RUN_TEST(test_algo_reg_host);
     RUN_TEST(test_history_stream_host);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);

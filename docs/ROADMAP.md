@@ -174,6 +174,7 @@ Safety invariants across all phases:
    - **Done so far (host-only):** `history.c` (`tk5_stream_*` / `tk5_history_*` / `tk5_orbit_day_total` / `tk5_body_record_count` / `tk5_hist_enable_norm` / `tk5_hist_clear_bit13`) + prior `userlog_geom.c` ASan coverage. No tip REPLACE (flash full). FatFS product layer still soft/asm.
 5. **Slice 3.5 — Sleep Subsystem & Algorithms (`src/sleep/`)**
    - Lift sleep event jump table, form record writers (`F1`–`F4`), nap writer (`F5`), algo registry/descriptors, and **hand-lift the 10-function sleep-FSM cluster (`0x1E22A78`–`0x1E23B2E`)** from verified instruction disassembly into a clean C state machine (retiring the legacy Ghidra "poison" skip permanently — Ghidra failed on overlapping/irregular control flow, not the CPU).
+   - **Done so far (host-only):** prior `sleep_form.c` (F1–F5 + mid-sleep log) + `algo_reg.c` (`tk5_algo_tick_cache` / evt / enable-disable / slot). Poison sleep-FSM stays asm until tip headroom or dedicated layout. No tip REPLACE (flash full).
 6. **Slice 3.6 — BLE, Boot & RCSP OTA (`src/ble/`, `src/boot/`, `src/ota/`)**
    - Lift task bring-up (`misc_task`, `bphr_task`, `gs_task`), GATT/ATT definitions, `ADVT`/`CUS_ADVT`, `btctrler` glue, RCSP `E1` auth, and RCSP OTA data plane.
    - Scheduled last in Phase 3 because regressions here affect BLE connectivity and OTA recovery; prefer testing on a spare ring first.
