@@ -200,6 +200,14 @@ TK5_SENSORS_INLINE uint8_t tk5_i2c_read_addr8(uint8_t addr7)
 }
 
 /* -------------------------------------------------------------------------
+ * Slice 3.2 host-safe SAR ADC / VBAT pure math (src/sensors/adc.c)
+ * Soft drafts: src/ycbt/adc_fw.c — no tip REPLACE while app==MAX_APP_SIZE.
+ * ------------------------------------------------------------------------- */
+uint16_t tk5_adc_vbat_from_raw(uint32_t raw_ratio);
+uint32_t tk5_adc_ratio(uint32_t sample, uint32_t ref, int cal_nibble, int cal_neg);
+uint32_t tk5_adc_mean16(const uint16_t *samples);
+
+/* -------------------------------------------------------------------------
  * Phase 3 C module declarations
  * ------------------------------------------------------------------------- */
 uint32_t tk5_sensors_measure_ctrl(uint32_t mtype, uint32_t cmd);

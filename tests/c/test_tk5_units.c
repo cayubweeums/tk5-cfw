@@ -6,8 +6,9 @@
  *       tests/c/test_tk5_units.c \
  *       src/ycbt/crc16.c src/ycbt/frame.c src/ycbt/deviceinfo.c \
  *       src/ycbt/settime.c src/ycbt/getdevicelog.c \
- *       src/power/fuel_lut.c src/sleep/sleep_form.c \
- *       src/storage/userlog_geom.c src/ota/rcsp_auth_core.c -o test_tk5_units
+ *       src/power/fuel_lut.c src/power/delay.c src/sensors/adc.c \
+ *       src/sleep/sleep_form.c src/storage/userlog_geom.c \
+ *       src/ota/rcsp_auth_core.c -o test_tk5_units
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -17,6 +18,7 @@
 #include "tk5/config.h"
 #include "tk5/ota.h"
 #include "tk5/power.h"
+#include "tk5/sensors.h"
 #include "tk5/sleep.h"
 #include "tk5/storage.h"
 #include "tk5/ycbt.h"
@@ -521,6 +523,35 @@ static void test_power_charge_delay_host(void)
 }
 
 /* =========================================================================
+ * 6c. SAR ADC / VBAT pure math (src/sensors/adc.c — Slice 3.2 host-only)
+ * ========================================================================= */
+static void test_sensors_adc_host(void)
+{
+    uint16_t mean_src[16];
+    uint32_t i;
+
+    /* raw_ratio<<2 / 10 → mV-scale halfword */
+    EXPECT_EQ_U32(tk5_adc_vbat_from_raw(0u), 0u);
+    EXPECT_EQ_U32(tk5_adc_vbat_from_raw(10u), 4u);
+    EXPECT_EQ_U32(tk5_adc_vbat_from_raw(1000u), 400u);
+
+    /* cal_nibble*3 ± → +0x321; *sample / ref; ref==0 → 0 */
+    EXPECT_EQ_U32(tk5_adc_ratio(10u, 0u, 0, 0), 0u);
+    EXPECT_EQ_U32(tk5_adc_ratio(10u, 1u, 0, 0), 8010u); /* (0+0x321)*10 */
+    EXPECT_EQ_U32(tk5_adc_ratio(10u, 1u, 1, 0), 8040u); /* (3+0x321)*10 */
+    EXPECT_EQ_U32(tk5_adc_ratio(10u, 1u, 1, 1), 7980u); /* (-3+0x321)*10 */
+
+    EXPECT_EQ_U32(tk5_adc_mean16(NULL), 1u);
+    for (i = 0; i < 16u; i++)
+        mean_src[i] = 0u;
+    EXPECT_EQ_U32(tk5_adc_mean16(mean_src), 1u);
+    mean_src[0] = 10u;
+    mean_src[1] = 20u;
+    mean_src[2] = 30u;
+    EXPECT_EQ_U32(tk5_adc_mean16(mean_src), 20u); /* (10+20+30)/3 */
+}
+
+/* =========================================================================
  * 7. Sleep Form Records, Nap Segments, Mid-Sleep Log (src/sleep/sleep_form.c)
  * ========================================================================= */
 static void test_sleep_tags_records_and_midsleep(void)
@@ -801,6 +832,7 @@ int main(void)
     RUN_TEST(test_getdevicelog_phase_and_framing);
     RUN_TEST(test_power_fuel_lut_and_filters);
     RUN_TEST(test_power_charge_delay_host);
+    RUN_TEST(test_sensors_adc_host);
     RUN_TEST(test_sleep_tags_records_and_midsleep);
     RUN_TEST(test_userlog_geometry);
     RUN_TEST(test_rcsp_auth_core);
