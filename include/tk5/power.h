@@ -364,6 +364,12 @@ void fn_01e2f992(uint32_t v); /* REPLACE: RMW *g_ram_1104[+314] low byte */
 void fn_01e3e840(void *obj); /* REPLACE: scale half1148 into *[obj]+292 */
 void tk5_algo_obj_scale_e840(void *obj); /* alias */
 void fn_01e10228(void); /* REPLACE: clear g_ram_4240 fields */
+void fn_01e0a640(uint8_t *dst, uint32_t b0, uint32_t w, uint32_t h); /* REPLACE: pack 8B */
+void fn_01e2cce4(uint32_t v, uint32_t sel); /* REPLACE: store into g_ram_2208 slot */
+uint32_t fn_01e444b8(uint32_t thresh); /* REPLACE: fuel LUT band → g_ram_5604 */
+uint32_t fn_01e0c84c(void); /* REPLACE: measure gate */
+uint32_t tk5_meas_gate(void); /* alias */
+uint32_t fn_01e0eab6(void); /* REPLACE: g_ram_38b0[452] ? 3 : 0 */
 #endif
 
 #ifdef __cplusplus

@@ -1494,4 +1494,76 @@ void fn_01e10228(void)
     b[12] = 0u;
     b[15] = 0u;
 }
+
+/* Stock fn_01e0a640: pack b0 + LE u32 + LE u16 + 0 into dst[0..7]. */
+void fn_01e0a640(uint8_t *dst, uint32_t b0, uint32_t w, uint32_t h)
+{
+    dst[0] = (uint8_t)b0;
+    dst[1] = (uint8_t)w;
+    dst[2] = (uint8_t)(w >> 8);
+    dst[3] = (uint8_t)(w >> 16);
+    dst[4] = (uint8_t)(w >> 24);
+    dst[5] = (uint8_t)h;
+    dst[6] = (uint8_t)(h >> 8);
+    dst[7] = 0u;
+}
+
+/* Stock fn_01e2cce4: map sel {2→2,4→0,6→1} then store v @ g_ram_2208[idx<<3]. */
+void fn_01e2cce4(uint32_t v, uint32_t sel)
+{
+    uint32_t idx;
+
+    if (sel == 2u)
+        idx = 2u;
+    else if (sel == 4u)
+        idx = 0u;
+    else if (sel == 6u)
+        idx = 1u;
+    else
+        return;
+
+    *(volatile uint32_t *)(void *)(g_ram_2208 + (idx << 3)) = v;
+}
+
+/* Stock fn_01e444b8: first g_ram_1710 stride-20 slot >= thresh → index (else 5). */
+uint32_t fn_01e444b8(uint32_t thresh)
+{
+    uint32_t i;
+    uint32_t out;
+
+    for (i = 0u; i < 6u; i++) {
+        uint32_t v =
+            *(const uint32_t *)(const void *)(g_ram_1710 + (i * 20u));
+
+        if (v >= thresh)
+            break;
+    }
+    out = (i == 6u) ? 5u : i;
+    g_ram_5604[0] = (uint8_t)out;
+    return out;
+}
+
+/* Stock fn_01e0c84c / tk5_meas_gate: (4a70[124]<5) & !(4400[264]&16). */
+uint32_t fn_01e0c84c(void)
+{
+    uint32_t ok = (g_ram_4a70[124] < 5u) ? 1u : 0u;
+    uint32_t clear = ((g_ram_4400[264] & 16u) == 0u) ? 1u : 0u;
+
+    return ok & clear;
+}
+uint32_t tk5_meas_gate(void) __attribute__((alias("fn_01e0c84c")));
+
+/* Stock fn_01e0eab6: g_ram_38b0[452] ? 3 : 0 (via 0x05A00003 gate). */
+uint32_t fn_01e0eab6(void)
+{
+    uint32_t r0;
+
+    if (g_ram_38b0[452] == 0u)
+        r0 = 0u;
+    else
+        r0 = 94371843u; /* 0x05A00003 */
+    if ((r0 & 94371840u) != 94371840u) /* 0x05A00000 */
+        r0 = 0u;
+    return r0 & 0xffu;
+}
 #endif /* !TK5_HOST_TEST */

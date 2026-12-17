@@ -264,7 +264,9 @@ extern uint8_t g_ram_1608[]; /* btctrler halfword slot (fn_01e410ba) */
 extern uint8_t g_ram_161c[]; /* power word-pair slot (fn_01e41a9a) */
 extern uint8_t g_ram_16dc[]; /* crypto word slot (fn_01e42706) */
 extern uint8_t g_ram_16e0[]; /* delay/crypto callback slot (fn_01e42710) */
+extern uint8_t g_ram_1710[]; /* fuel LUT stride-20 table (fn_01e444b8) */
 extern uint8_t g_ram_21fc[]; /* delay slot store (fn_01e2cd1e) */
+extern uint8_t g_ram_2208[]; /* FatFS slot table (fn_01e2cce4) */
 extern uint8_t g_ram_2220[]; /* FatFS halfword bank (fn_01e2e4e0 +274) */
 extern uint8_t g_ram_23b4[]; /* FatFS flag bank (fn_01e2cae2 +181) */
 extern uint8_t g_ram_246c[]; /* FatFS ptr table (fn_01e2f6cc/f874) */
@@ -298,6 +300,7 @@ extern uint8_t g_ram_4b70[]; /* FatFS geometry & storage state */
 extern uint8_t g_ram_520c[]; /* crypto slot store (fn_01e42c7e +8) */
 extern uint8_t g_ram_4e6c[]; /* algo byte bump counter (fn_01e3caf6) */
 extern uint8_t g_ram_5600[]; /* clock/power flag byte (fn_01e44926) */
+extern uint8_t g_ram_5604[]; /* fuel LUT band index byte (fn_01e444b8) */
 extern uint8_t g_ram_5610[]; /* cached system clock frequency (Hz) */
 extern uint8_t g_ram_7020[]; /* LED slot / BSS2 base object */
 extern uint8_t g_ram_7350[]; /* history-live cb table (fn_01e137a8) */
