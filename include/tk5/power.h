@@ -105,6 +105,8 @@ void    fn_01e0f068(uint32_t mask); /* REPLACE: [g_ram_38b0+312] &= ~mask */
 uint8_t fn_01e44612(uint32_t dividend, uint32_t thresh, uint32_t lim);
 uint8_t tk5_fuel_u8_quot_loop_4612(uint32_t dividend, uint32_t thresh,
                                    uint32_t lim); /* alias of fn_01e44612 */
+void    fn_01e41a9a(void); /* REPLACE: word pair @g_ram_161c */
+void    fn_01e42710(void); /* REPLACE: [g_ram_16e0]=&fn_01e440fe */
 #endif
 
 #ifdef __cplusplus

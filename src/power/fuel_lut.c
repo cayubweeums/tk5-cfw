@@ -240,4 +240,22 @@ uint8_t tk5_fuel_u8_quot_loop_4612(uint32_t dividend, uint32_t thresh,
 {
     return fn_01e44612(dividend, thresh, lim);
 }
+
+/* Stock fn_01e41a9a: [g_ram_161c+4]=0x3DBFF807; [g_ram_161c]=0xFFFBFFFF. */
+void fn_01e41a9a(void)
+{
+    volatile uint32_t *base = (volatile uint32_t *)(void *)g_ram_161c;
+
+    base[1] = 0x3dbff807u;
+    base[0] = 0xfffbffffu;
+}
+
+/* Stock fn_01e42710: [g_ram_16e0] = &fn_01e440fe (reloc-safe, not stock VA). */
+void fn_01e440fe(void);
+
+void fn_01e42710(void)
+{
+    *(volatile uint32_t *)(void *)g_ram_16e0 =
+        (uint32_t)(uintptr_t)fn_01e440fe;
+}
 #endif /* !TK5_HOST_TEST */
