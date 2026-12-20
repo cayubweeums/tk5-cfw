@@ -3,8 +3,8 @@
   "default_profile": "cfw-midsleep",
   "profiles": {
     "cfw-midsleep": {
-      "description": "TK5 CFW v1.23 with mid-sleep stage USERLOG mirror (S:2..S:6) compiled natively in C",
-      "version": "1.23",
+      "description": "TK5 CFW with mid-sleep stage USERLOG mirror (S:2..S:6) compiled natively in C",
+      "version": "1.24",
       "pure_c": true,
       "c_flags": [
         "-std=c11",
@@ -13,7 +13,7 @@
       "defines": {
         "CONFIG_TK5_MIDSLEEP_USERLOG": 1,
         "CONFIG_TK5_FW_MAJOR": 1,
-        "CONFIG_TK5_FW_MINOR": 23
+        "CONFIG_TK5_FW_MINOR": 24
       },
       "features": [
         "mid_sleep_stage_userlog"

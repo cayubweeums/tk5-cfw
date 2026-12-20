@@ -42,6 +42,8 @@
 
 #include "ac632n/mmio.h"
 #include "ac632n/rom_api.h"
+#include "tk5/fw_api.h"
+#include "tk5/ota.h"
 #include "tk5/ram_layout.h"
 
 #ifndef TK5_HOST_TEST
@@ -49,8 +51,6 @@
 #define RCSP_CSYNC() __asm__ volatile("csync" ::: "memory")
 
 /* Rodata strings & tables (asm/reloc/20_rodata.S) */
-extern const char     ro_01e378a8[]; /* "app_core" */
-extern const char     ro_01e37933[]; /* "LOADER.BIN" */
 extern const uint8_t  ro_01e38174[]; /* OTA update ops table */
 extern const uint32_t ro_01e39094[]; /* Flash erase address masks (64K/4K/256B) */
 extern const uint32_t ro_01e390a0[]; /* Flash erase ioctl cmds (201/200/204) */
@@ -234,44 +234,34 @@ void fn_01e01606(const uint8_t *pkt)
     uint8_t type = pkt[0];
     const uint8_t *p = pkt + 1u;
 
-    if (type == 2u) {
-        uint32_t tag = (uint32_t)p[0] |
-                       ((uint32_t)p[1] << 8) |
-                       ((uint32_t)p[2] << 16) |
-                       ((uint32_t)p[3] << 24);
-        if (tag != 1936941424u) {
+    if (type == (uint8_t)TK5_RCSP_AUTH_PKT_PASS) {
+        if (!tk5_rcsp_auth_is_pass_payload(p, 4u)) {
             return;
         }
-        g_ram_38b0[36] |= 1u;
+        g_ram_38b0[36] |= TK5_RCSP_AUTH_FLAG_PEER_PASS;
         fn_01e42634(chal);
-        out[0] = 0u;
-        rom_memcpy(out + 1u, chal, 16u);
+        (void)tk5_rcsp_auth_build_challenge_pkt(out, TK5_RCSP_AUTH_CHAL_PKT_LEN, chal);
         if (*(void **)(void *)(g_ram_3ab0 + 76u) != NULL) {
-            (void)fn_01e015ec(0u, out, 17u);
+            (void)fn_01e015ec(0u, out, TK5_RCSP_AUTH_CHAL_PKT_LEN);
         }
         fn_01e015da(chal, g_ram_3d64);
-    } else if (type == 1u) {
-        if (rom_memcmp(p, g_ram_3d64, 16u) != 0) {
+    } else if (type == (uint8_t)TK5_RCSP_AUTH_PKT_RESPONSE) {
+        if (rom_memcmp(p, g_ram_3d64, TK5_RCSP_AUTH_RESPONSE_LEN) != 0) {
             g_ram_3ab0[80] = 0u;
             return;
         }
-        g_ram_38b0[36] |= 2u;
-        pass[0] = 2u;
-        pass[1] = 112u; /* 'p' */
-        pass[2] = 97u;  /* 'a' */
-        pass[3] = 115u; /* 's' */
-        pass[4] = 115u; /* 's' */
+        g_ram_38b0[36] |= TK5_RCSP_AUTH_FLAG_LOCAL_PASS;
+        (void)tk5_rcsp_auth_build_pass_reply(pass, TK5_RCSP_AUTH_PASS_PKT_LEN);
         if (*(void **)(void *)(g_ram_3ab0 + 76u) != NULL) {
-            (void)fn_01e015ec(0u, pass, 5u);
+            (void)fn_01e015ec(0u, pass, TK5_RCSP_AUTH_PASS_PKT_LEN);
         }
         g_ram_3ab0[80] = 1u;
-    } else if (type == 0u) {
-        rom_memcpy(chal, p, 16u);
+    } else if (type == (uint8_t)TK5_RCSP_AUTH_PKT_CHALLENGE) {
+        rom_memcpy(chal, p, TK5_RCSP_AUTH_CHALLENGE_LEN);
         fn_01e015da(chal, enc);
-        out[0] = 1u;
-        rom_memcpy(out + 1u, enc, 16u);
+        (void)tk5_rcsp_auth_build_response_pkt(out, TK5_RCSP_AUTH_RESP_PKT_LEN, enc);
         if (*(void **)(void *)(g_ram_3ab0 + 76u) != NULL) {
-            (void)fn_01e015ec(0u, out, 17u);
+            (void)fn_01e015ec(0u, out, TK5_RCSP_AUTH_RESP_PKT_LEN);
         }
     }
 }
@@ -356,7 +346,7 @@ int32_t fn_01e0176a(uint32_t cmd, int32_t argc, ...)
         msg[1] = argc + 1;
         post_argc = argc + 3;
     }
-    return rom_os_taskq_post_type(ro_01e378a8, 3145728, post_argc, msg);
+    return rom_os_taskq_post_type("app_core", 3145728, post_argc, msg);
 }
 
 /* 14. tk5_rcsp_ota_half_install / sub_01e017d2 (10_text1_tu00.S:2818) */
@@ -1016,7 +1006,7 @@ void fn_01e0214e(void)
 /* 33. sub_01e0219c (10_text1_tu00.S:4074) — copy flash range in 256B chunks */
 void fn_01e0219c(uint32_t dst_addr, uint32_t src_addr, uint32_t len)
 {
-    uint8_t *tmp = (uint8_t *)fn_01e32b3a(256u);
+    uint8_t *tmp = (uint8_t *)tk5_malloc(256u);
     if (tmp == NULL) {
         return;
     }
@@ -1029,7 +1019,7 @@ void fn_01e0219c(uint32_t dst_addr, uint32_t src_addr, uint32_t len)
         len -= chunk;
         chunk = (len < 256u) ? len : 256u;
     }
-    fn_01e32b90(tmp);
+    tk5_free(tmp);
 }
 
 /* 34. sub_01e021ea (10_text1_tu00.S:4116) — VM bank defragment & flip */
@@ -1281,7 +1271,7 @@ uint32_t fn_01e02536(const uint8_t *hdr, uint32_t *out_offset)
     if (fn_01e01e62(buf + 2u, 30u) != *(const uint16_t *)(const void *)buf) {
         return 0u;
     }
-    if (rom_strncmp((const char *)(buf + 16u), ro_01e37933, 11u) != 0) {
+    if (rom_strncmp((const char *)(buf + 16u), "LOADER.BIN", 11u) != 0) {
         return 0u;
     }
     *out_offset = *(const uint32_t *)(const void *)(buf + 8u);
@@ -1359,11 +1349,11 @@ void fn_01e0259a(uint32_t force)
         }
     }
 
-    uint8_t *tmp = (uint8_t *)fn_01e32b3a(512u);
+    uint8_t *tmp = (uint8_t *)tk5_malloc(512u);
     if (tmp != NULL) {
         (void)fn_01e01e9a(tmp, 512u,
                           *(const uint32_t *)(const void *)(g_ram_4b70 + 0u));
-        fn_01e32b90(tmp);
+        tk5_free(tmp);
     }
 
     (void)fn_01e01f10(200u, (void *)(uintptr_t)(base & ~4095u));
@@ -1392,7 +1382,7 @@ uint32_t fn_01e026fc(void)
 void fn_01e0270c(uint32_t magic, void (*prep_cb)(void *),
                  void (*reset_cb)(uint32_t))
 {
-    uint8_t *buf = (uint8_t *)fn_01e32b3a(112u);
+    uint8_t *buf = (uint8_t *)tk5_malloc(112u);
     if (buf == NULL) {
         fn_0200587e();
         return;
@@ -1440,7 +1430,7 @@ void fn_01e0270c(uint32_t magic, void (*prep_cb)(void *),
     if (reset_cb != NULL) {
         reset_cb(magic);
     }
-    fn_01e32b90(buf);
+    tk5_free(buf);
 }
 
 /* 47. sub_01e027dc (10_text1_tu00.S:4811) — app_core OTA message dispatcher */
@@ -1729,7 +1719,7 @@ void fn_01e02a06(void)
         }
     }
 
-    fn_01e32b90(buf);
+    tk5_free(buf);
 
     uint8_t *ctx = *(uint8_t **)(void *)(g_ram_3ab0 + 88u);
     uint8_t *ops = *(uint8_t **)(void *)(ctx + 36u);

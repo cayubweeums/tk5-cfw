@@ -40,7 +40,7 @@ extern uint32_t fn_01e03c56(const void *dt8);
 extern void     fn_01e03d44(void *dt8_out, uint32_t epoch);
 extern uint32_t fn_01e03e6c(void);
 extern void     fn_01e03eba(void);
-extern void     fn_01e04026(void);
+extern void     fn_01e04026(uint32_t ts);
 extern uint32_t fn_01e04076(void);
 extern uint32_t fn_01e040ae(void);
 extern void     fn_01e04164(uint32_t id, const void *buf, uint32_t len);
@@ -393,8 +393,9 @@ void fn_01e0b256(void)
     if (*(uint32_t *)(void *)(s38 + 268u) == 0u) {
         uint32_t dt_w[2];
         rom_memcpy(dt_w, ro_01e38632, 8u);
-        *(uint32_t *)(void *)(s38 + 268u) = fn_01e03c56(dt_w);
-        fn_01e04026();
+        uint32_t init_ep = fn_01e03c56(dt_w);
+        *(uint32_t *)(void *)(s38 + 268u) = init_ep;
+        fn_01e04026(init_ep);
     }
     s38[272] = 1u;
 

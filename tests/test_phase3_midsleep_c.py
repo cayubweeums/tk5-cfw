@@ -15,6 +15,7 @@ for _p in (str(TOOLS), str(JL_FW)):
         sys.path.insert(0, _p)
 
 MIDSLEEP_C = ROOT / "src" / "ycbt" / "midsleep_userlog.c"
+SLEEP_FORM_C = ROOT / "src" / "sleep" / "sleep_form.c"
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +45,7 @@ def test_midsleep_userlog_wrap_defined_links_clean_and_packs_ufw(
         q32s_bin=q32s_bin,
         out_bin=out_bin,
         out_elf=out_elf,
-        c_sources=[MIDSLEEP_C],
+        c_sources=[MIDSLEEP_C, SLEEP_FORM_C],
         defines=["CONFIG_TK5_MIDSLEEP_USERLOG=1"],
         c_flags=["-std=c11", "-Werror"],
     )

@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import urllib.request
@@ -36,13 +37,35 @@ from sfc_flash import SFC_BASE, SFC_KEY, decrypt_flash  # noqa: E402
 from ufw_cdn_shape import parse_ufw, seal_ufw  # noqa: E402
 
 TIP_UFW_SHA256 = (
-    "f6bf3faccf397b6072889b5f9f4b14483e5a46d1d92a3d9ca9751d834853fad3"
+    "885b127ab7850df817c6e3637a3de47d86a0de9a7e02f405df98319d6dbd00f5"
 )
 TIP_UFW_SIZE = 534784
 
 
 def sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def parse_fw_major_minor(ver: str) -> tuple[int, int] | None:
+    """Parse leading X.Y version (e.g. '1.24', 'v1.25.0', '1.20-stock') to u8 (major, minor)."""
+    m = re.match(r"^v?(\d+)\.(\d+)(?:[.\-+].*)?$", ver.strip())
+    if not m:
+        return None
+    major, minor = int(m.group(1)), int(m.group(2))
+    if not (0 <= major <= 255 and 0 <= minor <= 255):
+        raise ValueError(f"Firmware version {ver!r} out of u8 range (0..255)")
+    return major, minor
+
+
+def resolve_profile_defines(profile: str, prof: dict, ver: str, *, explicit_version: bool) -> dict:
+    """Merge profile defines with --version MAJOR/MINOR (preserving stock-1.20 unless explicit)."""
+    defs = dict(prof.get("defines") or {})
+    if profile != "stock-1.20" or explicit_version:
+        parsed = parse_fw_major_minor(ver)
+        if parsed is not None:
+            defs["CONFIG_TK5_FW_MAJOR"] = parsed[0]
+            defs["CONFIG_TK5_FW_MINOR"] = parsed[1]
+    return defs
 
 
 def resolve_template(explicit: Path | None) -> Path:
@@ -151,22 +174,27 @@ def main() -> int:
         )
 
         prof = load_cfw_profile(args.profile)
+        defs = resolve_profile_defines(
+            args.profile, prof, ver, explicit_version=(args.version is not None)
+        )
         q32s_bin = resolve_q32s_bin(None)
         reloc_app = out.parent / f"tk5-cfw-{ver}-reloc-app.bin"
         out.parent.mkdir(parents=True, exist_ok=True)
-        # Pure-C Phase 4/5 build: 56 firmware C modules + 5 src/data/*.c + src/boot/crt0.S
+        # Pure-C Phase 4/5 build: firmware C modules + src/data/*.c + src/boot/crt0.S
         info = build_app(
             q32s_bin=q32s_bin,
             out_bin=reloc_app,
             c_sources=discover_firmware_c_sources(),
             c_flags=list(prof.get("c_flags") or ["-std=c11", "-Werror"]),
-            defines=[f"{k}={v}" for k, v in (prof.get("defines") or {}).items()],
+            defines=[f"{k}={v}" for k, v in defs.items()],
             pure_c=bool(prof.get("pure_c", True)),
         )
         intent_b = reloc_app.read_bytes()
         print(
-            f"from_reloc(pure_c, profile={args.profile}) size={info['size']} "
-            f"sha256={info['sha256']} c_files={info['compiled_c_files']} "
+            f"from_reloc(pure_c, profile={args.profile}, "
+            f"fw={defs.get('CONFIG_TK5_FW_MAJOR')}.{defs.get('CONFIG_TK5_FW_MINOR')}) "
+            f"size={info['size']} sha256={info['sha256']} "
+            f"c_files={info['compiled_c_files']} "
             f"text_bytes={info['compiled_c_text_bytes']}"
         )
     else:
