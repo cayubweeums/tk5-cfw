@@ -3,6 +3,18 @@
   "model": "TK5",
   "releases": [
     {
+      "version": "1.25",
+      "channel": "stable",
+      "ufw_url": "https://github.com/cayubweeums/tk5-cfw/releases/download/v1.25.0/tk5-cfw-1.25.ufw",
+      "ufw_sha256": "183b0b720871206e75d1779e4e69cb3ba6b96f4cc510139a5eadfdcb812456d9",
+      "size": 534784,
+      "notes": "Release v1.25.0 (see CHANGELOG.md).",
+      "features": [
+        "mid_sleep_stage_userlog"
+      ],
+      "min_battery_pct": 30
+    },
+    {
       "version": "1.24",
       "channel": "stable",
       "ufw_url": "https://github.com/cayubweeums/tk5-cfw/releases/download/v1.24.0/tk5-cfw-1.24.ufw",

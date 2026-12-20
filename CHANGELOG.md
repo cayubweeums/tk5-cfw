@@ -1,3 +1,9 @@
+## [1.25.0](https://github.com/cayubweeums/tk5-cfw/compare/v1.24.0...v1.25.0) (2026-12-20)
+
+### Features
+
+* **phase6:** pre-flash ABI safety, host/FW unification, readable C & HW runbook ([#10](https://github.com/cayubweeums/tk5-cfw/issues/10)) ([64ad7b3](https://github.com/cayubweeums/tk5-cfw/commit/64ad7b3bb427b5b35a43ff94b8004fa2c0c6965b))
+
 ## [1.24.0](https://github.com/cayubweeums/tk5-cfw/compare/v1.23.0...v1.24.0) (2026-12-17)
 
 ### Features
